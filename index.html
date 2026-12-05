@@ -304,6 +304,23 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #syncBox input{width:100%;margin:4px 0 8px;box-sizing:border-box}
 #syncBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
 #syncBox .st{font-size:12.5px;margin:4px 0 8px}
+#people{display:none;position:absolute;top:70px;left:14px;width:320px;max-height:calc(100% - 100px);z-index:5;border-radius:18px;padding:12px;flex-direction:column;gap:8px}
+#people.on{display:flex}
+#people .me{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,rgba(139,108,246,.35),rgba(236,72,153,.18));border:1px solid rgba(196,181,253,.45);box-shadow:0 0 22px rgba(139,108,246,.25)}
+#people .me .av{width:50px;height:50px;font-size:19px}
+#people .me .av.emo{font-size:28px}
+#people .me b{display:block;font-size:17px}
+#people .me small{color:var(--muted);font-size:12px}
+#people input{width:100%;box-sizing:border-box}
+#people .pll{overflow:auto;flex:1;min-height:0;margin:0 -4px;padding:0 4px}
+#people .pp{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer}
+#people .pp:hover,#people .pp:active{background:rgba(255,255,255,.07)}
+#people .pp .av{width:32px;height:32px;font-size:12px}
+#people .pp .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#people .pp small{color:var(--muted);font-size:11.5px}
+#people .pp svg{flex:none}
+#picker .po.me{background:linear-gradient(90deg,rgba(139,108,246,.3),transparent);border:1px solid rgba(196,181,253,.35);margin-bottom:3px}
+#picker .po.me .nm{font-weight:700}
 @media (max-width:700px){
   #top,body.side-on #top{top:8px;left:8px;padding:6px 8px;gap:6px;max-width:calc(100% - 16px)}
   #search{width:150px}
@@ -311,6 +328,8 @@ body.side-on #top{max-width:calc(100% - 380px)}
   #panel,#side{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-width:none;max-height:72vh;border-radius:18px 18px 14px 14px;transform:translateY(calc(100% + 20px))}
   #panel.open,#side.open{transform:none}
   #panel{z-index:4}
+  #people{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-height:78vh;border-radius:18px 18px 14px 14px}
+  #people .pp{padding:10px 8px}
   button,.mb{min-height:34px}
 }
 </style>
@@ -321,6 +340,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
 <div id="top" class="glass">
   <h1><i></i>Rede de Afinidades</h1>
   <input id="search" placeholder="Buscar nome ou característica…" autocomplete="off">
+  <button id="bPeople" title="Lista de pessoas">👥 Pessoas</button>
   <button id="bAdd">+ Pessoa</button>
   <button id="bView" title="Alternar entre anéis e linhas até o Vini"></button>
   <button id="bSide" title="Mostrar o resumo na lateral">☰ Resumo</button>
@@ -353,6 +373,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
 <div id="tip" class="glass"></div>
 <div id="menu" class="glass"></div>
 <div id="syncBox" class="glass"></div>
+<div id="people" class="glass"></div>
 <div id="picker" class="glass"></div>
 <div id="toast" class="glass"></div>
 <div id="drophint" class="glass" style="position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:4;padding:8px 14px;border-radius:12px;font-size:13px;display:none"></div>
@@ -1786,12 +1807,13 @@ function openPicker(btn) {
 function renderPickList() {
   const P = PICKS[pickState.id], q = norm(pickState.q.trim());
   let list = P.items.filter(p => byId(p.id) && (!q || norm(p.name).includes(q)));
+  list = [...list.filter(p => p.center), ...list.filter(p => !p.center)]; // eu sempre no topo
   if (P.none && !q) list = [{ id: '', name: P.none, none: true }, ...list];
   pickState.list = list; pickState.hi = Math.min(pickState.hi, Math.max(0, list.length - 1));
   const pl = picker.querySelector('.pl');
   pl.innerHTML = list.map((p, i) => p.none
     ? `<div class="po none ${i === pickState.hi ? 'hi' : ''}" data-i="${i}"><span class="av">–</span><span class="nm">${esc(p.name)}</span></div>`
-    : `<div class="po ${i === pickState.hi ? 'hi' : ''}" data-i="${i}">${avatar(p)}<span class="nm">${esc(p.name)}</span>${p.center ? '' : `<span title="Com o Vini: ${WORDS[Math.round(ringVal(p))]}">${ringSVG(Math.round(ringVal(p)))}</span>`}</div>`).join('')
+    : `<div class="po ${p.center ? 'me ' : ''}${i === pickState.hi ? 'hi' : ''}" data-i="${i}">${avatar(p)}<span class="nm">${esc(p.name)}</span>${p.center ? '' : `<span title="Com o Vini: ${WORDS[Math.round(ringVal(p))]}">${ringSVG(Math.round(ringVal(p)))}</span>`}</div>`).join('')
     || '<div class="empty">ninguém com esse nome</div>';
   const hi = pl.querySelector('.po.hi'); if (hi) hi.scrollIntoView({ block: 'nearest' });
 }
@@ -1944,6 +1966,30 @@ $('#bView').onclick = () => {
 applyView();
 $('#infOn').checked = S.influence !== false;
 $('#infOn').onchange = e => { S.influence = e.target.checked; save(); reheat(.5); refresh(); toast(e.target.checked ? 'Influência negativa ligada' : 'Influência negativa desligada'); };
+
+/* ================= lista de pessoas (eu sempre no topo) ================= */
+const peopleEl = $('#people'); let peopleQ = '';
+function renderPeople() {
+  const me = byId(CENTER), q = norm(peopleQ.trim());
+  const others = S.people.filter(p => !p.center && (!q || norm(p.name).includes(q))).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  peopleEl.innerHTML = (me ? `<div class="me" data-pp="${me.id}">${avatar(me)}<div><b>${esc(me.name)}</b><small>você · toque pra abrir sua ficha</small></div></div>` : '')
+    + `<input id="ppq" placeholder="Buscar pessoa…" autocomplete="off" spellcheck="false" value="${esc(peopleQ)}">`
+    + `<div class="pll">${others.map(p => { const v = Math.round(ringVal(p)); return `<div class="pp" data-pp="${p.id}">${avatar(p)}<span class="nm">${esc(p.name)}<br><small>${WORDS[v]} com você</small></span>${ringSVG(v)}</div>`; }).join('') || '<div class="empty" style="padding:8px;color:var(--muted)">ninguém com esse nome</div>'}</div>`;
+  const qi = $('#ppq');
+  qi.oninput = () => { peopleQ = qi.value; const pos = qi.selectionStart; renderPeople(); const n = $('#ppq'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function togglePeople(on) {
+  on = on ?? !peopleEl.classList.contains('on');
+  peopleEl.classList.toggle('on', on);
+  if (on) { peopleQ = ''; renderPeople(); }
+}
+$('#bPeople').onclick = () => togglePeople();
+peopleEl.addEventListener('click', e => {
+  const it = e.target.closest('[data-pp]'); if (!it) return;
+  togglePeople(false); select('p', it.dataset.pp, true);
+});
+addEventListener('pointerdown', e => { if (peopleEl.classList.contains('on') && !peopleEl.contains(e.target) && e.target.id !== 'bPeople') togglePeople(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && peopleEl.classList.contains('on')) togglePeople(false); }, true);
 
 /* ================= sincronizar (GitHub, repositório privado) ================= */
 const SYNC_KEY = 'rede-afinidades-sync', SYNC_REPO = 'vivicius/rede-afinidades-dados', SYNC_FILE = 'data.json';
