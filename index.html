@@ -71,6 +71,9 @@ h3 .n{background:rgba(255,255,255,.08);border-radius:99px;padding:0 7px;letter-s
 #tagin{width:100%}
 .lk{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;transition:border-color .15s,background .15s}
 .lk:hover{border-color:var(--line2);background:rgba(255,255,255,.05)}
+.lk.me{border-color:rgba(196,181,253,.55);background:linear-gradient(135deg,rgba(139,108,246,.24),rgba(255,255,255,.03));box-shadow:0 0 18px rgba(139,108,246,.18)}
+.lk.me .lkh a{font-size:15px}
+.lk.me .lkh a .av{width:30px;height:30px;font-size:12px}
 .lk.love{border-color:rgba(244,114,182,.45);background:linear-gradient(135deg,rgba(244,114,182,.12),rgba(255,255,255,.02))}
 .lkh{display:flex;align-items:center;gap:7px;margin-bottom:5px}
 .lkh a{flex:1;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
@@ -1600,7 +1603,8 @@ function renderPanel0() {
   const scroll = panel.scrollTop;
   if (sel.type === 'p') {
     const p = byId(sel.id); if (!p) { sel = null; return renderPanel(); }
-    const ls = linksOf(p.id).sort((a, b) => linkVal(b) - linkVal(a));
+    const isMe = l => l.a === CENTER || l.b === CENTER;
+    const ls = linksOf(p.id).sort((a, b) => (isMe(b) - isMe(a)) || (linkVal(b) - linkVal(a))); // eu sempre no topo
     const linked = new Set(ls.map(l => other(l, p.id)));
     const opts = S.people.filter(x => x.id !== p.id && !linked.has(x.id)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     const hist = S.history.filter(h => h.a === p.id || h.b === p.id);
@@ -1615,7 +1619,7 @@ function renderPanel0() {
         <input id="tagin" list="alltags" placeholder="+ característica (Enter)">
       </section>
       <section><h3>Conexões <span class="n">${ls.length}</span></h3>
-        ${ls.map(l => { const o = byId(other(l, p.id)) || { id: '?', name: '?' }; return `<div class="lk ${isLove(l) ? 'love' : ''}"><div class="lkh"><a data-act="goto" data-id="${o.id}">${avatar(o)}<span>${esc(o.name)}</span></a>${loveTag(l)}${modeBtn(l)}<button data-act="rm" data-l="${l.id}" title="Remover ligação">✕</button></div>${linkBody(l, p.id)}</div>`; }).join('') || '<div class="empty">sem ligações</div>'}
+        ${ls.map(l => { const o = byId(other(l, p.id)) || { id: '?', name: '?' }; return `<div class="lk ${isLove(l) ? 'love' : ''}${isMe(l) ? ' me' : ''}"><div class="lkh"><a data-act="goto" data-id="${o.id}">${avatar(o)}<span>${esc(o.name)}</span></a>${loveTag(l)}${modeBtn(l)}<button data-act="rm" data-l="${l.id}" title="Remover ligação">✕</button></div>${linkBody(l, p.id)}</div>`; }).join('') || '<div class="empty">sem ligações</div>'}
         ${opts.length ? `<div class="addlink">${pickBtn('newlink', '🔗 Ligar com…', opts, v => addLink(p.id, v))}</div>` : ''}
       </section>
       ${p.center ? '' : `<section><h3>Checklist <span class="n">${S.todos.filter(t => t.person === p.id && !t.done).length}</span></h3>
