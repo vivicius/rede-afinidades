@@ -967,7 +967,7 @@ function badge(x, y, txt, v) {
 
 /* ---------- auras dos grupos ---------- */
 const aura = document.createElement('canvas'), actx = aura.getContext('2d');
-const AQ = .25, AURA_R = 58;
+const AQ = .25, AURA_R = 70;
 let groupLabels = [], hoverGroup = null, hoverLabel = false, dropGroup = null;
 function groupShapes(g, m, skip) {
   const pts = g.members.filter(id => id !== skip).map(id => m.get(id)).filter(Boolean).map(p => [sx(p.x), sy(p.y)]);
@@ -1000,7 +1000,7 @@ function drawAuras(t, m) {
     actx.beginPath(); for (const q of segs) { actx.moveTo(q[0], q[1]); actx.lineTo(q[2], q[3]); } actx.stroke();
     actx.filter = 'none';
     const hot = g === hoverGroup || (sel && sel.type === 'g' && sel.id === g.id);
-    const a = (g === dropGroup ? .34 : hot ? .2 : .11) * (1 + Math.sin(t / 1500 + g.hue) * .1);
+    const a = (g === dropGroup ? .46 : hot ? .34 : .23) * (1 + Math.sin(t / 1500 + g.hue) * .1); // aura mais forte
     ctx.save(); ctx.globalAlpha = a; ctx.drawImage(aura, 0, 0, W, H); ctx.restore();
     // nome do grupo
     const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, top = Math.min(...pts.map(p => p[1])) - r * .95;
@@ -1010,7 +1010,7 @@ function drawAuras(t, m) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const txt = g.name.toUpperCase(), w = ctx.measureText(txt).width;
     if (hot && hoverLabel) { ctx.fillStyle = gcol(g, 30, .35); ctx.beginPath(); ctx.roundRect(cx - w / 2 - 9, top - 12, w + 18, 24, 12); ctx.fill(); }
-    ctx.fillStyle = gcol(g, 76, hot || g === dropGroup ? .95 : .5); ctx.fillText(txt, cx, top);
+    ctx.fillStyle = gcol(g, 78, hot || g === dropGroup ? .95 : .75); ctx.fillText(txt, cx, top);
     ctx.restore();
     groupLabels.push({ g, x: cx - w / 2 - 9, y: top - 12, w: w + 18, h: 24 });
   }
