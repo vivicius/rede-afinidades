@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rede de Afinidades</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop offset='0' stop-color='%23efe9ff'/%3E%3Cstop offset='1' stop-color='%237c5cf0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%2315131f'/%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M32 32 13 15' stroke='%2386efac' stroke-width='4'/%3E%3Cpath d='M32 32 52 16' stroke='%237dd3fc' stroke-width='3'/%3E%3Cpath d='M32 32 15 50' stroke='%23f87171' stroke-width='2.5' stroke-dasharray='4 3'/%3E%3Cpath d='M32 32 50 48' stroke='%23f472b6' stroke-width='5'/%3E%3C/g%3E%3Ccircle cx='13' cy='15' r='6' fill='%2386efac'/%3E%3Ccircle cx='52' cy='16' r='6' fill='%237dd3fc'/%3E%3Ccircle cx='15' cy='50' r='6' fill='%23fca5a5'/%3E%3Cpath d='M50 55c-7-4-9-7-9-10a4 4 0 0 1 9-2 4 4 0 0 1 9 2c0 3-2 6-9 10z' fill='%23f472b6'/%3E%3Ccircle cx='32' cy='32' r='11' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;
+  --bg:#0f0f15;--glass:rgba(26,24,38,.82);--glass2:rgba(38,35,54,.9);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --txt:#ecebf5;--muted:#9a98b3;--accent:#a78bfa;--accent2:#7c5cf0;--good:#4ade80;--bad:#f87171;--love:#f472b6;--warn:#facc15
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+canvas{display:block;position:absolute;inset:0;touch-action:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:9px;padding:6px 11px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+button:hover{background:rgba(167,139,250,.14);border-color:rgba(167,139,250,.5)}
+button:active{transform:scale(.96)}
+input,select,textarea{background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:9px;padding:7px 10px;outline:none;transition:border-color .15s,box-shadow .15s;user-select:text}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(167,139,250,.18)}
+.glass{background:var(--glass);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--line2);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+
+#top{position:absolute;top:14px;left:14px;display:flex;gap:8px;align-items:center;z-index:2;padding:7px 8px 7px 14px;border-radius:14px;flex-wrap:wrap;max-width:calc(100% - 28px)}
+#top h1{font-size:15px;margin:0 6px 0 0;font-weight:650;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+#top h1 i{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e3d9ff,#8b6cf6);box-shadow:0 0 12px #a78bfa}
+#search{width:230px;padding-left:30px;background:rgba(0,0,0,.28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%239a98b3' stroke-width='2'%3E%3Ccircle cx='6' cy='6' r='4.5'/%3E%3Cpath d='M9.5 9.5 13 13'/%3E%3C/svg%3E") no-repeat 10px center}
+
+#legend{position:absolute;left:14px;bottom:14px;z-index:2;border-radius:14px;padding:10px 13px;font-size:12px;color:var(--muted);width:300px;max-width:calc(100% - 28px);transition:width .2s}
+#legend.min{width:auto;padding:7px 12px}
+#legend.min #legBody{display:none}
+#legHead{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--txt);font-weight:600;font-size:12.5px;user-select:none}
+#legHead span{flex:1}
+#legHead i{font-style:normal;color:var(--muted);transition:transform .2s}
+#legend:not(.min) #legHead{margin-bottom:8px}
+#legend:not(.min) #legHead i{transform:rotate(90deg)}
+#legHead:hover i{color:var(--accent)}
+#help .htitle{margin-top:10px;color:var(--accent);font-weight:600;font-size:11.5px}
+#legend .scale{display:flex;align-items:center;gap:8px;color:var(--txt);font-weight:600}
+#legend .grad{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#dc2626,#fca5a5 20%,#8c8aa6 30%,#86efac 40%,#16a34a 88%,#f472b6)}
+#legend .lbls{position:relative;display:flex;justify-content:space-between;margin:3px 0 0;font-size:11px}
+#legend summary{cursor:pointer;margin-top:8px;color:var(--accent);font-weight:600;font-size:11.5px;list-style:none}
+#legend summary::-webkit-details-marker{display:none}
+#legend ul{margin:6px 0 0;padding:0 0 0 16px;line-height:1.7}
+#legend b{color:var(--txt);font-weight:600}
+
+#panel{position:absolute;top:10px;right:10px;bottom:10px;width:400px;max-width:calc(100% - 20px);border-radius:18px;overflow-y:auto;transform:translateX(calc(100% + 30px));transition:transform .28s cubic-bezier(.2,.9,.3,1.1);z-index:3;padding:18px 18px 40px}
+#panel.open{transform:none}
+#panel::-webkit-scrollbar{width:8px}#panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+.hero{display:flex;gap:12px;align-items:center;margin-bottom:4px}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;color:#15131f;flex:none;width:30px;height:30px;font-size:12px;box-shadow:inset 0 -3px 8px rgba(0,0,0,.25)}
+.av.big{width:78px;height:78px;font-size:28px;box-shadow:0 0 24px var(--g,transparent),inset 0 -4px 10px rgba(0,0,0,.25)}
+.hn{flex:1;min-width:0}
+.hn input{width:100%;font-size:20px;font-weight:650;background:transparent;border-color:transparent;padding:2px 6px;margin-left:-6px}
+.hn input:hover{border-color:var(--line2)}
+.hn .title{font-size:17px;font-weight:650}
+.sub{color:var(--muted);font-size:12.5px}
+.rel{display:inline-block;padding:1px 8px;border-radius:99px;font-weight:600;font-size:12px;background:rgba(255,255,255,.06)}
+.x{border:0;background:transparent;font-size:16px;padding:4px 8px;color:var(--muted)}
+.x:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+section{border-top:1px solid var(--line);padding:14px 0 12px;animation:up .3s ease both}
+section:nth-of-type(2){animation-delay:.04s}section:nth-of-type(3){animation-delay:.08s}section:nth-of-type(4){animation-delay:.12s}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h3{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:6px}
+h3 .n{background:rgba(255,255,255,.08);border-radius:99px;padding:0 7px;letter-spacing:0;font-size:11px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.chip{background:linear-gradient(135deg,rgba(124,92,240,.28),rgba(167,139,250,.14));border:1px solid rgba(167,139,250,.35);border-radius:99px;padding:3px 5px 3px 11px;font-size:12.5px;display:inline-flex;align-items:center;gap:2px;cursor:pointer;transition:transform .12s,background .15s}
+.chip:hover{transform:translateY(-1px);background:rgba(124,92,240,.4)}
+.chip b{font-weight:400;opacity:.55;padding:0 5px;border-radius:99px}
+.chip b:hover{opacity:1;background:rgba(255,255,255,.15)}
+#tagin{width:100%}
+.lk{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;transition:border-color .15s,background .15s}
+.lk:hover{border-color:var(--line2);background:rgba(255,255,255,.05)}
+.lk.love{border-color:rgba(244,114,182,.45);background:linear-gradient(135deg,rgba(244,114,182,.12),rgba(255,255,255,.02))}
+.lkh{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.lkh a{flex:1;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
+.lkh a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkh a:hover{color:var(--accent)}
+.lkh a .av{width:24px;height:24px;font-size:10px}
+.lkh button{padding:2px 8px;font-size:11.5px;border-radius:7px}
+.lovetag{color:var(--love);font-size:12px;font-weight:650;white-space:nowrap}
+.sc{margin-top:5px}
+.scl{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.segs{display:flex;gap:3px;height:20px;align-items:center;cursor:pointer}
+.segs i{flex:1;height:12px;border-radius:4px;background:var(--c);opacity:.16;transition:opacity .12s,transform .12s,box-shadow .15s;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;color:#fff;line-height:1}
+.segs i.lit{opacity:.7}
+.segs i.on{opacity:1;transform:scaleY(1.45);box-shadow:0 0 10px var(--c)}
+.segs i:hover{opacity:1;transform:scaleY(1.6)}
+.scv{display:flex;align-items:center;gap:8px;margin-top:5px}
+.scv span{flex:1;text-align:center;font-weight:650;font-size:12.5px}
+.scv button{width:30px;padding:2px 0;font-weight:700;border-radius:7px}
+.addlink{display:flex;gap:6px;margin-top:4px}
+.addlink .pick{flex:1}
+select option{background:#1e1c2c;color:var(--txt)}
+/* seletor de pessoa (substitui o <select> nativo) */
+.pick{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;background:rgba(0,0,0,.28);padding:6px 10px;border-radius:9px}
+.pick:active{transform:none}
+.pick.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(167,139,250,.18)}
+.pick .ph{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick .av{width:20px;height:20px;font-size:8.5px}
+.pick::after{content:'';flex:none;width:7px;height:7px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.pick.on::after{transform:translateY(2px) rotate(-135deg)}
+#picker{position:fixed;z-index:9;border-radius:13px;padding:6px;width:260px;display:none;background:rgba(30,28,44,.97);animation:pop .12s ease}
+#picker.on{display:block}
+#picker input{width:100%;margin-bottom:5px}
+#picker .pl{max-height:290px;overflow:auto;padding-right:2px}
+#picker .pl::-webkit-scrollbar{width:6px}#picker .pl::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+#picker .po{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:8px;cursor:pointer}
+#picker .po.hi{background:rgba(167,139,250,.18)}
+#picker .po .av{width:24px;height:24px;font-size:9.5px}
+#picker .po .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#picker .po svg{flex:none;opacity:.9}
+#picker .po.none .nm{color:var(--muted);font-style:italic}
+#picker .po.none .av{background:rgba(255,255,255,.07);color:var(--muted);box-shadow:none}
+#picker .empty{padding:8px}
+textarea{width:100%;min-height:78px;resize:vertical}
+.row{display:flex;gap:6px;justify-content:flex-end;margin-top:7px;align-items:center;flex-wrap:wrap}
+.row .hint{flex:1;font-size:11.5px;color:var(--muted)}
+.primary{background:linear-gradient(135deg,#7c5cf0,#a78bfa);border-color:transparent;color:#fff;font-weight:600}
+.primary:hover{background:linear-gradient(135deg,#8b6cf6,#b9a2fc);border-color:transparent}
+.day{font-size:12px;color:var(--accent);font-weight:650;margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+.day:after{content:"";flex:1;height:1px;background:var(--line)}
+.note{background:rgba(255,255,255,.04);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:7px 30px 8px 11px;margin-bottom:7px;position:relative;white-space:pre-wrap;word-wrap:break-word;user-select:text}
+.note time{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.note .del{position:absolute;top:5px;right:5px;border:0;background:transparent;color:var(--muted);padding:1px 6px;opacity:0}
+.note:hover .del{opacity:1}
+.note .del:hover{color:var(--bad);background:rgba(248,113,113,.12)}
+.note.up{border-left-color:var(--good);background:rgba(74,222,128,.05)}
+.note.down{border-left-color:var(--bad);background:rgba(248,113,113,.05)}
+.note .nh{display:flex;align-items:center;gap:6px;margin:0 -22px 2px 0;white-space:normal}
+.note .nh time{margin:0}
+.note .eff{font-size:11px;font-weight:600}
+.note.up .eff{color:var(--good)}.note.down .eff{color:var(--bad)}
+.vote{margin-left:auto;display:flex;gap:2px;margin-right:22px}
+.vote button{border:0;background:transparent;padding:0 5px;font-size:13px;border-radius:7px;filter:grayscale(1);opacity:.35;transition:opacity .12s,filter .12s,background .12s}
+.note:hover .vote button{opacity:.7}
+.vote button:hover{opacity:1 !important;filter:none;background:rgba(255,255,255,.08)}
+.vote button.on{filter:none;opacity:1}
+.vote button.on.u{background:rgba(74,222,128,.16)}.vote button.on.d{background:rgba(248,113,113,.16)}
+.nfilt{display:flex;gap:5px;margin:10px 0 2px;flex-wrap:wrap}
+.nfilt span{font-size:11.5px;padding:2px 10px;border-radius:99px;border:1px solid var(--line2);cursor:pointer;color:var(--muted)}
+.nfilt span:hover{color:var(--txt)}
+.nfilt span.on{background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.5);color:var(--txt)}
+.nfilt .bal{margin-left:auto;border:0;cursor:default;font-weight:650}
+.mex{display:flex;gap:9px;padding:6px 7px;border-radius:10px;cursor:pointer;font-size:12.5px;align-items:flex-start}
+.mex:hover{background:rgba(255,255,255,.06)}
+.mex .av{width:22px;height:22px;font-size:9px;margin-top:1px}
+.mex .ar{flex:none;font-weight:700;width:14px;text-align:center;margin-top:2px}
+.mex > div{flex:1;min-width:0}
+.mex .txt{color:#d3d1e3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mex small{color:var(--muted);font-size:11px}
+#side h3{cursor:pointer;user-select:none}
+#side h3 .grip{margin-left:auto;cursor:grab;opacity:0;padding:0 4px;font-size:13px;letter-spacing:-2px;transition:opacity .12s}
+#side section:hover h3 .grip{opacity:.6}
+#side h3:before{content:"▾";font-size:10px;transition:transform .15s;display:inline-block}
+#side section.fold h3:before{transform:rotate(-90deg)}
+#side section.fold > :not(h3){display:none}
+#side section.fold{padding-bottom:2px}
+#side section.dragging{opacity:.4}
+#side section.dropb{box-shadow:0 -2px 0 var(--accent)}
+#side h3 .mini{border:0;background:transparent;padding:0 5px;font-size:12px;color:var(--muted);letter-spacing:0}
+#side h3 .mini:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+.sugcfg{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:8px;font-size:12.5px;display:flex;flex-direction:column;gap:6px}
+.sugcfg label{display:block;cursor:pointer;line-height:1.9}
+.sugcfg label input[type=checkbox]{vertical-align:-2px;margin-right:6px}
+.sugcfg input[type=number]{width:42px;margin:0 3px;padding:2px 5px;border-radius:6px;text-align:center}
+.sugcfg input[type=checkbox]{accent-color:var(--accent2);width:15px;height:15px;margin:0}
+.sugcfg .row2{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted);margin-top:2px}
+.sugcfg .row2 button{padding:2px 9px;font-size:11.5px;border-radius:7px}
+.sug .tdo{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:#c9c6e0;background:rgba(255,255,255,.04);border-radius:7px;padding:3px 4px 3px 8px}
+.sug .tdo span{flex:1;min-width:0}
+.sug .tdo button{border:0;background:transparent;padding:0 5px;color:var(--muted)}
+.sug .tdo button:hover{color:var(--txt)}
+.sug .tdo input{flex:1;min-width:0;padding:3px 7px;font-size:12px;border-radius:6px}
+.sug.mine{border-color:rgba(167,139,250,.3);background:linear-gradient(135deg,rgba(124,92,240,.14),rgba(167,139,250,.05));padding:12px 10px 12px 12px;align-items:flex-start}
+.sug.mine .ic{font-size:18px;width:24px;margin-top:1px}
+.sug.mine .mtxt{font-size:15px;line-height:1.5;color:var(--txt);white-space:pre-wrap;word-wrap:break-word;user-select:text}
+.sug.mine textarea{width:100%;font-size:14.5px;line-height:1.5;min-height:64px;resize:vertical}
+.sug.mine .mact{display:flex;flex-direction:column;gap:2px;opacity:.45;transition:opacity .12s}
+.sug.mine:hover .mact{opacity:1}
+.sug.mine .mact button{border:0;background:transparent;color:var(--muted);padding:2px 6px}
+.sug.mine .mact button:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+.hist{font-size:12.5px;padding:3px 0;color:#cfcde0;display:flex;gap:8px}
+.hist time{color:var(--muted);flex:none;width:40px}
+details.h summary{cursor:pointer;list-style:none}
+details.h summary::-webkit-details-marker{display:none}
+details.h summary h3:before{content:"▸";transition:transform .15s}
+details.h[open] summary h3:before{transform:rotate(90deg)}
+.danger{color:var(--bad);margin-top:12px}
+.danger:hover{border-color:var(--bad);background:rgba(248,113,113,.1)}
+.empty{color:var(--muted);font-size:12.5px;font-style:italic}
+
+.gch{background:color-mix(in srgb,var(--gc) 22%,transparent);border-color:color-mix(in srgb,var(--gc) 60%,transparent)}
+.gch:hover{background:color-mix(in srgb,var(--gc) 38%,transparent)}
+.gch.off{background:transparent;border-style:dashed;opacity:.75;padding-right:11px}
+.gch.off:hover{opacity:1}
+.sw{display:flex;gap:9px;flex-wrap:wrap;padding:2px}
+.sw i{width:24px;height:24px;border-radius:50%;cursor:pointer;transition:transform .12s,box-shadow .15s}
+.sw i:hover{transform:scale(1.15)}
+.sw i.on{box-shadow:0 0 0 2px #15131f,0 0 0 4px #fff}
+.sw i.auto{background:conic-gradient(from 0deg,hsl(0,60%,62%),hsl(60,60%,62%),hsl(120,60%,62%),hsl(180,60%,62%),hsl(240,60%,62%),hsl(300,60%,62%),hsl(360,60%,62%));display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;color:#15131f;font-weight:700}
+.av.emo{font-size:17px;color:inherit;font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif;font-weight:400}
+.av.big.emo{font-size:44px}
+.hero .av.big{cursor:pointer;position:relative;transition:transform .15s}
+.hero .av.big:hover{transform:scale(1.06)}
+.hero .av.big:after{content:"🎨";position:absolute;right:-4px;bottom:-4px;font-size:13px;background:#1e1c2c;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);opacity:0;transition:opacity .15s}
+.hero .av.big:hover:after{opacity:1}
+.look{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin:8px 0 4px;animation:pop .14s ease}
+.look .lt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:650;margin:2px 0 7px}
+.emg{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-bottom:7px}
+.emg i{font-style:normal;font-size:19px;text-align:center;cursor:pointer;border-radius:7px;padding:3px 0;font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif;transition:background .1s,transform .1s}
+.emg i:hover{background:rgba(255,255,255,.1);transform:scale(1.15)}
+.emg i.on{background:rgba(167,139,250,.3)}
+.look .er{display:flex;gap:6px}
+.look .er input{flex:1;min-width:0}
+.mrow{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:9px}
+.mrow:hover{background:rgba(255,255,255,.05)}
+.mrow a{flex:1;display:flex;gap:9px;align-items:center;cursor:pointer;font-weight:600}
+.mrow a:hover{color:var(--accent)}
+.mrow button{padding:1px 7px;font-size:12px}
+.infl{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.28);border-radius:11px;padding:8px 11px;margin:8px 0 4px;font-size:12.5px;line-height:1.6}
+.infl.out{background:rgba(255,255,255,.03);border-color:var(--line2)}
+.infl a{cursor:pointer;font-weight:600}.infl a:hover{color:var(--accent)}
+.infl .m{color:var(--muted);font-size:11.5px}
+.down{color:var(--bad)}
+#ringLegend{display:none;margin-top:9px}
+#ringLegend .rl{display:flex;justify-content:space-between}
+#ringLegend .rl div{display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--muted);gap:1px}
+#ringLegend .cap{font-size:11px;margin-bottom:3px}
+#side{position:absolute;top:10px;right:10px;bottom:10px;width:340px;max-width:calc(100% - 20px);border-radius:18px;overflow-y:auto;z-index:2;padding:14px 14px 30px;transition:transform .28s cubic-bezier(.2,.9,.3,1.1),opacity .2s;transform:translateX(calc(100% + 30px));opacity:0}
+#side.open{transform:none;opacity:1}
+#side::-webkit-scrollbar{width:7px}#side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+#side .shead{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+#side .shead b{flex:1;font-size:15px}
+#side .shead span{color:var(--muted);font-size:12px}
+#side section{padding:11px 0 9px;animation:none}
+.srow{display:flex;align-items:center;gap:9px;padding:5px 7px;border-radius:10px;cursor:pointer;transition:background .12s}
+.srow:hover{background:rgba(255,255,255,.06)}
+.srow .sn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.srow .sn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .sn small{font-size:11.5px;font-weight:600}
+.srow .av{width:26px;height:26px;font-size:10.5px}
+.snote{display:flex;gap:9px;padding:7px;border-radius:10px;cursor:pointer;transition:background .12s}
+.snote:hover{background:rgba(255,255,255,.06)}
+.snote .av{width:24px;height:24px;font-size:10px;margin-top:2px}
+.snote > div{flex:1;min-width:0}
+.snote b{font-weight:600;font-size:12.5px}
+.snote time{color:var(--muted);font-size:11px;margin-left:4px}
+.snote .txt{font-size:12.5px;color:#d3d1e3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.todoadd{display:flex;gap:6px;margin-bottom:7px}
+.todoadd input{flex:1;min-width:0}
+.todoadd .pick{width:128px;flex:none}
+.todo{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:9px}
+.todo:hover{background:rgba(255,255,255,.04)}
+.todo .cb{width:18px;height:18px;border-radius:6px;border:1.6px solid var(--line2);flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#15131f;transition:background .15s,border-color .15s}
+.todo .cb:hover{border-color:var(--accent)}
+.todo.done .cb{background:var(--good);border-color:var(--good)}
+.todo .tt{flex:1;min-width:0;font-size:13px;word-wrap:break-word}
+.todo.done .tt{text-decoration:line-through;color:var(--muted)}
+.todo .who{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);cursor:pointer;margin-left:4px}
+.todo .who:hover{color:var(--accent)}
+.todo .who .av{width:16px;height:16px;font-size:7.5px}
+.todo .del{border:0;background:transparent;color:var(--muted);padding:0 5px;opacity:0}
+.todo:hover .del{opacity:1}.todo .del:hover{color:var(--bad)}
+.sug{display:flex;gap:9px;padding:8px 9px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid var(--line);margin-bottom:6px;font-size:12.5px;line-height:1.45}
+.sug .ic{flex:none;width:20px;text-align:center}
+.sug .sb{flex:1;min-width:0}
+.sug .sa{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.sug .sa button{padding:2px 9px;font-size:11.5px;border-radius:7px}
+.sug .hide{border:0;background:transparent;color:var(--muted);padding:0 4px;align-self:flex-start}
+.sug .hide:hover{color:var(--txt)}
+body.side-on #top{max-width:calc(100% - 380px)}
+#tip{position:absolute;pointer-events:none;border-radius:12px;padding:9px 12px;font-size:12.5px;z-index:4;max-width:280px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:none}
+.tt-h{display:flex;gap:9px;align-items:center}
+.tt-s{color:var(--muted);font-size:12px}
+.tt-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.tt-tags span{font-size:11px;padding:1px 8px;border-radius:99px;background:rgba(167,139,250,.2);border:1px solid rgba(167,139,250,.3)}
+.tt-n{margin-top:6px;font-size:11.5px;color:var(--muted);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#menu{position:absolute;z-index:5;background:rgba(30,28,44,.96);border-radius:14px;padding:8px;min-width:250px;max-width:300px;display:none;animation:pop .14s ease}
+#menu.on{display:block}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+#menu .mh{display:flex;align-items:center;gap:9px;padding:4px 6px 8px;font-weight:650;border-bottom:1px solid var(--line);margin-bottom:6px}
+#menu .mb{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:transparent;padding:7px 9px;border-radius:8px}
+#menu .mb:hover{background:rgba(167,139,250,.15)}
+#menu .mb.dng{color:var(--bad)}
+#menu .mb.dng:hover{background:rgba(248,113,113,.12)}
+#menu .ms{padding:4px 8px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#menu input{width:100%;margin:2px 0 6px}
+#menu .lbl{font-size:11.5px;color:var(--muted);padding:2px 8px}
+
+#toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:6;padding:9px 16px;border-radius:12px;font-weight:600;font-size:13px;transition:opacity .2s,transform .25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#linkhint{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:4;padding:8px 14px;border-radius:12px;font-size:13px;display:none}
+#bSync{position:relative;min-width:36px}
+#bSync:after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--sc,#6b6880)}
+#bSync.ok{--sc:#4ade80}#bSync.busy{--sc:#facc15}#bSync.err{--sc:#f87171}
+#syncBox{display:none;position:absolute;top:70px;left:50%;transform:translateX(-50%);width:min(380px,calc(100% - 20px));z-index:6;border-radius:16px;padding:16px 16px 14px}
+#syncBox.on{display:block}
+#syncBox h4{margin:0 0 6px;font-size:15px}
+#syncBox p{margin:6px 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+#syncBox input{width:100%;margin:4px 0 8px;box-sizing:border-box}
+#syncBox .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+#syncBox .st{font-size:12.5px;margin:4px 0 8px}
+@media (max-width:700px){
+  #top,body.side-on #top{top:8px;left:8px;padding:6px 8px;gap:6px;max-width:calc(100% - 16px)}
+  #search{width:150px}
+  #top h1{font-size:14px}
+  #panel,#side{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-width:none;max-height:72vh;border-radius:18px 18px 14px 14px;transform:translateY(calc(100% + 20px))}
+  #panel.open,#side.open{transform:none}
+  #panel{z-index:4}
+  button,.mb{min-height:34px}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="top" class="glass">
+  <h1><i></i>Rede de Afinidades</h1>
+  <input id="search" placeholder="Buscar nome ou característica…" autocomplete="off">
+  <button id="bAdd">+ Pessoa</button>
+  <button id="bView" title="Alternar entre anéis e linhas até o Vini"></button>
+  <button id="bSide" title="Mostrar o resumo na lateral">☰ Resumo</button>
+  <button id="bFree" title="Livre: ninguém se mexe sozinho, cada um fica onde você colocar"></button>
+  <button id="bFit" title="Enquadrar todo mundo">Centralizar</button>
+  <button id="bSync" title="Sincronizar entre PC e celular">☁</button>
+</div>
+
+<div id="legend" class="glass min">
+  <div id="legHead" title="Mostrar / esconder a legenda"><span>◐ Legenda</span><i>▸</i></div>
+  <div id="legBody">
+  <div class="scale"><span>0</span><div class="grad"></div><span style="color:var(--love)">♥ 10</span></div>
+  <div class="lbls"><span>inimigos</span><span style="position:absolute;left:33%;transform:translateX(-50%)">3 · neutro</span><span>namorados</span></div>
+  <div id="ringLegend"></div>
+  <label style="display:flex;align-items:center;gap:7px;margin-top:8px;cursor:pointer;color:var(--txt)"><input type="checkbox" id="infOn" style="accent-color:#f87171"> Influência negativa dos amigos <span style="color:#f87171">▼</span></label>
+  <div id="help"><div class="htitle">Atalhos do mouse</div>
+    <ul>
+      <li><b>Clique</b> numa pessoa ou linha: abre a ficha</li>
+      <li><b>Duplo clique</b> na pessoa e depois <b>clique</b> em outra: cria a ligação entre elas</li>
+      <li><b>Rodinha em cima de uma linha</b>: aumenta / diminui o vínculo · <b>em cima de uma pessoa</b> (modo anéis): muda os anéis dela com o Vini</li>
+      <li><b>Botão direito</b>: menu rápido (mudar vínculo, anotar, ligar)</li>
+      <li><b>Shift + arrastar</b> de uma pessoa até outra: criar ligação</li>
+      <li><b>Ilhas</b>: aparecem sozinhas quando 3+ pessoas se interligam com amizade acima de 3 · <b>clique no nome</b> da ilha pra editar · <b>arraste</b> alguém pra dentro da aura pra incluir</li>
+      <li><b>Arrastar</b> move · <b>rodinha</b> dá zoom · <b>duplo clique</b> no vazio aproxima</li>
+    </ul>
+  </div>
+  </div>
+</div>
+
+<div id="tip" class="glass"></div>
+<div id="menu" class="glass"></div>
+<div id="syncBox" class="glass"></div>
+<div id="picker" class="glass"></div>
+<div id="toast" class="glass"></div>
+<div id="drophint" class="glass" style="position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:4;padding:8px 14px;border-radius:12px;font-size:13px;display:none"></div>
+<div id="linkhint" class="glass">Clique na pessoa que vai receber a ligação · <b>Esc</b> cancela</div>
+<aside id="side" class="glass"></aside>
+<aside id="panel" class="glass"></aside>
+<datalist id="alltags"></datalist>
+
+<script>
+"use strict";
+const KEY = 'rede-afinidades-v1';
+const CENTER = 'vini';
+const N = 3; // neutro
+const WORDS = ['inimigos','ruim','fria','neutra','conhecidos','boa','amigos','bons amigos','muito próximos','melhores amigos','namorados'];
+const word = (v, dir) => (dir && v === 10) ? 'apaixonado(a)' : WORDS[v];
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ================= cores ================= */
+function vc(v, a = 1) {
+  if (v >= 10) return `hsla(330,86%,70%,${a})`;
+  if (v > N) { const t = (v - N - 1) / (8 - N); return `hsla(${150 - t * 10},${55 + t * 25}%,${72 - t * 24}%,${a})`; }
+  if (v < N) { const t = (N - v) / N; return `hsla(2,${72 + t * 18}%,${74 - t * 22}%,${a})`; }
+  return `hsla(245,12%,62%,${a})`;
+}
+const ew = v => v === N ? 1 : v > N ? 1.3 + (v - N) * 1.1 : 1.3 + (N - v) * 2;
+const GHUES = [205, 28, 280, 150, 345, 50, 185, 255];
+const gcol = (g, l = 62, a = 1) => `hsla(${g.hue},70%,${l}%,${a})`;
+function hue(id) { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 3607; return h % 360; }
+const pcol = (p, l = 64) => p.hue != null ? (p.hue < 0 ? `hsl(240,6%,${l}%)` : `hsl(${p.hue},62%,${l}%)`) : p.center ? `hsl(258,90%,${l + 8}%)` : `hsl(${hue(p.id)},52%,${l}%)`;
+const PHUES = [0, 18, 35, 50, 85, 130, 160, 185, 205, 228, 258, 285, 310, 335, -1];
+const EMOJIS = ['😀','😎','🥰','😂','🤓','😴','🤔','😈','👻','🤡','🎭','🎸','🎮','⚽','📚','🎨','🎤','🧪','💻','🏳️‍🌈','🔥','⭐','🌙','🌸','🍀','🌊','⚡','💎','👑','❤️','🐱','🐶','🦊','🐸','🐼','🦋','🐍','🦄','🍕','☕'];
+const firstGrapheme = s => { s = (s || '').trim(); if (!s) return ''; try { return [...new Intl.Segmenter('pt', { granularity: 'grapheme' }).segment(s)][0].segment; } catch (e) { return [...s][0]; } };
+const initials = n => n.trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+const avatar = (p, cls = '') => `<span class="av ${cls}${p.emoji ? ' emo' : ''}" style="background:radial-gradient(circle at 35% 30%,${pcol(p, 80)},${pcol(p)});--g:${pcol(p)}">${esc(p.emoji || initials(p.name))}</span>`;
+
+/* ================= dados ================= */
+function mkLink(a, b, w) { return { id: uid(), a, b, directed: false, w, wab: w, wba: w }; }
+function seed() {
+  const names = ["Gio Teatro","Eduardo","Mafer","Mayumi","Isa","Paulo","Barion","Giovanna Sato","Emanuele","Manuela","Raquel","João Vinícius","Pedro","Rondônia","Murilo","Miguel Alves","Miguel Baixinho","Daniel Deftones","Daniel Pinto","Carlos","Gustavo"];
+  const people = [{ id: CENTER, name: 'Vini', tags: [], notes: [], center: true, x: 0, y: 0 }];
+  const links = [], by = {};
+  names.forEach((n, i) => {
+    const a = i / names.length * Math.PI * 2;
+    const p = { id: uid(), name: n, tags: [], notes: [], x: Math.cos(a) * 240, y: Math.sin(a) * 240 };
+    people.push(p); by[n] = p; links.push(mkLink(CENTER, p.id, N));
+  });
+  links.push(mkLink(by['Mayumi'].id, by['Mafer'].id, 6));
+  links.push(mkLink(by['Emanuele'].id, by['Manuela'].id, 6));
+  return { v: 2, people, links, history: [], groups: [] };
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.people) && Array.isArray(s.links)) return s; } catch (e) {}
+  return null;
+}
+let fresh = false, S = load();
+if (!S) { S = seed(); fresh = true; }
+// converte a escala antiga (neutro 5) pra nova (neutro 3)
+const oldToNew = v => v <= 5 ? Math.round(v * 3 / 5) : Math.round(3 + (v - 5) * 7 / 5);
+function fixup() {
+  S.history = S.history || [];
+  S.groups = S.groups || [];
+  S.todos = S.todos || [];
+  S.sugHidden = S.sugHidden || [];
+  S.sugCfg = Object.assign({ inf: true, drop: true, bad: true, quiet: true, common: true, mine: true, dropMin: 2, badMax: 1, quietDays: 14, quietMin: 7, commonMin: 2, max: 6 }, S.sugCfg || {});
+  S.sugEdit = S.sugEdit || {};
+  S.sugMine = S.sugMine || [];
+  S.sideFold = S.sideFold || {};
+  S.sideOrder = S.sideOrder || [];
+  if (matchMedia("(max-width:700px)").matches) S.side = false; // no celular o Resumo começa fechado
+  if (!S.pinFix1) { S.people.forEach(p => delete p.pin); S.pinFix1 = true; } // arrastar fixava sem querer: solta todo mundo uma vez
+  S.groups.forEach(g => { g.members = g.members || []; g.removed = g.removed || []; g.manual = g.manual || []; });
+  if (!S.v || S.v < 2) {
+    S.links.forEach(l => { l.w = oldToNew(l.w); l.wab = oldToNew(l.wab); l.wba = oldToNew(l.wba); });
+    S.history.forEach(h => { if (h.kind === 'val') { h.from = oldToNew(h.from); h.to = oldToNew(h.to); } if (h.w != null) h.w = oldToNew(h.w); });
+    S.v = 2;
+  }
+  S.people.forEach(p => {
+    p.tags = p.tags || []; p.notes = p.notes || [];
+    if (!isFinite(p.x)) { p.x = (Math.random() - .5) * 300; p.y = (Math.random() - .5) * 300; }
+    p.vx = 0; p.vy = 0; p._v = 1; p._s = 1;
+  });
+  S.links.forEach(l => { l._v = 1; });
+}
+fixup();
+const ser = () => { const t = S.ts; S.ts = 0; const s = JSON.stringify(S, (k, v) => (k[0] === '_' || k === 'vx' || k === 'vy' || k === 'fx') ? undefined : v); S.ts = t; return s; };
+let lastSer = null;
+function save() {
+  const s = ser();
+  if (s !== lastSer) { if (lastSer !== null) S.ts = Date.now(); lastSer = s; if (typeof syncSoon === 'function') syncSoon(); }
+  try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => (k[0] === '_' || k === 'vx' || k === 'vy' || k === 'fx') ? undefined : v)); }
+  catch (e) { if (!save.warned) { save.warned = true; alert('Não consegui salvar no navegador (' + e.message + ').'); } }
+}
+const M = () => new Map(S.people.map(p => [p.id, p]));
+const byId = id => S.people.find(p => p.id === id);
+const nameOf = (id, fb) => (byId(id) || {}).name || fb || '(removido)';
+const linksOf = id => S.links.filter(l => l.a === id || l.b === id);
+const linkBetween = (a, b) => S.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+const linkVal = l => l.directed ? (l.wab + l.wba) / 2 : l.w;
+const isLove = l => l.directed ? (l.wab === 10 && l.wba === 10) : l.w === 10;
+const other = (l, id) => l.a === id ? l.b : l.a;
+const keyFrom = (l, from) => l.directed ? (l.a === from ? 'wab' : 'wba') : 'w';
+
+/* ================= histórico ================= */
+function logVal(l, key, from, to) {
+  const now = Date.now(), last = S.history[S.history.length - 1];
+  if (last && last.kind === 'val' && last.link === l.id && last.key === key && now - last.ts < 120000) {
+    last.to = to; last.ts = now; if (last.to === last.from) S.history.pop(); return;
+  }
+  S.history.push({ ts: now, kind: 'val', link: l.id, a: l.a, b: l.b, an: nameOf(l.a), bn: nameOf(l.b), key, from, to });
+}
+function logEv(l, kind, extra) {
+  S.history.push(Object.assign({ ts: Date.now(), kind, link: l.id, a: l.a, b: l.b, an: nameOf(l.a), bn: nameOf(l.b) }, extra || {}));
+}
+function histText(h) {
+  const A = esc(nameOf(h.a, h.an)), B = esc(nameOf(h.b, h.bn));
+  if (h.kind === 'val') {
+    const pair = h.key === 'w' ? `${A} ↔ ${B}` : h.key === 'wab' ? `${A} → ${B}` : `${B} → ${A}`;
+    return `${pair}: ${h.from} → <b style="color:${vc(h.to)}">${h.to}${h.to === 10 ? ' ♥' : ''}</b>${h.why ? ` <i style="color:var(--muted)">${h.vote > 0 ? '👍 por' : h.vote < 0 ? '👎 por' : '↺ desfeito:'} “${esc(h.why)}”</i>` : ''}`;
+  }
+  if (h.kind === 'new') return `Nova ligação ${A} ↔ ${B} (${h.w})`;
+  if (h.kind === 'rm') return `Ligação ${A} ↔ ${B} removida`;
+  if (h.kind === 'mode') return h.directed ? `${A} ⇄ ${B}: passou a ter direção` : `${A} ↔ ${B}: voltou a ser mútua (${h.w})`;
+  return '';
+}
+
+/* ================= ações ================= */
+function setVal(l, key, nv) {
+  nv = clamp(nv, 0, 10);
+  const old = l[key]; if (nv === old) return;
+  l[key] = nv;
+  if (key === 'w') { l.wab = l.wba = nv; }
+  logVal(l, key, old, nv);
+  l._flash = performance.now();
+  if (nv === 10 && isLove(l)) { toast(`💘 ${nameOf(l.a)} e ${nameOf(l.b)} agora são namorados`); burst(l); }
+  autoGroups(); reheat(.5); save(); refresh();
+}
+// 👍/👎 numa anotação: diz que aquilo aumentou/diminuiu o quanto a pessoa gosta do Vini (±1)
+function voteNote(p, nid, v) {
+  const n = p && p.notes.find(x => x.id === nid); if (!n || p.center) return;
+  const old = n.vote || 0, nv = old === v ? 0 : v;
+  n.vote = nv;
+  const l = linkBetween(CENTER, p.id);
+  if (l) {
+    // desfaz o que este voto já tinha mexido e aplica o novo
+    const key = keyFrom(l, p.id), from = l[key], to = clamp(from - (n.applied || 0) + nv, 0, 10);
+    n.applied = (n.applied || 0) + (to - from);
+    if (to !== from) {
+      l[key] = to; if (key === 'w') l.wab = l.wba = to;
+      S.history.push({ ts: Date.now(), kind: 'val', link: l.id, a: l.a, b: l.b, an: nameOf(l.a), bn: nameOf(l.b), key, from, to, note: n.id, vote: nv, why: n.text.length > 70 ? n.text.slice(0, 68) + '…' : n.text });
+      l._flash = performance.now();
+      if (to === 10 && isLove(l)) { toast(`💘 ${nameOf(l.a)} e ${nameOf(l.b)} agora são namorados`); burst(l); }
+    }
+  }
+  if (nv) toast(nv > 0 ? `👍 Isso aproximou ${p.name} (+1)` : `👎 Isso afastou ${p.name} (−1)`); else toast('Voto retirado, relação voltou');
+  autoGroups(); reheat(.3); save(); refresh();
+}
+function toggleMode(l) {
+  if (l.directed) { l.directed = false; l.w = Math.round((l.wab + l.wba) / 2); l.wab = l.wba = l.w; logEv(l, 'mode', { directed: false, w: l.w }); }
+  else { l.directed = true; l.wab = l.wba = l.w; logEv(l, 'mode', { directed: true }); }
+  l._flash = performance.now(); autoGroups(); reheat(.3); save(); refresh();
+}
+function removeLink(l) {
+  if (!confirm(`Remover a ligação entre ${nameOf(l.a)} e ${nameOf(l.b)}?`)) return;
+  logEv(l, 'rm'); S.links = S.links.filter(x => x !== l);
+  if (sel && sel.type === 'l' && sel.id === l.id) sel = null;
+  autoGroups(); closeMenu(); reheat(.6); save(); refresh();
+}
+function addLink(a, b) {
+  if (!a || !b || a === b) return;
+  if (linkBetween(a, b)) { toast('Essas duas já estão ligadas'); return; }
+  const l = mkLink(a, b, N); l._v = 1; l._flash = performance.now();
+  S.links.push(l); logEv(l, 'new', { w: N });
+  toast(`🔗 ${nameOf(a)} ↔ ${nameOf(b)}`);
+  autoGroups();
+  reheat(.8); save(); refresh();
+}
+function addPerson(x, y) {
+  const n = (prompt('Nome da pessoa:') || '').trim(); if (!n) return;
+  const c = byId(CENTER) || { x: 0, y: 0 }, a = Math.random() * Math.PI * 2;
+  const p = { id: uid(), name: n, tags: [], notes: [], x: x ?? c.x + Math.cos(a) * 260, y: y ?? c.y + Math.sin(a) * 260, vx: 0, vy: 0, _v: 1, _s: 2 };
+  S.people.push(p);
+  if (byId(CENTER)) addLink(CENTER, p.id);
+  select('p', p.id); reheat(1); save();
+}
+function deletePerson(p) {
+  if (!p || p.center) return;
+  if (!confirm(`Excluir ${p.name}? Some do gráfico junto com as anotações e ligações.`)) return;
+  linksOf(p.id).forEach(l => logEv(l, 'rm'));
+  S.links = S.links.filter(l => l.a !== p.id && l.b !== p.id);
+  S.people = S.people.filter(x => x !== p);
+  S.groups.forEach(g => { g.members = g.members.filter(m => m !== p.id); g.removed = g.removed.filter(m => m !== p.id); });
+  S.groups = S.groups.filter(g => g.members.length || g.off);
+  autoGroups(); sel = null; closeMenu(); reheat(.6); save(); refresh();
+}
+
+/* ================= grupos (ilhas) ================= */
+// só conta amizade acima do neutro (com direção: os dois lados precisam passar de 3)
+const strong = l => (l.directed ? Math.min(l.wab, l.wba) : l.w) > N;
+// componentes conectados SEM contar o Vini (senão tudo vira uma ilha só)
+function components() {
+  const adj = new Map();
+  S.people.forEach(p => { if (!p.center) adj.set(p.id, []); });
+  S.links.forEach(l => { if (strong(l) && adj.has(l.a) && adj.has(l.b)) { adj.get(l.a).push(l.b); adj.get(l.b).push(l.a); } });
+  const seen = new Set(), comps = [];
+  for (const id of adj.keys()) {
+    if (seen.has(id)) continue;
+    const c = [], st = [id]; seen.add(id);
+    while (st.length) { const x = st.pop(); c.push(x); for (const y of adj.get(x)) if (!seen.has(y)) { seen.add(y); st.push(y); } }
+    if (c.length >= 3) comps.push(c);
+  }
+  return { comps, adj };
+}
+const liveGroups = () => S.groups.filter(g => !g.off);
+const groupsOf = id => liveGroups().filter(g => g.members.includes(id));
+function newGroup(members, name) {
+  const used = new Set(S.groups.map(g => g.hue));
+  const hue = GHUES.find(h => !used.has(h)) ?? Math.floor(Math.random() * 360);
+  let n = S.groups.length + 1; while (S.groups.some(g => g.name === 'Grupo ' + n)) n++;
+  const g = { id: uid(), name: name || 'Grupo ' + n, hue, members: [...members], removed: [], manual: [] };
+  S.groups.push(g); return g;
+}
+function autoGroups() {
+  const { comps, adj } = components();
+  let created = null;
+  // quem entrou sozinho e perdeu toda amizade forte com o grupo sai sozinho
+  // (quem você colocou na mão fica)
+  for (const g of liveGroups()) {
+    g.members = g.members.filter(id => g.manual.includes(id) || (adj.get(id) || []).some(y => g.members.includes(y)));
+  }
+  // ilha automática que ficou com menos de 3 some (se você já deu nome ou pôs alguém na mão, ela fica)
+  S.groups = S.groups.filter(g => g.off || g.manual.length || g.members.length >= 3 || !/^Grupo \d+$/.test(g.name));
+  for (const c of comps) {
+    const touched = S.groups.filter(g => g.members.some(m => c.includes(m)) || g.removed.some(m => c.includes(m)));
+    if (!touched.length) { created = newGroup(c); continue; }
+    // quem ainda não tem grupo entra no grupo com quem tem mais ligação
+    for (let pass = 0; pass < 6; pass++) {
+      let changed = false;
+      for (const id of c) {
+        if (groupsOf(id).length) continue;
+        let best = null, bs = 0;
+        for (const g of touched) {
+          if (g.removed.includes(id)) continue;
+          const s = adj.get(id).filter(y => g.members.includes(y)).length;
+          if (s > bs) { bs = s; best = g; }
+        }
+        if (best && !best.off) { best.members.push(id); changed = true; }
+      }
+      if (!changed) break;
+    }
+  }
+  if (created) toast(`✨ Nova ilha detectada: ${created.name} · clique no nome dela pra renomear`);
+}
+function joinGroup(g, id) {
+  if (!g || g.members.includes(id)) return;
+  g.members.push(id); g.removed = g.removed.filter(x => x !== id);
+  if (!g.manual.includes(id)) g.manual.push(id);
+  toast(`${nameOf(id)} entrou em ${g.name}`); reheat(.5); save(); refresh();
+}
+function leaveGroup(g, id) {
+  if (!g) return;
+  g.members = g.members.filter(x => x !== id); g.manual = g.manual.filter(x => x !== id);
+  if (!g.removed.includes(id)) g.removed.push(id);
+  toast(`${nameOf(id)} saiu de ${g.name}`); reheat(.5); save(); refresh();
+}
+function deleteGroup(g) {
+  if (!confirm(`Desfazer o grupo "${g.name}"? As pessoas continuam, só a aura some.`)) return;
+  g.off = true; // fica guardado escondido pra não ser recriado sozinho
+  if (sel && sel.type === 'g' && sel.id === g.id) sel = null;
+  closeMenu(); save(); refresh();
+}
+function createGroupWith(id) {
+  const g = newGroup([id]); g.manual = [id]; S.groups.forEach(x => { if (x !== g) x.removed = x.removed.filter(m => m !== id); });
+  save(); closeMenu(); select('g', g.id);
+  setTimeout(() => { const i = $('#gname'); if (i) { i.focus(); i.select(); } }, 200);
+}
+function addNote(p, text) {
+  text = (text || '').trim(); if (!p || !text) return false;
+  p.notes.push({ id: uid(), ts: Date.now(), text }); p._s = 1.6;
+  save(); toast('📝 Anotação salva · ' + hm(Date.now())); return true;
+}
+
+/* ================= influência negativa ================= */
+// Se um amigo próximo de X não gosta do Vini, a opinião de X sobre o Vini é puxada pra baixo.
+// Só puxa pra baixo (nunca pra cima) e só um "salto" (amigo direto, sem efeito em cadeia).
+//   força da amizade  a = (amizade − 3) / 7         → 0 (neutra) … 1 (10)
+//   negatividade      n = (3 − opinião do amigo) / 3 → 0 (neutra) … 1 (inimigo)
+//   puxão            = 0,5 · a · n · (distância entre as duas opiniões)
+// Assim ninguém cai abaixo da opinião de quem está puxando, e vários amigos se somam com retorno decrescente.
+let INF = new Map();
+const opinionOf = id => { const l = linkBetween(CENTER, id); return l ? l[keyFrom(l, id)] : null; };
+function computeInfluence() {
+  INF = new Map();
+  if (S.influence === false) return;
+  for (const p of S.people) {
+    if (p.center) continue;
+    const base = opinionOf(p.id); if (base == null) continue;
+    const srcs = [];
+    for (const fl of linksOf(p.id)) {
+      const fid = other(fl, p.id); if (fid === CENTER) continue;
+      const am = fl[keyFrom(fl, p.id)];           // o quanto p gosta do amigo
+      if (am <= N) continue;
+      const op = opinionOf(fid);                    // o que o amigo acha do Vini
+      if (op == null || op >= N) continue;
+      srcs.push({ id: fid, am, op, k: .5 * (am - N) / (10 - N) * (N - op) / N });
+    }
+    srcs.sort((a, b) => b.k - a.k);
+    let eff = base;
+    for (const f of srcs) { f.pull = Math.max(0, eff - f.op) * f.k; eff -= f.pull; }
+    const by = srcs.filter(f => f.pull >= .05);
+    if (by.length) INF.set(p.id, { base, eff: Math.round(eff * 10) / 10, by });
+  }
+}
+// valor que vale de fato numa linha (com a influência aplicada na opinião da pessoa sobre o Vini)
+function effOf(l, key) {
+  const pid = l.a === CENTER ? l.b : l.b === CENTER ? l.a : null;
+  const inf = pid && INF.get(pid);
+  if (!inf || !(key === 'w' || key === keyFrom(l, pid))) return l[key];
+  return inf.eff;
+}
+const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
+function influenceHTML(p) {
+  const inf = INF.get(p.id); let h = '';
+  if (inf) h += `<div class="infl">⬇ Opinião sobre o Vini puxada pra baixo: <b>${fmt(inf.base)} → <span style="color:${vc(inf.eff)}">${fmt(inf.eff)}</span></b>
+      <div>${inf.by.map(f => `<a data-act="goto" data-id="${f.id}">${esc(nameOf(f.id))}</a> <span class="m">(amizade ${f.am}, acha do Vini ${f.op})</span> <b class="down">−${fmt(Math.round(f.pull * 10) / 10)}</b>`).join('<br>')}</div></div>`;
+  const out = [...INF].filter(([, v]) => v.by.some(f => f.id === p.id));
+  if (out.length) h += `<div class="infl out">↘ Está influenciando contra o Vini:
+      <div>${out.map(([id, v]) => { const f = v.by.find(x => x.id === p.id); return `<a data-act="goto" data-id="${id}">${esc(nameOf(id))}</a> <b class="down">−${fmt(Math.round(f.pull * 10) / 10)}</b>`; }).join(' · ')}</div></div>`;
+  return h;
+}
+
+/* ================= modo anéis ================= */
+// Por padrão a minha ligação com cada pessoa vira anéis em volta dela, sem linhas até o Vini.
+const ringMode = () => S.view !== 'lines';
+const hiddenLink = l => ringMode() && (l.a === CENTER || l.b === CENTER);
+const hiddenNode = p => ringMode() && p.center;
+// 0 preto · 1–2 vermelhos · 3 nada · 4–6 verdes · 7 azul · 8–9 azul + dourados · 10 rosa (namorados)
+function ringSpec(v) {
+  v = Math.round(v);
+  if (v === N) return [];
+  if (v <= 0) return [{ c: '#000', black: true }];
+  if (v < N) return Array.from({ length: N - v }, () => ({ c: '#f87171' }));
+  if (v <= 6) return Array.from({ length: v - N }, () => ({ c: '#4ade80' }));
+  if (v >= 10) return [{ c: '#f472b6', glow: true, love: true }];
+  const r = [{ c: '#60a5fa', glow: true, w: 1.4 }];
+  for (let i = 7; i < v; i++) r.push({ c: '#fbbf24', glow: true });
+  return r;
+}
+// valor que define os anéis: o que a pessoa sente pelo Vini (já com a influência dos amigos)
+const ringVal = p => { const l = linkBetween(CENTER, p.id); return l ? effOf(l, keyFrom(l, p.id)) : N; };
+const ringGap = () => 4.6 * zs();
+function ringsExtent(p) { const n = ringSpec(ringVal(p)).length; return n ? (3 + n * 4.6) * zs() + 2 : 0; }
+function drawRings(x, y, r, spec, t, vis) {
+  spec.forEach((rg, i) => {
+    const rr = r + (4 + i * 4.6) * zs(), lw = 2.3 * zs() * (rg.w || 1);
+    ctx.save(); ctx.globalAlpha = vis;
+    if (rg.glow) { ctx.shadowColor = rg.c; ctx.shadowBlur = (rg.love ? 14 : 8) * (1 + Math.sin(t / 500 + i) * .25); }
+    if (rg.black) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = lw + 2; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.stroke(); }
+    ctx.strokeStyle = rg.c; ctx.lineWidth = rg.black ? lw + .4 : lw;
+    ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.stroke();
+    if (rg.love) { ctx.shadowBlur = 10; heart(x, y - rr, 4.5 * zs() * (1 + Math.sin(t / 220) * .12), '#f472b6'); }
+    ctx.restore();
+  });
+}
+function ringSVG(v) {
+  const spec = ringSpec(v); let h = '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#c4c4d6"/>';
+  spec.forEach((rg, i) => {
+    const rr = 6.8 + i * 2.6;
+    if (rg.black) h += `<circle cx="12" cy="12" r="${rr}" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.6"/>`;
+    h += `<circle cx="12" cy="12" r="${rr}" fill="none" stroke="${rg.c}" stroke-width="${rg.black ? 1.8 : 1.5 * (rg.w || 1)}"/>`;
+  });
+  return h + '</svg>';
+}
+
+/* ================= simulação ================= */
+let alpha = 1;
+const CLEAR = 36; // folga mínima entre uma pessoa e uma linha alheia
+const reheat = a => { alpha = Math.max(alpha, a); };
+function restLen(l) {
+  const v = l.directed ? (effOf(l, 'wab') + effOf(l, 'wba')) / 2 : effOf(l, 'w');
+  if (l.a === CENTER || l.b === CENTER) return 100 + (10 - v) * 21;
+  return ringMode() ? 46 + (10 - v) * 9 : 70 + (10 - v) * 15; // nos anéis os grupinhos ficam mais coladinhos
+}
+// grupinhos = pessoas ligadas entre si (sem contar o Vini). Nos anéis, grupinhos diferentes se afastam.
+function clusterOf(P, LS) {
+  const par = new Map(P.map(p => [p.id, p.id])), f = x => { while (par.get(x) !== x) x = par.get(x); return x; };
+  for (const l of LS) if (par.has(l.a) && par.has(l.b)) par.set(f(l.a), f(l.b));
+  return new Map(P.map(p => [p.id, f(p.id)]));
+}
+function step() {
+  const P = S.people.filter(p => !hiddenNode(p)), LS = S.links.filter(l => !hiddenLink(l)), m = M();
+  const RM = ringMode(), CL = RM ? clusterOf(P, LS) : null;
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+    const a = P[i], b = P[j];
+    let dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+    if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 1; }
+    const apart = RM && CL.get(a.id) !== CL.get(b.id);
+    if (d2 > (apart ? 1440000 : 640000)) continue;
+    const d = Math.sqrt(d2), f = Math.min((RM ? (apart ? 16000 : 3500) : 9000) / d2, 8);
+    a.vx -= dx / d * f; a.vy -= dy / d * f; b.vx += dx / d * f; b.vy += dy / d * f;
+  }
+  for (const l of LS) {
+    const a = m.get(l.a), b = m.get(l.b); if (!a || !b) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    const k = (l.a === CENTER || l.b === CENTER) ? .045 : .03, f = (d - restLen(l)) * k;
+    a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f;
+  }
+  // ninguém fica em cima de uma linha que não é sua: assim duas linhas nunca se sobrepõem
+  // (o caso clássico é A no meio do caminho entre o Vini e B, com A–B ligados)
+  for (const l of LS) {
+    const a = m.get(l.a), b = m.get(l.b); if (!a || !b) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy; if (L2 < 1) continue;
+    for (const p of P) {
+      if (p === a || p === b) continue;
+      const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2; if (t <= .02 || t >= .98) continue;
+      let ox = p.x - (a.x + t * dx), oy = p.y - (a.y + t * dy), d = Math.hypot(ox, oy);
+      if (d >= CLEAR) continue;
+      if (d < .5) { const sg = hue(p.id) % 2 ? 1 : -1; ox = -dy * sg; oy = dx * sg; d = Math.hypot(ox, oy); ox /= d; oy /= d; d = .5; }
+      else { ox /= d; oy /= d; }
+      const f = (CLEAR - d) / CLEAR * 3;
+      p.vx += ox * f; p.vy += oy * f;
+      a.vx -= ox * f * (1 - t) * .5; a.vy -= oy * f * (1 - t) * .5;
+      b.vx -= ox * f * t * .5; b.vy -= oy * f * t * .5;
+    }
+  }
+  // linhas que saem da mesma pessoa não ficam quase paralelas (uma por cima da outra)
+  const nbrs = new Map();
+  for (const l of LS) {
+    if (!m.has(l.a) || !m.has(l.b)) continue;
+    (nbrs.get(l.a) || nbrs.set(l.a, []).get(l.a)).push(m.get(l.b));
+    (nbrs.get(l.b) || nbrs.set(l.b, []).get(l.b)).push(m.get(l.a));
+  }
+  for (const [cid, ns] of nbrs) {
+    const c = m.get(cid); if (ns.length < 2) continue;
+    // no Vini saem muitas linhas, então o mínimo lá é menor
+    const MINANG = (c.center ? 12 : 22) * Math.PI / 180;
+    const th = ns.map(n => Math.atan2(n.y - c.y, n.x - c.x));
+    for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) {
+      let df = th[j] - th[i]; if (df > Math.PI) df -= 2 * Math.PI; if (df < -Math.PI) df += 2 * Math.PI;
+      const ad = Math.abs(df); if (ad >= MINANG) continue;
+      const sg = df === 0 ? (hue(ns[j].id) % 2 ? 1 : -1) : Math.sign(df), f = (MINANG - ad) / MINANG * 2.5;
+      ns[i].vx += Math.sin(th[i]) * sg * f; ns[i].vy -= Math.cos(th[i]) * sg * f;
+      ns[j].vx -= Math.sin(th[j]) * sg * f; ns[j].vy += Math.cos(th[j]) * sg * f;
+    }
+  }
+  // colisão: as bolinhas (com os anéis) não se encostam
+  if (ringMode()) {
+    const rad = p => baseR(p) + ringSpec(ringVal(p)).length * 4.6 + 3 + 7;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .1, min = rad(a) + rad(b);
+      if (d >= min) continue;
+      const f = (min - d) * .25;
+      a.vx -= dx / d * f; a.vy -= dy / d * f; b.vx += dx / d * f; b.vy += dy / d * f;
+    }
+  }
+  // membros do mesmo grupo se puxam de leve, pra formar ilhas
+  for (const g of liveGroups()) {
+    const ms = g.members.map(id => m.get(id)).filter(Boolean); if (ms.length < 2) continue;
+    const gx = ms.reduce((s, p) => s + p.x, 0) / ms.length, gy = ms.reduce((s, p) => s + p.y, 0) / ms.length;
+    for (const p of ms) { p.vx += (gx - p.x) * .006; p.vy += (gy - p.y) * .006; }
+  }
+  const c = m.get(CENTER) || { x: 0, y: 0 };
+  if (RM) {
+    // cada grupinho é puxado pro meio como um bloco (não espreme o grupinho)
+    // e as pessoas dele se puxam pro centro do próprio grupinho
+    const cs = new Map();
+    for (const p of P) { const k = CL.get(p.id), o = cs.get(k) || cs.set(k, { x: 0, y: 0, n: 0 }).get(k); o.x += p.x; o.y += p.y; o.n++; }
+    for (const p of P) {
+      if (p.center || p.fx || p.pin) continue;
+      const o = cs.get(CL.get(p.id)), gx = o.x / o.n, gy = o.y / o.n;
+      p.vx += (c.x - gx) * .0035 + (gx - p.x) * .012; p.vy += (c.y - gy) * .0035 + (gy - p.y) * .012;
+    }
+  }
+  for (const p of P) {
+    if (p.center || p.fx || p.pin) { p.vx = p.vy = 0; continue; }
+    if (!RM) { p.vx += (c.x - p.x) * .002; p.vy += (c.y - p.y) * .002; }
+    p.vx *= .55; p.vy *= .55;
+    p.x += p.vx * alpha; p.y += p.vy * alpha;
+  }
+  alpha *= .985;
+  if (alpha < .01) { alpha = 0; save(); }
+}
+
+/* ================= câmera ================= */
+const cv = $('#c'), ctx = cv.getContext('2d');
+let W, H, DPR, cam = { x: 0, y: 0, z: 1 }, camT = null;
+function resize() {
+  DPR = window.devicePixelRatio || 1; W = document.documentElement.clientWidth || innerWidth; H = document.documentElement.clientHeight || innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+}
+addEventListener('resize', resize); resize();
+const sx = x => (x - cam.x) * cam.z + W / 2, sy = y => (y - cam.y) * cam.z + H / 2;
+const wx = x => (x - W / 2) / cam.z + cam.x, wy = y => (y - H / 2) / cam.z + cam.y;
+const zs = () => Math.max(.85, Math.pow(cam.z, .3)); // bolinhas quase não encolhem ao afastar
+const mobile = () => matchMedia("(max-width:700px)").matches;
+const panelW = () => mobile() ? 0 : $('#panel').classList.contains('open') ? 420 : $('#side').classList.contains('open') ? 360 : 0;
+function flyTo(x, y, z) { z = z || Math.max(cam.z, 1); camT = { x: x + panelW() / 2 / z, y, z }; }
+function fitTarget() {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  S.people.forEach(p => { if (hiddenNode(p)) return; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+  if (!isFinite(x0)) return { x: 0, y: 0, z: 1 };
+  const pw = panelW(), z = clamp(Math.min((W - pw - 160) / (x1 - x0 + 1), (H - 220) / (y1 - y0 + 1)), .2, 1.6);
+  return { x: (x0 + x1) / 2 + pw / 2 / z, y: (y0 + y1) / 2 + 10 / z, z };
+}
+const fit = () => { camT = fitTarget(); };
+
+/* ================= estado de interação ================= */
+let hoverId = null, hoverEdge = null, hoverKey = 'w', sel = null, mouse = { x: -999, y: -999 }, linkFrom = null;
+let DEG = {};
+const baseR = p => (p.center ? 26 : 15 + Math.min((DEG[p.id] || 1) - 1, 6) * 1.6) * (ringMode() && !p.center ? 1.35 : 1);
+const R = p => baseR(p) * zs() * (p._s || 1);
+const bursts = [];
+function burst(l) {
+  const a = byId(l.a), b = byId(l.b); if (!a || !b) return;
+  // no modo anéis a linha até o Vini não aparece: os corações saem da própria pessoa
+  const o = hiddenLink(l) ? (a.center ? b : a) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  for (let i = 0; i < 18; i++) bursts.push({ x: o.x, y: o.y, vx: (Math.random() - .5) * 4, vy: -Math.random() * 4 - 1, t0: performance.now(), s: 3 + Math.random() * 4 });
+}
+
+/* ================= desenho ================= */
+function curveCtl(ax, ay, bx, by) {
+  const mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1, off = Math.min(22, d * .18);
+  return [mx - dy / d * off, my + dx / d * off];
+}
+function strand(a, b, curved, ra, rb) {
+  let ax = sx(a.x), ay = sy(a.y), bx = sx(b.x), by = sy(b.y);
+  let [cx, cy] = curved ? curveCtl(ax, ay, bx, by) : [(ax + bx) / 2, (ay + by) / 2];
+  let ux = cx - ax, uy = cy - ay, ud = Math.hypot(ux, uy) || 1;
+  ax += ux / ud * ra; ay += uy / ud * ra;
+  let vx = bx - cx, vy = by - cy, vd = Math.hypot(vx, vy) || 1;
+  bx -= vx / vd * rb; by -= vy / vd * rb;
+  if (!curved) { cx = (ax + bx) / 2; cy = (ay + by) / 2; }
+  return { ax, ay, cx, cy, bx, by };
+}
+const qp = (s, u) => { const v = 1 - u; return [v * v * s.ax + 2 * v * u * s.cx + u * u * s.bx, v * v * s.ay + 2 * v * u * s.cy + u * u * s.by]; };
+function heart(x, y, s, fill) {
+  ctx.beginPath(); ctx.moveTo(x, y + s * .9);
+  ctx.bezierCurveTo(x - s * 1.7, y - s * .2, x - s * .65, y - s * 1.45, x, y - s * .45);
+  ctx.bezierCurveTo(x + s * .65, y - s * 1.45, x + s * 1.7, y - s * .2, x, y + s * .9);
+  ctx.fillStyle = fill; ctx.fill();
+}
+function drawStrand(s, v, vis, arrow, flash, t, both, hot) {
+  const col = vc(v, (v === N ? .42 : .88) * vis);
+  let lw = Math.max(.8, ew(v) * zs()) + (hot ? 1.5 : 0) + flash * 3;
+  ctx.save();
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  if ((v === 10 || flash > 0 || hot) && vis > .3) { ctx.shadowColor = vc(v, 1); ctx.shadowBlur = (v === 10 ? 16 : hot ? 8 : 0) + flash * 22; }
+  if (v < N) { ctx.setLineDash([8 * zs(), 6 * zs()]); ctx.lineDashOffset = -t / 70; }
+  let ex = s.bx, ey = s.by, ux = 0, uy = 0, head = 0;
+  if (arrow) {
+    ux = s.bx - s.cx; uy = s.by - s.cy; const d = Math.hypot(ux, uy) || 1; ux /= d; uy /= d;
+    head = 7 + lw * 1.3; ex = s.bx - ux * head * .65; ey = s.by - uy * head * .65;
+  }
+  ctx.beginPath(); ctx.moveTo(s.ax, s.ay); ctx.quadraticCurveTo(s.cx, s.cy, ex, ey); ctx.stroke();
+  ctx.setLineDash([]);
+  if (arrow) {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(s.bx, s.by);
+    ctx.lineTo(s.bx - ux * head - uy * head * .55, s.by - uy * head + ux * head * .55);
+    ctx.lineTo(s.bx - ux * head + uy * head * .55, s.by - uy * head - ux * head * .55);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  // partículas fluindo nos vínculos bons
+  if (v > N && vis > .3) {
+    const len = Math.hypot(s.bx - s.ax, s.by - s.ay); if (len < 24) return;
+    const n = v === 10 ? 4 : Math.ceil((v - N) / 2.5), spd = (28 + (v - N) * 8) / len;
+    for (let i = 0; i < n; i++) {
+      let u = ((t / 1000) * spd + i / n) % 1; if (both && i % 2) u = 1 - u;
+      const [x, y] = qp(s, u);
+      ctx.globalAlpha = vis * Math.sin(u * Math.PI);
+      if (v === 10) heart(x, y, 4.2 * zs(), '#ffd0e6');
+      else { ctx.fillStyle = 'rgba(220,255,230,.95)'; ctx.beginPath(); ctx.arc(x, y, (1.4 + (v - N) * .22) * zs(), 0, 7); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+function badge(x, y, txt, v) {
+  ctx.font = '650 11px "Segoe UI",system-ui,sans-serif';
+  const w = ctx.measureText(txt).width + 12;
+  ctx.fillStyle = 'rgba(20,18,30,.92)'; ctx.strokeStyle = vc(v, .9); ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - 10, w, 20, 10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ecebf5'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + .5);
+}
+
+/* ---------- auras dos grupos ---------- */
+const aura = document.createElement('canvas'), actx = aura.getContext('2d');
+const AQ = .25, AURA_R = 58;
+let groupLabels = [], hoverGroup = null, hoverLabel = false, dropGroup = null;
+function groupShapes(g, m, skip) {
+  const pts = g.members.filter(id => id !== skip).map(id => m.get(id)).filter(Boolean).map(p => [sx(p.x), sy(p.y)]);
+  const segs = [];
+  for (const l of S.links) {
+    if (l.a === skip || l.b === skip || !g.members.includes(l.a) || !g.members.includes(l.b)) continue;
+    const a = m.get(l.a), b = m.get(l.b); if (a && b) segs.push([sx(a.x), sy(a.y), sx(b.x), sy(b.y)]);
+  }
+  return { pts, segs, r: AURA_R * cam.z };
+}
+function inGroup(g, x, y, m, skip) {
+  const { pts, segs, r } = groupShapes(g, m || M(), skip);
+  return pts.some(([px, py]) => Math.hypot(px - x, py - y) < r) || segs.some(s => segDist(x, y, ...s) < r * .7);
+}
+const groupAt = (x, y, skip) => { const m = M(); return [...liveGroups()].reverse().find(g => (!skip || !g.members.includes(skip)) && inGroup(g, x, y, m, skip)) || null; };
+const hitLabel = (x, y) => (groupLabels.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).g || null;
+function drawAuras(t, m) {
+  groupLabels = [];
+  const gs = liveGroups().filter(g => g.members.length); if (!gs.length) return;
+  const aw = Math.ceil(W * AQ), ah = Math.ceil(H * AQ); if (!aw || !ah) return;
+  if (aura.width !== aw || aura.height !== ah) { aura.width = aw; aura.height = ah; }
+  for (const g of gs) {
+    const { pts, segs, r } = groupShapes(g, m); if (!pts.length) continue;
+    actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, aw, ah);
+    actx.setTransform(AQ, 0, 0, AQ, 0, 0);
+    actx.filter = `blur(${Math.max(2, r * AQ * .45)}px)`;
+    actx.fillStyle = actx.strokeStyle = gcol(g, 60);
+    actx.beginPath(); for (const [x, y] of pts) { actx.moveTo(x + r, y); actx.arc(x, y, r, 0, 7); } actx.fill();
+    actx.lineWidth = r * 1.4; actx.lineCap = 'round';
+    actx.beginPath(); for (const q of segs) { actx.moveTo(q[0], q[1]); actx.lineTo(q[2], q[3]); } actx.stroke();
+    actx.filter = 'none';
+    const hot = g === hoverGroup || (sel && sel.type === 'g' && sel.id === g.id);
+    const a = (g === dropGroup ? .34 : hot ? .2 : .11) * (1 + Math.sin(t / 1500 + g.hue) * .1);
+    ctx.save(); ctx.globalAlpha = a; ctx.drawImage(aura, 0, 0, W, H); ctx.restore();
+    // nome do grupo
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, top = Math.min(...pts.map(p => p[1])) - r * .95;
+    ctx.save();
+    ctx.font = `650 ${Math.round(clamp(12.5 * zs(), 10, 17))}px "Segoe UI",system-ui,sans-serif`;
+    try { ctx.letterSpacing = '1.5px'; } catch (e) {}
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const txt = g.name.toUpperCase(), w = ctx.measureText(txt).width;
+    if (hot && hoverLabel) { ctx.fillStyle = gcol(g, 30, .35); ctx.beginPath(); ctx.roundRect(cx - w / 2 - 9, top - 12, w + 18, 24, 12); ctx.fill(); }
+    ctx.fillStyle = gcol(g, 76, hot || g === dropGroup ? .95 : .5); ctx.fillText(txt, cx, top);
+    ctx.restore();
+    groupLabels.push({ g, x: cx - w / 2 - 9, y: top - 12, w: w + 18, h: 24 });
+  }
+}
+
+function draw(t) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // fundo
+  const g = ctx.createRadialGradient(sx(0), sy(0), 0, sx(0), sy(0), Math.max(W, H) * .9);
+  g.addColorStop(0, '#1d1a30'); g.addColorStop(.55, '#13121c'); g.addColorStop(1, '#0c0c11');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (cam.z > .3) {
+    const sp = 44 * cam.z, ox = ((W / 2 - cam.x * cam.z) % sp + sp) % sp, oy = ((H / 2 - cam.y * cam.z) % sp + sp) % sp;
+    ctx.fillStyle = `rgba(255,255,255,${.035 * Math.min(1, cam.z)})`;
+    for (let x = ox; x < W; x += sp) for (let y = oy; y < H; y += sp) ctx.fillRect(x - .8, y - .8, 1.6, 1.6);
+  }
+
+  DEG = {}; S.links.forEach(l => { if (hiddenLink(l)) return; DEG[l.a] = (DEG[l.a] || 0) + 1; DEG[l.b] = (DEG[l.b] || 0) + 1; });
+  computeInfluence();
+  const m = M();
+  const focus = linkFrom ? null : (hoverId || (sel && sel.type === 'p' ? sel.id : null));
+  const selL = hoverEdge ? hoverEdge.id : (sel && sel.type === 'l' ? sel.id : null);
+  let nb = null;
+  if (focus) { nb = new Set([focus]); linksOf(focus).forEach(l => { nb.add(l.a); nb.add(l.b); }); }
+  else if (selL) { const l = S.links.find(x => x.id === selL); if (l) nb = new Set([l.a, l.b]); }
+  const q = norm($('#search').value.trim());
+  const match = q ? new Set(S.people.filter(p => norm(p.name).includes(q) || p.tags.some(tg => norm(tg).includes(q)) || groupsOf(p.id).some(g => norm(g.name).includes(q))).map(p => p.id)) : null;
+  drawAuras(t, m);
+
+  // animação de visibilidade / tamanho
+  for (const p of S.people) {
+    const tv = nb ? (nb.has(p.id) ? 1 : .16) : match ? (match.has(p.id) ? 1 : .16) : 1;
+    p._v = lerp(p._v ?? 1, tv, .15);
+    const ts = p.id === hoverId || (linkFrom && p === linkFrom) ? 1.28 : (sel && sel.type === 'p' && sel.id === p.id) ? 1.15 : 1;
+    p._s = lerp(p._s ?? 1, ts, .18);
+  }
+
+  const badges = [], now = performance.now();
+  for (const l of S.links) {
+    if (hiddenLink(l)) continue;
+    const a = m.get(l.a), b = m.get(l.b); if (!a || !b) continue;
+    const hl = focus ? (l.a === focus || l.b === focus) : selL ? l.id === selL : false;
+    const tv = (focus || selL) ? (hl ? 1 : .06) : match ? ((match.has(l.a) || match.has(l.b)) ? 1 : .06) : 1;
+    l._v = lerp(l._v ?? 1, tv, .15);
+    const flash = l._flash ? Math.max(0, 1 - (now - l._flash) / 700) : 0;
+    const hot = l.id === selL;
+    if (!l.directed) {
+      const s = strand(a, b, false, R(a) * .9, R(b) * .9);
+      const ew_ = effOf(l, 'w');
+      drawStrand(s, ew_, l._v, false, flash, t, true, hot);
+      const [mx, my] = qp(s, .5);
+      if (ew_ === 10 && l._v > .3) { const k = 1 + Math.sin(t / 220) * .15; ctx.save(); ctx.shadowColor = '#f472b6'; ctx.shadowBlur = 14; ctx.globalAlpha = l._v; heart(mx, my, 7 * zs() * k, '#f472b6'); ctx.restore(); }
+      else if (hl) badges.push([mx, my, ew_ !== l.w ? `${l.w} ↓ ${fmt(ew_)}` : String(l.w), ew_]);
+    } else {
+      const s1 = strand(a, b, true, R(a), R(b) + 2), s2 = strand(b, a, true, R(b), R(a) + 2);
+      const ea = effOf(l, 'wab'), eb = effOf(l, 'wba');
+      drawStrand(s1, ea, l._v, true, flash, t, false, hot);
+      drawStrand(s2, eb, l._v, true, flash, t, false, hot);
+      const bt = (raw, e) => e !== raw ? `${raw} ↓ ${fmt(e)}` : (raw === 10 ? '♥' : '') + raw;
+      if (hl) { const p1 = qp(s1, .5), p2 = qp(s2, .5); badges.push([p1[0], p1[1], bt(l.wab, ea), ea]); badges.push([p2[0], p2[1], bt(l.wba, eb), eb]); }
+    }
+  }
+  badges.forEach(b => badge(...b));
+
+  // linha de criação de ligação
+  if (linkFrom) {
+    const tgt = hoverId && hoverId !== linkFrom.id ? byId(hoverId) : null;
+    const tx = tgt ? sx(tgt.x) : mouse.x, ty = tgt ? sy(tgt.y) : mouse.y;
+    ctx.save(); ctx.strokeStyle = tgt ? '#a78bfa' : 'rgba(167,139,250,.6)'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -t / 30;
+    ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.moveTo(sx(linkFrom.x), sy(linkFrom.y)); ctx.lineTo(tx, ty); ctx.stroke(); ctx.restore();
+  }
+
+  // pessoas
+  const rank = p => (p.id === hoverId || (sel && sel.id === p.id)) ? 2 : p.center ? 1 : 0;
+  const order = S.people.filter(p => !hiddenNode(p)).sort((a, b) => rank(a) - rank(b));
+  ctx.textAlign = 'center';
+  for (const p of order) {
+    const x = sx(p.x), y = sy(p.y), r = R(p), vis = p._v;
+    const isSel = sel && sel.type === 'p' && sel.id === p.id, hot = p.id === hoverId || isSel || (linkFrom === p);
+    ctx.globalAlpha = vis;
+    if (p.center) {
+      for (let k = 0; k < 2; k++) {
+        const ph = ((t / 2600) + k / 2) % 1;
+        ctx.strokeStyle = `rgba(167,139,250,${.35 * (1 - ph) * vis})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, r + 4 + ph * 26 * zs(), 0, 7); ctx.stroke();
+      }
+    }
+    ctx.save();
+    if (hot || p.center) { ctx.shadowColor = pcol(p); ctx.shadowBlur = p.center ? 26 : 20; }
+    const gr = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+    gr.addColorStop(0, pcol(p, 84)); gr.addColorStop(1, pcol(p, p.center ? 58 : 56));
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = vis;
+    ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+    const ext = ringMode() && !p.center ? ringsExtent(p) : 0;
+    if (ext) drawRings(x, y, r, ringSpec(ringVal(p)), t, vis);
+    ctx.globalAlpha = vis;
+    if (p.emoji) {
+      ctx.fillStyle = '#000'; ctx.font = `${Math.round(r * 1.3)}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; ctx.textBaseline = 'middle';
+      ctx.fillText(p.emoji, x, y + r * .06);
+    } else if (r > 10.5) {
+      ctx.fillStyle = 'rgba(18,16,28,.78)'; ctx.font = `700 ${Math.round(r * .72)}px "Segoe UI",system-ui,sans-serif`; ctx.textBaseline = 'middle';
+      ctx.fillText(initials(p.name), x, y + 1);
+    }
+    if (isSel) { ctx.save(); ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t / 40; ctx.beginPath(); ctx.arc(x, y, r + ext + 6, 0, 7); ctx.stroke(); ctx.restore(); }
+    if (match && match.has(p.id)) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + ext + 3.5, 0, 7); ctx.stroke(); }
+    const inf = INF.get(p.id);
+    if (inf && inf.base - inf.eff >= .5) {
+      const bx = x - r * .78, by = y + r * .62, k = 4.2 + Math.min(3, inf.base - inf.eff) * .6;
+      ctx.fillStyle = '#f87171'; ctx.strokeStyle = '#13121c'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bx - k, by - k * .6); ctx.lineTo(bx + k, by - k * .6); ctx.lineTo(bx, by + k * .8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    if (p.pin && !p.center && (hot || cam.z > .5)) { ctx.save(); ctx.globalAlpha = vis * (hot ? 1 : .75); ctx.font = `${Math.round(9 + r * .25)}px "Segoe UI Emoji",sans-serif`; ctx.textBaseline = 'middle'; ctx.fillText('📌', x - r * .8, y - r * .8); ctx.restore(); }
+    if (p.notes.length) { ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#13121c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + r * .72, y - r * .72, 3.6, 0, 7); ctx.fill(); ctx.stroke(); }
+    if (cam.z > .42 || p.center || hot || (nb && nb.has(p.id))) {
+      ctx.font = `${p.center ? 700 : hot ? 650 : 550} ${p.center ? 14 : 12.5}px "Segoe UI",system-ui,sans-serif`; ctx.textBaseline = 'top';
+      const ly = y + r + ext + 6;
+      if (hot) { const w = ctx.measureText(p.name).width + 14; ctx.fillStyle = 'rgba(20,18,30,.88)'; ctx.beginPath(); ctx.roundRect(x - w / 2, ly - 3, w, 21, 10); ctx.fill(); }
+      else { ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(15,14,22,.9)'; ctx.strokeText(p.name, x, ly); }
+      ctx.fillStyle = vis < .5 ? '#6f6d85' : '#ecebf5'; ctx.fillText(p.name, x, ly);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // corações estourando
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i], age = (now - b.t0) / 1000;
+    if (age > 1.4) { bursts.splice(i, 1); continue; }
+    b.x += b.vx; b.y += b.vy; b.vy += .08;
+    ctx.globalAlpha = 1 - age / 1.4; heart(sx(b.x), sy(b.y), b.s * zs(), '#f472b6');
+  }
+  ctx.globalAlpha = 1;
+}
+
+// regra dura: nenhuma bolinha (com anéis e nome) fica em cima de outra, em nenhum modo
+const nameW = new Map();
+function labelW(p) {
+  let w = nameW.get(p.name);
+  if (w == null) { ctx.save(); ctx.font = `650 12.5px "Segoe UI",system-ui,sans-serif`; w = ctx.measureText(p.name).width + 10; ctx.restore(); nameW.set(p.name, w); }
+  return w;
+}
+let sepDirty = 0;
+function separate() {
+  const P = S.people.filter(p => !hiddenNode(p)); if (P.length < 2) return;
+  const z = Math.max(cam.z, .55), k = zs() / z, ex = 1 / z;
+  // caixa de cada um, em unidades do mundo: círculo + anéis em cima/dos lados, nome embaixo
+  const B = P.map(p => {
+    const r = baseR(p) * k + (ringMode() && !p.center ? ringsExtent(p) : 0) * ex + 5 * ex;
+    const hw = Math.max(r, labelW(p) / 2 * ex), top = r, bot = r + 22 * ex;
+    const w = (p.center || p.fx || (down && down.node === p)) ? 0 : p.pin ? .25 : 1;
+    return { p, hw, top, bot, w };
+  });
+  let moved = false;
+  for (let it = 0; it < 3; it++) {
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      const A = B[i], C = B[j], a = A.p, b = C.p;
+      if (A.w + C.w === 0) continue;
+      const dx = b.x - a.x, ox = A.hw + C.hw - Math.abs(dx); if (ox <= 0) continue;
+      const dy = b.y - a.y, oy = dy >= 0 ? A.bot + C.top - dy : C.bot + A.top + dy; if (oy <= 0) continue;
+      const wa = A.w / (A.w + C.w), wb = C.w / (A.w + C.w);
+      // empurra pelo lado que precisa andar menos
+      if (ox < oy) { const s = dx === 0 ? (hue(a.id) % 2 ? 1 : -1) : Math.sign(dx), m = ox + .5; a.x -= s * m * wa; b.x += s * m * wb; }
+      else { const s = dy === 0 ? (hue(a.id) % 2 ? 1 : -1) : Math.sign(dy), m = oy + .5; a.y -= s * m * wa; b.y += s * m * wb; }
+      moved = true;
+    }
+  }
+  if (moved) sepDirty = performance.now();
+  else if (sepDirty && performance.now() - sepDirty > 800 && !down) { sepDirty = 0; save(); }
+}
+function frame(t) {
+  if (alpha > 0) { if (S.free) alpha = 0; else step(); }
+  for (const p of S.people) if (p._fvx || p._fvy) { // impulso de quando a bolha é jogada
+    p.x += p._fvx; p.y += p._fvy; p._fvx *= .88; p._fvy *= .88; reheat(.3);
+    if (Math.hypot(p._fvx, p._fvy) < .2) { p._fvx = p._fvy = 0; save(); }
+  }
+  try { if (W && H) separate(); } catch (e) { console.error(e); }
+  if (camT) {
+    cam.x = lerp(cam.x, camT.x, .12); cam.y = lerp(cam.y, camT.y, .12); cam.z = lerp(cam.z, camT.z, .12);
+    if (Math.abs(cam.x - camT.x) < .3 && Math.abs(cam.y - camT.y) < .3 && Math.abs(cam.z - camT.z) < .002) camT = null;
+  }
+  requestAnimationFrame(frame);
+  if (!W || !H) return;
+  try { draw(t); } catch (e) { console.error(e); }
+}
+
+/* ================= hit test ================= */
+function hitNode(x, y) {
+  for (const p of [...S.people].reverse()) if (!hiddenNode(p) && Math.hypot(sx(p.x) - x, sy(p.y) - y) < R(p) + 5) return p;
+  return null;
+}
+function segDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1);
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+}
+function hitEdge(x, y) {
+  const m = M(); let best = null, bd = 8, bk = 'w';
+  for (const l of S.links) {
+    if (hiddenLink(l)) continue;
+    const a = m.get(l.a), b = m.get(l.b); if (!a || !b) continue;
+    const ss = l.directed ? [strand(a, b, true, 0, 0), strand(b, a, true, 0, 0)] : [strand(a, b, false, 0, 0)];
+    ss.forEach((s, si) => {
+      let [px, py] = qp(s, 0);
+      for (let i = 1; i <= 14; i++) {
+        const [nx, ny] = qp(s, i / 14), d = segDist(x, y, px, py, nx, ny);
+        if (d < bd) { bd = d; best = l; bk = l.directed ? (si ? 'wba' : 'wab') : 'w'; }
+        px = nx; py = ny;
+      }
+    });
+  }
+  hoverKey = bk;
+  return best;
+}
+
+/* ================= tooltip ================= */
+const tip = $('#tip');
+function relWithVini(p) {
+  const l = linkBetween(CENTER, p.id); if (!l || p.center) return '';
+  const inf = INF.get(p.id);
+  if (inf) return `acha do Vini: <b>${fmt(inf.base)}</b> → <b style="color:${vc(inf.eff)}">${fmt(inf.eff)}</b> <span style="color:var(--bad)">⬇ influenciada por ${inf.by.map(f => esc(nameOf(f.id))).join(', ')}</span>`;
+  if (!l.directed) return `com o Vini: <b style="color:${vc(l.w)}">${l.w} · ${word(l.w)}${l.w === 10 ? ' ♥' : ''}</b>`;
+  const a = l[keyFrom(l, CENTER)], b = l[keyFrom(l, p.id)];
+  return `Vini → ela(e): <b style="color:${vc(a)}">${a}</b> · ela(e) → Vini: <b style="color:${vc(b)}">${b}</b>`;
+}
+function showTip(e) {
+  let html = '';
+  if (linkFrom) html = '';
+  else if (hoverId) {
+    const p = byId(hoverId);
+    const last = p.notes.length ? p.notes[p.notes.length - 1] : null;
+    html = `<div class="tt-h">${avatar(p)}<div><b>${esc(p.name)}</b><div class="tt-s">${p.center ? (DEG[p.id] || 0) + ' ligações' : relWithVini(p)}</div></div></div>`
+      + (groupsOf(p.id).length ? `<div class="tt-s" style="margin-top:5px">${groupsOf(p.id).map(g => `<b style="color:${gcol(g, 76)}">● ${esc(g.name)}</b>`).join(' &nbsp;')}</div>` : '')
+      + (p.tags.length ? `<div class="tt-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '')
+      + (last ? `<div class="tt-n">📝 ${p.notes.length} · “${esc(last.text.slice(0, 80))}”</div>` : '');
+  } else if (hoverEdge) {
+    const l = hoverEdge, A = esc(nameOf(l.a)), B = esc(nameOf(l.b));
+    const mk = k => hoverKey === k ? 'style="background:rgba(167,139,250,.18);border-radius:5px;padding:0 4px;margin:0 -4px"' : '';
+    html = l.directed
+      ? `<div ${mk('wab')}>${A} → ${B}: <b style="color:${vc(l.wab)}">${l.wab} · ${word(l.wab, 1)}</b></div><div ${mk('wba')}>${B} → ${A}: <b style="color:${vc(l.wba)}">${l.wba} · ${word(l.wba, 1)}</b></div>`
+      : `${A} ↔ ${B}: <b style="color:${vc(l.w)}">${l.w} · ${word(l.w)}${l.w === 10 ? ' ♥' : ''}</b>`;
+    html += `<div class="tt-s" style="margin-top:4px">🖱 rodinha: ${l.directed ? 'muda a seta destacada' : 'aumenta / diminui'} · clique abre</div>`;
+  } else if (hoverGroup && hoverLabel) {
+    const g = hoverGroup;
+    html = `<b style="color:${gcol(g, 76)}">${esc(g.name)}</b> · ${g.members.length} pessoas<div class="tt-s" style="margin-top:3px">clique pra editar · arraste alguém pra dentro da aura pra incluir</div>`;
+  }
+  if (html) {
+    tip.innerHTML = html; tip.classList.add('on');
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(e.clientX + 16, W - w - 8) + 'px';
+    tip.style.top = Math.min(e.clientY + 16, H - h - 8) + 'px';
+  } else tip.classList.remove('on');
+}
+
+/* ================= mouse ================= */
+let down = null;
+/* celular: dois dedos = zoom/arrastar a tela (roda antes dos outros handlers) */
+const touches = new Map(); let pinch = null;
+const pinchInfo = () => { const [p, q] = [...touches.values()]; return { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, mx: (p.x + q.x) / 2, my: (p.y + q.y) / 2 }; };
+cv.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  const rc = cv.getBoundingClientRect(); touches.set(e.pointerId, { x: e.clientX - rc.left, y: e.clientY - rc.top });
+  if (touches.size === 2) {
+    if (down && down.node) down.node.fx = false;
+    down = null; camT = null; closeMenu(); tip.classList.remove('on');
+    const i = pinchInfo(); pinch = { ...i, z: cam.z, wx: wx(i.mx), wy: wy(i.my) };
+    e.stopImmediatePropagation();
+  } else if (touches.size > 2) e.stopImmediatePropagation();
+});
+cv.addEventListener('pointermove', e => {
+  if (!touches.has(e.pointerId)) return;
+  const rc = cv.getBoundingClientRect(); touches.set(e.pointerId, { x: e.clientX - rc.left, y: e.clientY - rc.top });
+  if (pinch && touches.size === 2) {
+    const i = pinchInfo(); cam.z = clamp(pinch.z * i.d / pinch.d, .15, 4);
+    cam.x = pinch.wx - (i.mx - W / 2) / cam.z; cam.y = pinch.wy - (i.my - H / 2) / cam.z;
+    e.stopImmediatePropagation();
+  }
+});
+const touchEnd = e => {
+  if (!touches.delete(e.pointerId)) return;
+  if (pinch) { e.stopImmediatePropagation(); if (touches.size < 2) pinch = null; if (!touches.size) down = null; }
+};
+cv.addEventListener('pointerup', touchEnd); cv.addEventListener('pointercancel', touchEnd);
+cv.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  closeMenu();
+  const n = hitNode(e.offsetX, e.offsetY);
+  down = { x: e.clientX, y: e.clientY, moved: false, node: n, cx: cam.x, cy: cam.y };
+  if (!linkFrom && n && e.shiftKey) { linkFrom = n; down.linking = true; $('#linkhint').style.display = 'block'; }
+  else if (!linkFrom && n) n.fx = true;
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => {
+  mouse = { x: e.offsetX, y: e.offsetY };
+  if (down && !linkFrom) {
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (Math.hypot(dx, dy) > 4) down.moved = true;
+    if (down.moved) {
+      camT = null;
+      if (down.node) {
+        const nx = wx(e.offsetX), ny = wy(e.offsetY), now = performance.now(), dt = Math.max(8, now - (down.lt || now - 16));
+        // velocidade do arrasto (suavizada) pra poder jogar a bolha
+        down.tvx = (down.tvx || 0) * .5 + (nx - down.node.x) / dt * 16 * .5; down.tvy = (down.tvy || 0) * .5 + (ny - down.node.y) / dt * 16 * .5; down.lt = now;
+        down.node.x = nx; down.node.y = ny; reheat(.35);
+        dropGroup = down.node.center ? null : groupAt(e.offsetX, e.offsetY, down.node.id);
+        const h = $('#drophint');
+        if (dropGroup) { h.innerHTML = `Solte pra colocar <b>${esc(down.node.name)}</b> em <b style="color:${gcol(dropGroup, 76)}">${esc(dropGroup.name)}</b>`; h.style.display = 'block'; }
+        else h.style.display = 'none';
+      }
+      else { cam.x = down.cx - dx / cam.z; cam.y = down.cy - dy / cam.z; }
+      cv.style.cursor = 'grabbing'; tip.classList.remove('on');
+      return;
+    }
+  }
+  if (down && linkFrom && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down.moved = true;
+  const n = hitNode(e.offsetX, e.offsetY);
+  hoverId = n ? n.id : null;
+  const lab = (n || linkFrom) ? null : hitLabel(e.offsetX, e.offsetY);
+  hoverLabel = !!lab;
+  hoverEdge = (n || linkFrom || lab) ? null : hitEdge(e.offsetX, e.offsetY);
+  hoverGroup = lab || ((n || linkFrom || hoverEdge) ? null : groupAt(e.offsetX, e.offsetY));
+  cv.style.cursor = linkFrom ? 'crosshair' : (n ? 'grab' : (hoverEdge || lab) ? 'pointer' : 'default');
+  showTip(e);
+});
+cv.addEventListener('pointerup', e => {
+  if (!down) return;
+  const n = hitNode(e.offsetX, e.offsetY);
+  if (linkFrom) {
+    if (n && n !== linkFrom) { addLink(linkFrom.id, n.id); endLink(); }
+    else if (!n && !(down.linking && !down.moved)) endLink();
+    // shift+clique solto na própria pessoa: continua no modo "clique no destino"
+  } else {
+    if (down.node) { const nd = down.node; if (!nd.center) { nd.fx = false;
+      // solta com impulso (não fixa): a bolha desliza e depois volta pra física normal
+      if (down.moved && !dropGroup && performance.now() - (down.lt || 0) < 80) { const k = Math.min(1, 30 / (Math.hypot(down.tvx || 0, down.tvy || 0) || 1)); nd._fvx = (down.tvx || 0) * k; nd._fvy = (down.tvy || 0) * k; }
+    } save(); }
+    if (down.node && down.moved && dropGroup) joinGroup(dropGroup, down.node.id);
+    dropGroup = null; $('#drophint').style.display = 'none';
+    if (!down.moved) {
+      const lab = down.node ? null : hitLabel(e.offsetX, e.offsetY);
+      if (down.node) select('p', down.node.id);
+      else if (lab) select('g', lab.id);
+      else { const l = hitEdge(e.offsetX, e.offsetY); select(l ? 'l' : null, l && l.id); }
+    }
+  }
+  down = null; cv.style.cursor = 'default';
+});
+cv.addEventListener('dblclick', e => {
+  const n = hitNode(e.offsetX, e.offsetY);
+  if (n) { select(null); startLink(n); toast(`🔗 Ligando ${n.name}… clique em outra pessoa`); }
+  else if (!hitEdge(e.offsetX, e.offsetY)) { const z = clamp(cam.z * 1.8, .15, 4); camT = { x: wx(e.offsetX) + (cam.x - wx(e.offsetX)) * cam.z / z, y: wy(e.offsetY) + (cam.y - wy(e.offsetY)) * cam.z / z, z }; }
+});
+cv.addEventListener('pointerleave', () => { hoverId = null; hoverEdge = null; hoverGroup = null; hoverLabel = false; tip.classList.remove('on'); });
+let wheelLock = null, wheelAcc = 0;
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); closeMenu();
+  // rodinha em cima de uma linha: muda a intensidade
+  const now = performance.now();
+  let tgt = wheelLock && now - wheelLock.t < 700 && S.links.includes(wheelLock.l) ? wheelLock : null;
+  if (!tgt && ringMode() && hoverId && hoverId !== CENTER && !down && !linkFrom) {
+    const lv = linkBetween(CENTER, hoverId); if (lv) { tgt = { l: lv, key: keyFrom(lv, hoverId), node: hoverId }; wheelAcc = 0; }
+  }
+  if (!tgt && hoverEdge && !hoverId && !down && !linkFrom) { tgt = { l: hoverEdge, key: hoverKey }; wheelAcc = 0; }
+  if (tgt) {
+    wheelLock = { l: tgt.l, key: tgt.key, node: tgt.node, t: now };
+    wheelAcc += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+    if (Math.abs(wheelAcc) >= 50) {
+      const d = wheelAcc < 0 ? 1 : -1; wheelAcc = 0;
+      setVal(tgt.l, tgt.key, tgt.l[tgt.key] + d);
+    }
+    if (tgt.node) hoverId = tgt.node; else { hoverEdge = tgt.l; hoverKey = tgt.key; }
+    showTip(e);
+    return;
+  }
+  camT = null;
+  const bx = wx(e.offsetX), by = wy(e.offsetY);
+  cam.z = clamp(cam.z * Math.exp(-e.deltaY * .0015), .15, 4);
+  cam.x += bx - wx(e.offsetX); cam.y += by - wy(e.offsetY);
+}, { passive: false });
+cv.addEventListener('contextmenu', e => {
+  e.preventDefault(); if (linkFrom) { endLink(); return; }
+  const n = hitNode(e.offsetX, e.offsetY), lab = n ? null : hitLabel(e.offsetX, e.offsetY);
+  const l = (n || lab) ? null : hitEdge(e.offsetX, e.offsetY), g = lab || ((n || l) ? null : groupAt(e.offsetX, e.offsetY));
+  openMenu(n ? { kind: 'p', id: n.id } : g ? { kind: 'g', id: g.id } : l ? { kind: 'l', id: l.id } : { kind: 'bg', wx: wx(e.offsetX), wy: wy(e.offsetY) }, e.clientX, e.clientY);
+});
+function startLink(p) { linkFrom = p; $('#linkhint').style.display = 'block'; closeMenu(); }
+function endLink() { linkFrom = null; $('#linkhint').style.display = 'none'; }
+
+/* ================= componentes ================= */
+const dayLabel = ts => {
+  const d = new Date(ts), t = new Date(); t.setHours(0, 0, 0, 0);
+  const dd = new Date(d); dd.setHours(0, 0, 0, 0);
+  const diff = Math.round((t - dd) / 864e5);
+  let full = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  full = full.charAt(0).toUpperCase() + full.slice(1);
+  return diff === 0 ? 'Hoje · ' + full : diff === 1 ? 'Ontem · ' + full : full;
+};
+const hm = ts => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function groupByDay(items, render) {
+  let out = '', cur = null;
+  [...items].sort((a, b) => b.ts - a.ts).forEach(it => {
+    const k = new Date(it.ts).toDateString();
+    if (k !== cur) { cur = k; out += `<div class="day">${dayLabel(it.ts)}</div>`; }
+    out += render(it);
+  });
+  return out;
+}
+function scaleHTML(l, key, label) {
+  const v = l[key], dir = key !== 'w';
+  let s = `<div class="sc">${label ? `<div class="scl">${label}</div>` : ''}<div class="segs">`;
+  for (let i = 0; i <= 10; i++) {
+    const lit = (v > N && i > N && i <= v) || (v < N && i < N && i >= v);
+    s += `<i data-act="set" data-l="${l.id}" data-k="${key}" data-v="${i}" class="${i === v ? 'on' : lit ? 'lit' : ''}" style="--c:${vc(i)}" title="${i} · ${word(i, dir)}">${i === 10 ? '♥' : ''}</i>`;
+  }
+  return s + `</div><div class="scv"><button data-act="dec" data-l="${l.id}" data-k="${key}">−</button><span style="color:${vc(v)}">${v} · ${word(v, dir)}${v === 10 ? ' ♥' : ''}</span><button data-act="inc" data-l="${l.id}" data-k="${key}">+</button></div></div>`;
+}
+function linkBody(l, me) {
+  if (!l.directed) return scaleHTML(l, 'w');
+  const o = other(l, me), A = esc(nameOf(me)), B = esc(nameOf(o));
+  return scaleHTML(l, keyFrom(l, me), `${A} → ${B}`) + scaleHTML(l, keyFrom(l, o), `${B} → ${A}`);
+}
+const modeBtn = l => `<button data-act="mode" data-l="${l.id}" title="Alternar entre mútuo e com direção">${l.directed ? '⇄ direção' : '↔ mútuo'}</button>`;
+const loveTag = l => isLove(l) ? '<span class="lovetag">💘 namorados</span>' : '';
+
+const swatches = g => `<div class="sw">${GHUES.map(h => `<i data-act="ghue" data-g="${g.id}" data-h="${h}" class="${g.hue === h ? 'on' : ''}" style="background:hsl(${h},70%,62%)" title="Mudar cor"></i>`).join('')}</div>`;
+function personGroupChips(p, toggleMode) {
+  const gs = liveGroups();
+  const chips = gs.map(g => {
+    const on = g.members.includes(p.id);
+    if (toggleMode) return `<span class="chip gch ${on ? '' : 'off'}" style="--gc:${gcol(g)}" data-act="gtoggle" data-g="${g.id}" title="${on ? 'Tirar do grupo' : 'Colocar no grupo'}">${on ? '● ' : '+ '}${esc(g.name)}</span>`;
+    return on ? `<span class="chip gch" style="--gc:${gcol(g)}" data-act="gopen" data-g="${g.id}" title="Abrir grupo">● ${esc(g.name)}<b data-act="gleave" data-g="${g.id}" title="Sair do grupo">×</b></span>`
+              : `<span class="chip gch off" style="--gc:${gcol(g)}" data-act="gjoin" data-g="${g.id}" title="Colocar no grupo">+ ${esc(g.name)}</span>`;
+  }).join('');
+  return `<div class="tags">${chips}<span class="chip gch off" style="--gc:#a78bfa" data-act="g-new" title="Criar um grupo novo com esta pessoa">✚ novo grupo</span></div>`;
+}
+
+/* ================= painel ================= */
+const panel = $('#panel'), drafts = {};
+function select(type, id, fly) {
+  if (!sel || sel.id !== id) lookOpen = false;
+  sel = type ? { type, id } : null;
+  renderPanel();
+  if (fly && type === 'p') { const p = byId(id); if (p) flyTo(p.x, p.y); }
+}
+function refresh() { renderPanel(); if (menuState) renderMenu(); }
+function renderPanel() { renderPanel0(); renderSide(); }
+
+/* ================= barra lateral (resumo) ================= */
+const timeAgo = ts => {
+  const m = Math.round((Date.now() - ts) / 60000);
+  if (m < 1) return 'agora'; if (m < 60) return `há ${m} min`;
+  const h = Math.round(m / 60); if (h < 24) return `há ${h} h`;
+  const d = Math.round(h / 24); if (d === 1) return 'ontem'; if (d < 30) return `há ${d} dias`;
+  return new Date(ts).toLocaleDateString('pt-BR');
+};
+const wordFor = v => WORDS[clamp(Math.round(v), 0, 10)];
+function sideRow(p) {
+  const v = ringVal(p), inf = INF.get(p.id);
+  return `<div class="srow" data-act="goto" data-id="${p.id}">${avatar(p)}<div class="sn"><b>${esc(p.name)}</b>
+    <small style="color:${vc(v)}">${fmt(v)} · ${wordFor(v)}${inf && inf.base - inf.eff >= .5 ? ` <span class="down">▼ ${esc(nameOf(inf.by[0].id))}</span>` : ''}</small></div>${ringSVG(Math.round(v))}</div>`;
+}
+function todoRow(t, showWho) {
+  const who = showWho && t.person && byId(t.person);
+  return `<div class="todo ${t.done ? 'done' : ''}"><i class="cb" data-act="todo-toggle" data-t="${t.id}">${t.done ? '✓' : ''}</i>
+    <span class="tt">${esc(t.text)}${who ? `<span class="who" data-act="goto" data-id="${who.id}">${avatar(who)}${esc(who.name)}</span>` : ''}</span>
+    <button class="del" data-act="todo-rm" data-t="${t.id}" title="Apagar">✕</button></div>`;
+}
+function todoList(items, showWho) {
+  const open = items.filter(t => !t.done).sort((a, b) => b.ts - a.ts), done = items.filter(t => t.done).sort((a, b) => (b.doneTs || 0) - (a.doneTs || 0));
+  return (open.map(t => todoRow(t, showWho)).join('') || '<div class="empty" style="padding:2px 6px">nada pendente</div>')
+    + (done.length ? `<details class="h" style="margin-top:4px"><summary><h3 style="margin:4px 0">Feitas <span class="n">${done.length}</span></h3></summary>${done.slice(0, 15).map(t => todoRow(t, showWho)).join('')}</details>` : '');
+}
+function addTodo(text, person) {
+  text = (text || '').trim(); if (!text) return false;
+  S.todos.push({ id: uid(), text, person: person || null, done: false, ts: Date.now() });
+  save(); return true;
+}
+// sugestões automáticas a partir do estado da rede
+let SUGS = new Map();
+function suggestions() {
+  const out = [], now = Date.now(), nm = id => esc(nameOf(id));
+  const people = S.people.filter(p => !p.center && linkBetween(CENTER, p.id));
+  const C = S.sugCfg;
+  if (C.mine) for (const m of S.sugMine) out.push({ key: `mine:${m.id}`, mine: m.id, pid: m.person, ic: '💡', text: esc(m.text), todo: m.text, person: m.person });
+  if (C.inf) for (const [id, inf] of INF) {
+    const f = inf.by[0]; if (inf.base - inf.eff < .5) continue;
+    out.push({ key: `inf:${id}:${f.id}`, pid: id, ic: '▼', text: `<b>${nm(id)}</b> está sendo puxada pra baixo por <b>${nm(f.id)}</b> (${fmt(inf.base)} → ${fmt(inf.eff)}).`, todo: `Conversar com ${nameOf(f.id)} (está influenciando ${nameOf(id)})`, person: f.id });
+  }
+  if (C.drop) for (const h of S.history) {
+    if (h.kind !== 'val' || now - h.ts > 7 * 864e5 || h.from - h.to < C.dropMin || (h.a !== CENTER && h.b !== CENTER)) continue;
+    const id = h.a === CENTER ? h.b : h.a; if (!byId(id)) continue;
+    out.push({ key: `drop:${h.ts}`, pid: id, ic: '📉', text: `Vínculo com <b>${nm(id)}</b> caiu de ${h.from} pra ${h.to} ${timeAgo(h.ts)}.`, todo: `Entender o que houve com ${nameOf(id)}`, person: id });
+  }
+  if (C.bad) for (const p of people) {
+    const v = Math.round(ringVal(p));
+    if (v <= C.badMax) out.push({ key: `bad:${p.id}:${v}`, pid: p.id, ic: '⚠', text: `<b>${nm(p.id)}</b> te vê como <b style="color:${vc(v)}">${WORDS[v]}</b> (${v}). Vale tentar uma reaproximação?`, todo: `Reaproximar de ${p.name}`, person: p.id });
+  }
+  if (C.quiet) for (const p of people) {
+    const v = ringVal(p); if (v < C.quietMin) continue;
+    const last = p.notes.length ? Math.max(...p.notes.map(n => n.ts)) : 0, days = Math.floor((now - last) / 864e5);
+    if (last && days < C.quietDays) continue;
+    out.push({ key: `quiet:${p.id}:${last}`, pid: p.id, ic: '📝', text: last ? `Faz ${days} dias sem anotação sobre <b>${nm(p.id)}</b>, alguém próximo (${fmt(v)}).` : `Nenhuma anotação sobre <b>${nm(p.id)}</b> ainda, e ela é próxima (${fmt(v)}).`, todo: `Anotar novidades de ${p.name}`, person: p.id });
+  }
+  // amigos em comum sem ligação entre si
+  const strongN = id => new Set(linksOf(id).filter(l => strong(l)).map(l => other(l, id)).filter(x => x !== CENTER));
+  const ids = people.map(p => p.id), sn = new Map(ids.map(id => [id, strongN(id)]));
+  if (C.common) for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const a = ids[i], b = ids[j]; if (linkBetween(a, b)) continue;
+    const k = [...sn.get(a)].filter(x => sn.get(b).has(x)).length;
+    if (k >= C.commonMin) out.push({ key: `common:${a}:${b}`, pid: a, ic: '🤝', text: `<b>${nm(a)}</b> e <b>${nm(b)}</b> têm ${k} amigos em comum, mas não estão ligadas. Elas se conhecem?`, todo: `Descobrir se ${nameOf(a)} e ${nameOf(b)} se conhecem`, person: a, link: [a, b] });
+  }
+  out.forEach(x => { if (S.sugEdit[x.key]) x.todo = S.sugEdit[x.key]; });
+  return out.filter(x => !S.sugHidden.includes(x.key)).slice(0, Math.max(1, C.max));
+}
+let sugCfgOpen = false, sugEditing = null, sideVoteFilt = 'all';
+function renderSide(force) {
+  const el = $('#side'), on = S.side !== false, grip = '<span class="grip" draggable="true" title="Arraste pra mudar a ordem">⋮⋮</span>';
+  $('#bSide').style.display = on ? 'none' : 'inline-block';
+  const show = on && !panel.classList.contains('open');
+  el.classList.toggle('open', show);
+  document.body.classList.toggle('side-on', show);
+  if (!on) return;
+  if (!force && el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return; // não atrapalha quem está digitando
+  computeInfluence();
+  const people = S.people.filter(p => !p.center && linkBetween(CENTER, p.id));
+  const top = people.filter(p => ringVal(p) > N).sort((a, b) => ringVal(b) - ringVal(a)).slice(0, 6);
+  const warn = people.filter(p => { const i = INF.get(p.id); return ringVal(p) < N || (i && i.base - i.eff >= .5); }).sort((a, b) => ringVal(a) - ringVal(b)).slice(0, 5);
+  const notes = S.people.flatMap(p => p.notes.map(n => ({ p, n }))).sort((a, b) => b.n.ts - a.n.ts).slice(0, 6);
+  const sugs = suggestions(); SUGS = new Map(sugs.map(x => [x.key, x]));
+  const opts = [...people].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const pend = S.todos.filter(t => !t.done).length;
+  const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const C = S.sugCfg, num = (k, mn, mx) => `<input type="number" data-cfg="${k}" value="${C[k]}" min="${mn}" max="${mx}">`, chk = k => `<input type="checkbox" data-cfg="${k}" ${C[k] ? 'checked' : ''}>`;
+  const votes = S.people.flatMap(p => p.notes.filter(n => n.vote).map(n => ({ p, n }))).sort((a, b) => b.n.ts - a.n.ts);
+  const vUp = votes.filter(x => x.n.vote > 0).length, vDn = votes.length - vUp;
+  const vShow = votes.filter(x => sideVoteFilt === 'all' || (sideVoteFilt === 'up' ? x.n.vote > 0 : x.n.vote < 0)).slice(0, 10);
+  const vf = (k, t) => `<span class="${sideVoteFilt === k ? 'on' : ''}" data-act="svfilt" data-f="${k}">${t}</span>`;
+  const mineRow = x => `<div class="sug mine"><span class="ic">💡</span><div class="sb">${sugEditing === x.key
+      ? `<textarea id="sugedit" placeholder="Enter salva · Shift+Enter quebra linha">${esc(x.todo)}</textarea>`
+      : `<div class="mtxt">${esc(x.todo)}</div>`}</div>
+      <div class="mact"><button data-act="sug-edit" data-k="${x.key}" title="Editar">✎</button><button data-act="sug-mine-rm" data-k="${x.key}" title="Apagar">✕</button></div></div>`;
+  const sugRow = x => x.mine ? mineRow(x) : `<div class="sug ${x.mine ? 'mine' : ''}"><span class="ic">${x.ic}</span><div class="sb">${x.mine ? '' : x.text}
+        ${sugEditing === x.key ? `<div class="tdo"><input id="sugedit" value="${esc(x.todo)}" placeholder="Texto da tarefa (Enter salva)"></div>`
+          : `<div class="tdo" title="Isso vai pro checklist">☐ <span>${esc(x.todo)}</span><button data-act="sug-edit" data-k="${x.key}" title="Mudar o texto">✎</button></div>`}
+        <div class="sa"><button data-act="sug-add" data-k="${x.key}">+ checklist</button>${x.link ? `<button data-act="sug-link" data-k="${x.key}">🔗 Ligar</button>` : ''}${x.pid ? `<button data-act="goto" data-id="${x.pid}">Abrir</button>` : ''}</div></div>
+        <button class="hide" data-act="${x.mine ? 'sug-mine-rm' : 'sug-hide'}" data-k="${x.key}" title="${x.mine ? 'Apagar' : 'Dispensar'}">✕</button></div>`;
+  const SEC = {
+    prox: `<h3>Mais próximos${grip}</h3>${top.map(sideRow).join('') || '<div class="empty">ninguém acima do neutro ainda</div>'}`,
+    warn: warn.length ? `<h3>Atenção${grip}</h3>${warn.map(sideRow).join('')}` : '',
+    todo: `<h3>Checklist <span class="n">${pend}</span>${grip}</h3>
+      <div class="todoadd"><input id="todoin" placeholder="+ Nova tarefa (Enter)">${pickBtn('todop', 'pessoa…', opts, null, { keep: true, none: 'Sem pessoa' })}</div>
+      ${todoList(S.todos, true)}`,
+    mexeu: `<h3>O que mexeu na relação ${votes.length ? `<span class="n">${votes.length}</span>` : ''}${grip}</h3>
+      ${votes.length ? `<div class="nfilt" style="margin-top:0">${vf('all', 'Tudo')}${vf('up', `👍 aproximou ${vUp}`)}${vf('down', `👎 afastou ${vDn}`)}</div>
+        ${vShow.map(({ p, n }) => `<div class="mex" data-act="goto" data-id="${p.id}"><span class="ar" style="color:${n.vote > 0 ? 'var(--good)' : 'var(--bad)'}">${n.vote > 0 ? '▲' : '▼'}</span>${avatar(p)}<div><b>${esc(p.name)}</b> <small>${timeAgo(n.ts)}</small><div class="txt">${esc(n.text)}</div></div></div>`).join('') || '<div class="empty">nada nesse filtro</div>'}`
+        : '<div class="empty">dê 👍 ou 👎 numa anotação (na ficha da pessoa) pra marcar o que aproximou ou afastou</div>'}`,
+    sug: `<h3>Sugestões${sugCfgOpen ? '' : ` <span class="n">${sugs.length}</span>`}<button class="mini" data-act="sug-cfg" title="Escolher que sugestões aparecem">⚙</button>${grip}</h3>
+      ${sugCfgOpen ? `<div class="sugcfg">
+        <label>${chk('mine')}💡 Minhas sugestões</label>
+        <label>${chk('inf')}▼ Influência negativa</label>
+        <label>${chk('drop')}📉 Quedas de ${num('dropMin', 1, 10)}+ pontos</label>
+        <label>${chk('bad')}⚠ Relação com o Vini ≤ ${num('badMax', 0, 5)}</label>
+        <label>${chk('quiet')}📝 Sem anotar há ${num('quietDays', 1, 365)} dias</label>
+        <label style="padding-left:21px;color:var(--muted)">↳ só quem é ${num('quietMin', 4, 10)} ou mais</label>
+        <label>${chk('common')}🤝 ${num('commonMin', 1, 10)}+ amigos em comum</label>
+        <div class="row2">Mostrar até ${num('max', 1, 30)}${S.sugHidden.length ? `<button data-act="sug-unhide">↺ Trazer de volta ${S.sugHidden.length} dispensada${S.sugHidden.length > 1 ? 's' : ''}</button>` : ''}</div>
+      </div>` : ''}
+      <div class="todoadd"><input id="sugin" placeholder="💡 Escrever sugestão minha (Enter)"></div>
+      ${sugs.map(sugRow).join('') || '<div class="empty">nenhuma sugestão agora</div>'}`,
+    notes: `<h3>Últimas anotações${grip}</h3>${notes.map(({ p, n }) => `<div class="snote" data-act="goto" data-id="${p.id}">${avatar(p)}<div><b>${esc(p.name)}</b><time>${timeAgo(n.ts)}${n.vote ? (n.vote > 0 ? ' · 👍' : ' · 👎') : ''}</time><div class="txt">${esc(n.text)}</div></div></div>`).join('') || '<div class="empty">nenhuma anotação ainda</div>'}`,
+  };
+  const order = [...S.sideOrder.filter(k => k in SEC), ...Object.keys(SEC).filter(k => !S.sideOrder.includes(k))];
+  el.innerHTML = `
+    <div class="shead"><b>Resumo</b><span>${today}</span><button class="x" data-act="side-close" title="Esconder resumo">⟩</button></div>
+    ${order.filter(k => SEC[k]).map(k => `<section data-sec="${k}" class="${S.sideFold[k] ? 'fold' : ''}">${SEC[k]}</section>`).join('')}`;
+  const se = $('#sugedit');
+  if (se) { se.focus(); se.select(); se.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const v = se.value.trim(), x = SUGS.get(sugEditing);
+      if (x && x.mine) { const m = S.sugMine.find(m => m.id === x.mine); if (m && v) m.text = v; }
+      else if (v) S.sugEdit[sugEditing] = v; else delete S.sugEdit[sugEditing]; sugEditing = null; save(); renderSide(true); } else if (e.key === 'Escape') { e.stopPropagation(); sugEditing = null; renderSide(true); } }; se.onblur = () => { if (sugEditing) { sugEditing = null; setTimeout(() => renderSide(true)); } }; }
+  const si = $('#sugin');
+  si.onkeydown = e => { if (e.key === 'Enter' && si.value.trim()) { S.sugMine.push({ id: uid(), text: si.value.trim(), person: null, ts: Date.now() }); save(); renderSide(true); toast('💡 Sugestão guardada'); $('#sugin').focus(); } };
+  const ti = $('#todoin');
+  ti.onkeydown = e => { if (e.key === 'Enter' && addTodo(ti.value, $('#todop').value)) { ti.value = ''; ti.blur(); pickVals.todop = ''; renderSide(true); toast('✓ Tarefa adicionada'); $('#todoin').focus(); } };
+}
+setInterval(() => renderSide(), 60000);
+
+function renderPanel0() {
+  refreshTags(); computeInfluence();
+  if (!sel) { panel.classList.remove('open'); return; }
+  const scroll = panel.scrollTop;
+  if (sel.type === 'p') {
+    const p = byId(sel.id); if (!p) { sel = null; return renderPanel(); }
+    const ls = linksOf(p.id).sort((a, b) => linkVal(b) - linkVal(a));
+    const linked = new Set(ls.map(l => other(l, p.id)));
+    const opts = S.people.filter(x => x.id !== p.id && !linked.has(x.id)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    const hist = S.history.filter(h => h.a === p.id || h.b === p.id);
+    const rv = relWithVini(p);
+    panel.innerHTML = `
+      <div class="hero"><span data-act="look" title="Mudar cor e emoji">${avatar(p, 'big')}</span><div class="hn"><input id="pname" value="${esc(p.name)}" title="Clique pra renomear">
+        <div class="sub">${rv || `${ls.length} ligações`}</div></div><button class="x" data-act="close" title="Fechar (Esc)">✕</button></div>
+      ${lookOpen ? lookHTML(p) : ''}
+      ${influenceHTML(p)}
+      <section>
+        <div class="tags">${p.tags.map((t, i) => `<span class="chip" data-act="tagsearch" data-t="${esc(t)}" title="Destacar quem tem isso também">${esc(t)}<b data-act="tagrm" data-i="${i}" title="Remover">×</b></span>`).join('') || ''}</div>
+        <input id="tagin" list="alltags" placeholder="+ característica (Enter)">
+      </section>
+      <section><h3>Conexões <span class="n">${ls.length}</span></h3>
+        ${ls.map(l => { const o = byId(other(l, p.id)) || { id: '?', name: '?' }; return `<div class="lk ${isLove(l) ? 'love' : ''}"><div class="lkh"><a data-act="goto" data-id="${o.id}">${avatar(o)}<span>${esc(o.name)}</span></a>${loveTag(l)}${modeBtn(l)}<button data-act="rm" data-l="${l.id}" title="Remover ligação">✕</button></div>${linkBody(l, p.id)}</div>`; }).join('') || '<div class="empty">sem ligações</div>'}
+        ${opts.length ? `<div class="addlink">${pickBtn('newlink', '🔗 Ligar com…', opts, v => addLink(p.id, v))}</div>` : ''}
+      </section>
+      ${p.center ? '' : `<section><h3>Checklist <span class="n">${S.todos.filter(t => t.person === p.id && !t.done).length}</span></h3>
+        <input id="ptodoin" style="width:100%;margin-bottom:6px" placeholder="+ Tarefa sobre ${esc(p.name)} (Enter)">
+        ${todoList(S.todos.filter(t => t.person === p.id), false)}</section>`}
+      <section><h3>Anotações <span class="n">${p.notes.length}</span></h3>
+        <textarea id="note" placeholder="Escreva aqui… a data e a hora entram sozinhas.">${esc(drafts[p.id] || '')}</textarea>
+        <div class="row"><span class="hint">Ctrl+Enter salva</span><button class="primary" data-act="note">Salvar anotação</button></div>
+        ${noteFilterHTML(p)}
+        ${groupByDay(p.notes.filter(n => noteFilt === 'all' || (noteFilt === 'up' ? n.vote > 0 : n.vote < 0)), n => noteHTML(p, n)) || (p.notes.length ? '<div class="empty" style="margin-top:8px">nenhuma anotação nesse filtro</div>' : '')}
+      </section>
+      ${p.center ? '' : `<section><h3>Grupos</h3>${personGroupChips(p)}</section>`}
+      <section><details class="h"><summary><h3>Histórico dos vínculos <span class="n">${hist.length}</span></h3></summary>
+        ${hist.length ? groupByDay(hist, h => `<div class="hist"><time>${hm(h.ts)}</time><span>${histText(h)}</span></div>`) : '<div class="empty">nada mudou ainda</div>'}
+      </details></section>
+      ${p.center ? '' : `<button class="danger" data-act="delp">Excluir pessoa</button>`}`;
+  } else if (sel.type === 'g') {
+    const g = S.groups.find(x => x.id === sel.id); if (!g || g.off) { sel = null; return renderPanel(); }
+    const ms = g.members.map(byId).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    const others = S.people.filter(x => !x.center && !g.members.includes(x.id)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    panel.innerHTML = `
+      <div class="hero"><span class="av big" style="background:radial-gradient(circle at 35% 30%,${gcol(g, 80)},${gcol(g, 55)});--g:${gcol(g)}">${esc(initials(g.name) || '?')}</span>
+        <div class="hn"><input id="gname" value="${esc(g.name)}" title="Clique pra renomear"><div class="sub">${ms.length} pessoas · ilha</div></div>
+        <button class="x" data-act="close" title="Fechar (Esc)">✕</button></div>
+      <section><h3>Cor</h3>${swatches(g)}</section>
+      <section><h3>Membros <span class="n">${ms.length}</span></h3>
+        ${ms.map(x => `<div class="mrow"><a data-act="goto" data-id="${x.id}">${avatar(x)}<span>${esc(x.name)}</span></a><button data-act="gleave" data-g="${g.id}" data-id="${x.id}" title="Tirar do grupo">✕</button></div>`).join('') || '<div class="empty">ninguém ainda</div>'}
+        ${others.length ? `<div class="addlink" style="margin-top:8px">${pickBtn('gaddsel', '+ Adicionar pessoa…', others, v => joinGroup(g, v))}</div>` : ''}
+        <div class="sub" style="margin-top:10px">Dica: no gráfico, arraste uma pessoa pra dentro da aura pra incluir.</div>
+      </section>
+      <button class="danger" data-act="g-del" data-g="${g.id}">Desfazer grupo</button>`;
+  } else {
+    const l = S.links.find(x => x.id === sel.id); if (!l) { sel = null; return renderPanel(); }
+    const A = byId(l.a), B = byId(l.b), hist = S.history.filter(h => h.link === l.id);
+    panel.innerHTML = `
+      <div class="hero">${avatar(A, 'big')}<div class="hn" style="text-align:center"><div class="title">${l.directed ? '⇄' : '↔'}</div>${loveTag(l)}</div>${avatar(B, 'big')}<button class="x" data-act="close">✕</button></div>
+      <div class="sub" style="text-align:center;margin-bottom:8px"><b style="color:var(--txt)">${esc(A.name)}</b> e <b style="color:var(--txt)">${esc(B.name)}</b></div>
+      <section>
+        <div class="lk ${isLove(l) ? 'love' : ''}"><div class="lkh"><span style="flex:1;color:var(--muted);font-size:12px">${l.directed ? 'Cada um sente de um jeito' : 'Vínculo mútuo'}</span>${modeBtn(l)}</div>${linkBody(l, l.a)}</div>
+        <div class="row" style="justify-content:flex-start"><button data-act="goto" data-id="${l.a}">Abrir ${esc(A.name)}</button><button data-act="goto" data-id="${l.b}">Abrir ${esc(B.name)}</button></div>
+      </section>
+      <section><h3>Histórico <span class="n">${hist.length}</span></h3>
+        ${hist.length ? groupByDay(hist, h => `<div class="hist"><time>${hm(h.ts)}</time><span>${histText(h)}</span></div>`) : '<div class="empty">nada mudou ainda</div>'}
+      </section>
+      <button class="danger" data-act="rm" data-l="${l.id}">Remover ligação</button>`;
+  }
+  const wasOpen = panel.classList.contains('open');
+  panel.classList.add('open');
+  if (wasOpen) { panel.querySelectorAll('section').forEach(s => s.style.animation = 'none'); panel.scrollTop = scroll; }
+  const gn = $('#gname');
+  if (gn) gn.onchange = () => { const g = S.groups.find(x => x.id === sel.id), v = gn.value.trim(); if (g && v) { g.name = v; save(); refresh(); } };
+  const ein = $('#emojin');
+  if (ein) {
+    // aplica sozinho assim que entra um emoji (painel Win + . , colar ou digitar); Enter aceita qualquer símbolo
+    const apply = force => { const v = firstGrapheme(ein.value), p = byId(sel.id); if (!p || !v || (!force && !/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(v))) return; p.emoji = v; save(); renderPanel(); toast(`${v} pronto`); };
+    ein.oninput = () => apply(false);
+    ein.onkeydown = e => { if (e.key === 'Enter') apply(true); };
+  }
+  const pn = $('#pname');
+  if (pn) pn.onchange = () => { const p = byId(sel.id), v = pn.value.trim(); if (p && v) { p.name = v; save(); renderPanel(); } };
+  const ti = $('#tagin');
+  if (ti) ti.onkeydown = e => {
+    if (e.key !== 'Enter') return;
+    const v = ti.value.trim(), p = byId(sel.id);
+    if (v && p && !p.tags.some(t => norm(t) === norm(v))) { p.tags.push(v); save(); }
+    renderPanel(); $('#tagin').focus();
+  };
+  const pti = $('#ptodoin');
+  if (pti) pti.onkeydown = e => { if (e.key === 'Enter' && addTodo(pti.value, sel.id)) { renderPanel(); toast('✓ Tarefa adicionada'); $('#ptodoin').focus(); } };
+  const nt = $('#note');
+  if (nt) {
+    nt.oninput = () => { drafts[sel.id] = nt.value; };
+    nt.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveNote(); } };
+  }
+}
+let noteFilt = 'all', lookOpen = false;
+function lookHTML(p) {
+  return `<div class="look"><div class="lt">Cor</div>
+    <div class="sw" style="margin-bottom:10px"><i class="auto ${p.hue == null ? 'on' : ''}" data-act="phue" data-h="" title="Automática">A</i>${PHUES.map(h => `<i data-act="phue" data-h="${h}" class="${p.hue === h ? 'on' : ''}" style="background:${h < 0 ? 'hsl(240,6%,64%)' : `hsl(${h},62%,64%)`}"></i>`).join('')}</div>
+    <div class="lt">Emoji</div>
+    <div class="emg">${EMOJIS.map(e => `<i data-act="pemoji" data-e="${e}" class="${p.emoji === e ? 'on' : ''}">${e}</i>`).join('')}</div>
+    <div class="er"><input id="emojin" placeholder="Clique aqui e aperte Win + ." title="Clique aqui e aperte Win + . (ou cole um emoji) — entra sozinho" value="">${p.emoji ? `<button data-act="pemoji" data-e="">Tirar emoji</button>` : ''}<button data-act="look">Pronto</button></div></div>`;
+}
+function noteHTML(p, n) {
+  const v = n.vote || 0;
+  return `<div class="note ${v > 0 ? 'up' : v < 0 ? 'down' : ''}"><div class="nh"><time>${hm(n.ts)}</time>${v ? `<span class="eff">${v > 0 ? '▲ aproximou' : '▼ afastou'}</span>` : ''}
+    ${p.center ? '' : `<span class="vote"><button class="u ${v > 0 ? 'on' : ''}" data-act="vote" data-n="${n.id}" data-v="1" title="Isso aumentou a relação com o Vini (+1)">👍</button><button class="d ${v < 0 ? 'on' : ''}" data-act="vote" data-n="${n.id}" data-v="-1" title="Isso diminuiu a relação com o Vini (−1)">👎</button></span>`}</div>${esc(n.text)}<button class="del" data-act="noterm" data-n="${n.id}" title="Apagar">✕</button></div>`;
+}
+function noteFilterHTML(p) {
+  if (p.center) return '';
+  const up = p.notes.filter(n => n.vote > 0).length, dn = p.notes.filter(n => n.vote < 0).length;
+  if (!up && !dn) return '';
+  const bal = up - dn, f = (k, t) => `<span class="${noteFilt === k ? 'on' : ''}" data-act="nfilt" data-f="${k}">${t}</span>`;
+  return `<div class="nfilt">${f('all', 'Todas')}${f('up', `👍 ${up}`)}${f('down', `👎 ${dn}`)}<span class="bal" style="color:${bal > 0 ? 'var(--good)' : bal < 0 ? 'var(--bad)' : 'var(--muted)'}" title="Saldo do que você fez">saldo ${bal > 0 ? '+' : ''}${bal}</span></div>`;
+}
+function saveNote() {
+  const p = byId(sel.id);
+  if (addNote(p, $('#note').value)) { drafts[p.id] = ''; renderPanel(); }
+}
+function refreshTags() {
+  const all = new Set(); S.people.forEach(p => p.tags.forEach(t => all.add(t)));
+  $('#alltags').innerHTML = [...all].sort().map(t => `<option value="${esc(t)}">`).join('');
+}
+
+/* ================= menu do botão direito ================= */
+const menu = $('#menu'); let menuState = null;
+function openMenu(st, x, y) { menuState = Object.assign(st, { x, y }); tip.classList.remove('on'); renderMenu(); }
+function closeMenu() { menuState = null; menu.classList.remove('on'); }
+function renderMenu() {
+  const st = menuState; if (!st) return;
+  let h = '';
+  if (st.kind === 'p') {
+    const p = byId(st.id); if (!p) return closeMenu();
+    const lv = p.center ? null : linkBetween(CENTER, p.id);
+    h = `<div class="mh">${avatar(p)}<span>${esc(p.name)}</span></div>`;
+    if (p.tags.length) h += `<div class="ms"><div class="tags" style="margin:0">${p.tags.map(t => `<span class="chip" style="padding-right:11px" data-act="tagsearch" data-t="${esc(t)}" title="Destacar quem tem isso também">${esc(t)}</span>`).join('')}</div></div>`;
+    if (lv) h += `<div class="ms">${lv.directed ? linkBody(lv, CENTER) : scaleHTML(lv, 'w', 'Vínculo com o Vini')}</div>`;
+    h += `<div class="ms" style="padding-bottom:2px"><input id="mnote" placeholder="📝 Anotação rápida… (Enter)"></div>
+      <button class="mb" data-act="m-open">📇 Abrir ficha</button>
+      <button class="mb" data-act="m-look">🎨 Cor e emoji…</button>
+      <button class="mb" data-act="m-link">🔗 Ligar com alguém…</button>
+      <button class="mb" data-act="m-focus">🎯 Centralizar</button>
+      ${p.center ? '' : `<button class="mb" data-act="m-pin">${p.pin ? '🧲 Soltar (volta a se ajeitar sozinha)' : '📌 Fixar onde está'}</button>`}
+      ${p.center ? '' : `<div class="ms" style="border-top:1px solid var(--line);border-bottom:0;margin:6px 0 0;padding-top:8px"><div class="lbl" style="padding:0 0 5px">Grupos</div>${personGroupChips(p, true)}</div>
+      <button class="mb dng" data-act="delp">🗑 Excluir</button>`}`;
+  } else if (st.kind === 'g') {
+    const g = S.groups.find(x => x.id === st.id); if (!g || g.off) return closeMenu();
+    h = `<div class="mh"><span class="av" style="background:${gcol(g)}">${esc(initials(g.name) || '?')}</span><span>${g.members.length} pessoas</span></div>
+      <div class="ms"><input id="mgname" value="${esc(g.name)}" placeholder="Nome do grupo (Enter)">${swatches(g)}</div>
+      <button class="mb" data-act="g-open" data-g="${g.id}">📇 Ver / editar membros</button>
+      <button class="mb dng" data-act="g-del" data-g="${g.id}">🗑 Desfazer grupo</button>`;
+  } else if (st.kind === 'l') {
+    const l = S.links.find(x => x.id === st.id); if (!l) return closeMenu();
+    h = `<div class="mh">${avatar(byId(l.a))}<span style="flex:1;text-align:center;color:var(--muted)">${l.directed ? '⇄' : '↔'} ${loveTag(l)}</span>${avatar(byId(l.b))}</div>
+      <div class="lbl">${esc(nameOf(l.a))} e ${esc(nameOf(l.b))}</div>
+      <div class="ms">${linkBody(l, l.a)}</div>
+      <button class="mb" data-act="mode" data-l="${l.id}">${l.directed ? '↔ Tornar mútuo' : '⇄ Separar por direção'}</button>
+      <button class="mb" data-act="m-openl">📇 Abrir ficha da ligação</button>
+      <button class="mb dng" data-act="rm" data-l="${l.id}">✂ Remover ligação</button>`;
+  } else {
+    const pins = S.people.filter(p => p.pin).length;
+    h = `<button class="mb" data-act="m-new">➕ Nova pessoa aqui</button><button class="mb" data-act="m-fit">🔭 Centralizar tudo</button>
+      <button class="mb" data-act="m-free">${S.free ? '🧲 Voltar a se ajeitar sozinho' : '✋ Modo livre (ninguém se mexe sozinho)'}</button>
+      ${pins ? `<button class="mb" data-act="m-unpin">📌 Soltar todo mundo (${pins} fixadas)</button>` : ''}`;
+  }
+  menu.innerHTML = h; menu.classList.add('on');
+  const w = menu.offsetWidth, hh = menu.offsetHeight;
+  menu.style.left = clamp(st.x, 8, W - w - 8) + 'px'; menu.style.top = clamp(st.y, 8, H - hh - 8) + 'px';
+  const mg = $('#mgname');
+  if (mg) { const ren = () => { const g = S.groups.find(x => x.id === st.id), v = mg.value.trim(); if (g && v && v !== g.name) { g.name = v; save(); renderPanel(); toast('Grupo renomeado'); } };
+    mg.onkeydown = e => { if (e.key === 'Enter') { ren(); closeMenu(); } }; mg.onchange = ren; }
+  const mn = $('#mnote');
+  if (mn) mn.onkeydown = e => { if (e.key === 'Enter' && addNote(byId(st.id), mn.value)) { mn.value = ''; renderPanel(); } };
+}
+addEventListener('pointerdown', e => { if (menuState && !menu.contains(e.target) && e.target !== cv) closeMenu(); });
+
+/* ================= seletor de pessoa ================= */
+const PICKS = {}, pickVals = {};
+let pickState = null;
+const picker = $('#picker');
+function pickBtn(id, ph, items, onPick, o = {}) {
+  PICKS[id] = { items, onPick, ph, keep: o.keep, none: o.none };
+  const v = o.keep ? pickVals[id] : '', p = v && byId(v);
+  return `<button type="button" class="pick" data-act="pick-open" data-pick="${id}">${pickFace(p, ph)}</button><input type="hidden" id="${id}" value="${p ? p.id : ''}">`;
+}
+const pickFace = (p, ph) => p ? `${avatar(p)}<span class="nm">${esc(p.name)}</span>` : `<span class="ph">${ph}</span>`;
+function openPicker(btn) {
+  const id = btn.dataset.pick; if (!PICKS[id]) return;
+  closePicker();
+  pickState = { id, q: '', hi: 0, list: [] };
+  btn.classList.add('on');
+  picker.innerHTML = `<input id="pickq" placeholder="Buscar pessoa…" autocomplete="off" spellcheck="false"><div class="pl"></div>`;
+  picker.classList.add('on');
+  renderPickList();
+  const r = btn.getBoundingClientRect(), w = Math.max(240, r.width), h = picker.offsetHeight;
+  picker.style.width = w + 'px';
+  picker.style.left = Math.min(Math.max(8, r.left), innerWidth - w - 8) + 'px';
+  picker.style.top = (r.bottom + 6 + h < innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - 6 - h)) + 'px';
+  const q = $('#pickq'); q.focus();
+  q.oninput = () => { pickState.q = q.value; pickState.hi = 0; renderPickList(); };
+  q.onkeydown = e => {
+    const n = pickState.list.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (n) { pickState.hi = (pickState.hi + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; renderPickList(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (n) choosePick(pickState.hi); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePicker(); }
+    else if (e.key === 'Tab') closePicker();
+  };
+}
+function renderPickList() {
+  const P = PICKS[pickState.id], q = norm(pickState.q.trim());
+  let list = P.items.filter(p => byId(p.id) && (!q || norm(p.name).includes(q)));
+  if (P.none && !q) list = [{ id: '', name: P.none, none: true }, ...list];
+  pickState.list = list; pickState.hi = Math.min(pickState.hi, Math.max(0, list.length - 1));
+  const pl = picker.querySelector('.pl');
+  pl.innerHTML = list.map((p, i) => p.none
+    ? `<div class="po none ${i === pickState.hi ? 'hi' : ''}" data-i="${i}"><span class="av">–</span><span class="nm">${esc(p.name)}</span></div>`
+    : `<div class="po ${i === pickState.hi ? 'hi' : ''}" data-i="${i}">${avatar(p)}<span class="nm">${esc(p.name)}</span>${p.center ? '' : `<span title="Com o Vini: ${WORDS[Math.round(ringVal(p))]}">${ringSVG(Math.round(ringVal(p)))}</span>`}</div>`).join('')
+    || '<div class="empty">ninguém com esse nome</div>';
+  const hi = pl.querySelector('.po.hi'); if (hi) hi.scrollIntoView({ block: 'nearest' });
+}
+function choosePick(i) {
+  const it = pickState && pickState.list[i]; if (!it) return;
+  const id = pickState.id, P = PICKS[id];
+  closePicker();
+  if (P.keep) {
+    pickVals[id] = it.id;
+    const inp = document.getElementById(id), b = document.querySelector(`.pick[data-pick="${id}"]`);
+    if (inp) inp.value = it.id;
+    if (b) b.innerHTML = pickFace(it.id && byId(it.id), P.ph);
+  }
+  if (P.onPick && it.id) P.onPick(it.id);
+}
+function closePicker() {
+  if (!pickState) return;
+  const b = document.querySelector(`.pick[data-pick="${pickState.id}"]`); if (b) b.classList.remove('on');
+  pickState = null; picker.classList.remove('on');
+}
+picker.addEventListener('mousedown', e => { if (e.target.closest('.po')) e.preventDefault(); });
+picker.addEventListener('click', e => { const o = e.target.closest('.po'); if (o && pickState) choosePick(+o.dataset.i); });
+picker.addEventListener('pointermove', e => { const o = e.target.closest('.po'); if (o && +o.dataset.i !== pickState.hi) { pickState.hi = +o.dataset.i; picker.querySelectorAll('.po').forEach(x => x.classList.toggle('hi', x === o)); } });
+addEventListener('pointerdown', e => { if (pickState && !picker.contains(e.target) && !e.target.closest('.pick')) closePicker(); });
+panel.addEventListener('scroll', closePicker); $('#side').addEventListener('scroll', closePicker);
+addEventListener('resize', closePicker);
+
+/* ================= cliques (painel + menu) ================= */
+function onAct(e) {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, l = el.dataset.l && S.links.find(x => x.id === el.dataset.l);
+  const inMenu = menu.contains(el);
+  const p = inMenu ? (menuState && menuState.kind === 'p' ? byId(menuState.id) : null) : (sel && sel.type === 'p' ? byId(sel.id) : null);
+  const gid = el.dataset.g || (inMenu && menuState && menuState.kind === 'g' ? menuState.id : sel && sel.type === 'g' ? sel.id : null);
+  const grp = gid && S.groups.find(x => x.id === gid);
+  switch (act) {
+    case 'close': select(null); break;
+    case 'inc': setVal(l, el.dataset.k, l[el.dataset.k] + 1); break;
+    case 'dec': setVal(l, el.dataset.k, l[el.dataset.k] - 1); break;
+    case 'set': setVal(l, el.dataset.k, +el.dataset.v); break;
+    case 'mode': toggleMode(l); break;
+    case 'rm': removeLink(l); break;
+    case 'goto': select('p', el.dataset.id, true); break;
+    case 'pick-open': pickState && pickState.id === el.dataset.pick ? closePicker() : openPicker(el); break;
+    case 'note': saveNote(); break;
+    case 'noterm': if (confirm('Apagar esta anotação?')) { p.notes = p.notes.filter(n => n.id !== el.dataset.n); save(); renderPanel(); } break;
+    case 'tagrm': e.stopPropagation(); p.tags.splice(+el.dataset.i, 1); save(); renderPanel(); break;
+    case 'tagsearch': $('#search').value = el.dataset.t; toast(`Destacando quem tem “${el.dataset.t}”`); break;
+    case 'delp': deletePerson(p); break;
+    case 'm-open': closeMenu(); select('p', p.id); break;
+    case 'm-link': startLink(p); break;
+    case 'm-focus': closeMenu(); flyTo(p.x, p.y, 1.4); break;
+    case 'm-openl': { const id = menuState.id; closeMenu(); select('l', id); break; }
+    case 'm-new': { const { wx: x, wy: y } = menuState; closeMenu(); addPerson(x, y); break; }
+    case 'm-fit': closeMenu(); fit(); break;
+    case 'ghue': grp.hue = +el.dataset.h; save(); refresh(); break;
+    case 'gtoggle': grp.members.includes(p.id) ? leaveGroup(grp, p.id) : joinGroup(grp, p.id); break;
+    case 'gjoin': joinGroup(grp, p.id); break;
+    case 'gleave': e.stopPropagation(); leaveGroup(grp, el.dataset.id || p.id); break;
+    case 'gopen': case 'g-open': closeMenu(); select('g', grp.id); break;
+    case 'g-new': createGroupWith(p.id); break;
+    case 'g-del': deleteGroup(grp); break;
+    case 'todo-toggle': { const t = S.todos.find(x => x.id === el.dataset.t); if (t) { t.done = !t.done; t.doneTs = t.done ? Date.now() : null; save(); renderPanel(); if (t.done) toast('✓ Feito'); } break; }
+    case 'todo-rm': S.todos = S.todos.filter(x => x.id !== el.dataset.t); save(); renderPanel(); break;
+    case 'sug-add': { const x = SUGS.get(el.dataset.k); if (x && addTodo(x.todo, x.person)) { if (x.mine) S.sugMine = S.sugMine.filter(m => m.id !== x.mine); else S.sugHidden.push(x.key); save(); renderPanel(); toast('✓ Foi pro checklist'); } break; }
+    case 'sug-edit': sugEditing = el.dataset.k; renderSide(true); break;
+    case 'sug-cfg': sugCfgOpen = !sugCfgOpen; renderSide(true); break;
+    case 'sug-unhide': S.sugHidden = []; save(); renderSide(true); toast('↺ Sugestões dispensadas voltaram'); break;
+    case 'sug-mine-rm': { const x = SUGS.get(el.dataset.k); if (x) { S.sugMine = S.sugMine.filter(m => m.id !== x.mine); save(); renderSide(true); } break; }
+    case 'vote': voteNote(p, el.dataset.n, +el.dataset.v); break;
+    case 'look': lookOpen = !lookOpen; renderPanel(); break;
+    case 'm-look': closeMenu(); select('p', p.id); lookOpen = true; renderPanel(); break;
+    case 'phue': if (el.dataset.h === '') delete p.hue; else p.hue = +el.dataset.h; save(); renderPanel(); break;
+    case 'pemoji': if (el.dataset.e) p.emoji = el.dataset.e; else delete p.emoji; save(); renderPanel(); break;
+    case 'nfilt': noteFilt = el.dataset.f; renderPanel(); break;
+    case 'svfilt': sideVoteFilt = el.dataset.f; renderSide(true); break;
+    case 'fold': break;
+    case 'm-pin': p.pin = !p.pin; save(); closeMenu(); if (!p.pin) reheat(.4); toast(p.pin ? `📌 ${p.name} fica aqui` : `🧲 ${p.name} solta`); break;
+    case 'm-free': closeMenu(); toggleFree(); break;
+    case 'm-unpin': S.people.forEach(x => delete x.pin); save(); closeMenu(); reheat(.6); toast('🧲 Todo mundo solto'); break;
+    case 'sug-hide': S.sugHidden.push(el.dataset.k); save(); renderSide(); break;
+    case 'sug-link': { const x = SUGS.get(el.dataset.k); if (x) addLink(...x.link); break; }
+    case 'side-close': S.side = false; save(); renderSide(); break;
+  }
+}
+panel.addEventListener('click', onAct);
+$('#side').addEventListener('click', onAct);
+$('#bSide').onclick = () => { S.side = true; save(); renderSide(); };
+function applyFree() { const b = $('#bFree'); b.textContent = S.free ? '✋ Livre' : '🧲 Auto'; b.title = S.free ? 'Modo livre: ninguém se mexe sozinho. Clique pra voltar a se ajeitar sozinho.' : 'Se ajeitando sozinho. Clique pro modo livre (cada um fica onde você colocar).'; b.classList.toggle('primary', !!S.free); }
+function toggleFree() { S.free = !S.free; save(); applyFree(); if (!S.free) reheat(.5); toast(S.free ? '✋ Modo livre: arraste cada um pra onde quiser, ninguém se mexe sozinho' : '🧲 Voltou a se ajeitar sozinho (quem tem 📌 fica onde está)'); }
+$('#bFree').onclick = toggleFree; applyFree();
+// seções do resumo: clique no título dobra, ⋮⋮ arrasta pra reordenar
+const sideEl = $('#side'); let dragSec = null;
+sideEl.addEventListener('click', e => {
+  const h = e.target.closest('h3'); if (!h || e.target.closest('[data-act],.grip,input')) return;
+  const sec = h.closest('section[data-sec]'); if (!sec) return;
+  const k = sec.dataset.sec; S.sideFold[k] = !S.sideFold[k]; if (!S.sideFold[k]) delete S.sideFold[k]; save(); sec.classList.toggle('fold', !!S.sideFold[k]);
+});
+sideEl.addEventListener('dragstart', e => { const g = e.target.closest && e.target.closest('.grip'); if (!g) return; dragSec = g.closest('section'); dragSec.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragSec.dataset.sec); e.dataTransfer.setDragImage(dragSec, 20, 12); });
+sideEl.addEventListener('dragover', e => { if (!dragSec) return; e.preventDefault(); const s = e.target.closest('section[data-sec]'); sideEl.querySelectorAll('.dropb').forEach(x => x.classList.remove('dropb')); if (s && s !== dragSec) s.classList.add('dropb'); });
+sideEl.addEventListener('drop', e => {
+  if (!dragSec) return; e.preventDefault();
+  const s = e.target.closest('section[data-sec]');
+  if (s && s !== dragSec) { s.before(dragSec); S.sideOrder = [...sideEl.querySelectorAll('section[data-sec]')].map(x => x.dataset.sec); save(); }
+});
+sideEl.addEventListener('dragend', () => { if (dragSec) dragSec.classList.remove('dragging'); dragSec = null; sideEl.querySelectorAll('.dropb').forEach(x => x.classList.remove('dropb')); });
+sideEl.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.cfg; if (!k) return;
+  S.sugCfg[k] = e.target.type === 'checkbox' ? e.target.checked : clamp(Math.round(+e.target.value || 0), +e.target.min, +e.target.max);
+  save(); e.target.blur(); renderSide(true);
+});
+menu.addEventListener('click', onAct);
+
+/* ================= toast ================= */
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+/* ================= barra de cima ================= */
+$('#bAdd').onclick = () => addPerson();
+$('#bFit').onclick = fit;
+$('#search').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.target.value = ''; e.target.blur(); }
+  if (e.key !== 'Enter') return;
+  const q = norm(e.target.value.trim()); if (!q) return;
+  const p = S.people.find(p => norm(p.name).includes(q)) || S.people.find(p => p.tags.some(t => norm(t).includes(q)));
+  if (p) select('p', p.id, true);
+});
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (pickState) return closePicker();
+  if (linkFrom) return endLink();
+  if (menuState) return closeMenu();
+  if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) select(null);
+});
+addEventListener('beforeunload', save);
+function applyView() {
+  $('#bView').textContent = ringMode() ? '◎ Anéis' : '✳ Linhas';
+  const rl = $('#ringLegend');
+  rl.style.display = ringMode() ? 'block' : 'none';
+  rl.innerHTML = `<div class="cap">Anéis = o quanto a pessoa gosta do Vini · <b>rodinha em cima da pessoa</b> muda</div><div class="rl">${Array.from({ length: 11 }, (_, v) => `<div title="${v} · ${WORDS[v]}">${ringSVG(v)}<span>${v}</span></div>`).join('')}</div>`;
+}
+$('#bView').onclick = () => {
+  S.view = ringMode() ? 'lines' : 'rings'; save(); applyView(); reheat(1);
+  toast(ringMode() ? '◎ Modo anéis: sua ligação com cada pessoa vira anéis em volta dela' : '✳ Modo linhas: todo mundo ligado ao Vini por linhas');
+  setTimeout(fit, 900);
+};
+applyView();
+$('#infOn').checked = S.influence !== false;
+$('#infOn').onchange = e => { S.influence = e.target.checked; save(); reheat(.5); refresh(); toast(e.target.checked ? 'Influência negativa ligada' : 'Influência negativa desligada'); };
+
+/* ================= sincronizar (GitHub, repositório privado) ================= */
+const SYNC_KEY = 'rede-afinidades-sync', SYNC_REPO = 'vivicius/rede-afinidades-dados', SYNC_FILE = 'data.json';
+let SY = (() => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { return {}; } })();
+const sySave = () => localStorage.setItem(SYNC_KEY, JSON.stringify(SY));
+let syState = 'off', syMsg = 'desligado', syTimer = null, syBusy = false, syAgain = false;
+const b64e = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
+const b64d = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+function syShow(st, msg) {
+  syState = st; syMsg = msg; const b = $('#bSync');
+  b.className = st === 'off' ? '' : st; b.title = 'Sincronizar · ' + msg;
+  if ($('#syncBox').classList.contains('on')) renderSyncBox();
+}
+async function gh(method, body) {
+  const r = await fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/${SYNC_FILE}`, {
+    method, cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + SY.token, Accept: 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  return r;
+}
+function adopt(obj, sha) {
+  const keepView = { side: S.side };
+  S = obj; fixup(); if (matchMedia('(max-width:700px)').matches) S.side = keepView.side;
+  lastSer = ser();
+  SY.sha = sha; SY.synced = lastSer; sySave();
+  try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => (k[0] === '_' || k === 'vx' || k === 'vy' || k === 'fx') ? undefined : v)); } catch (e) {}
+  sel = null; closeMenu(); autoGroups();
+  DEG = {}; S.links.forEach(l => { if (hiddenLink(l)) return; DEG[l.a] = (DEG[l.a] || 0) + 1; DEG[l.b] = (DEG[l.b] || 0) + 1; });
+  applyView(); applyFree(); $('#infOn').checked = S.influence !== false;
+  renderPanel(); renderSide(true); reheat(.5);
+}
+async function push(sha) {
+  const str = ser();
+  const r = await gh('PUT', { message: 'sync ' + new Date().toISOString(), content: b64e(str), ...(sha ? { sha } : {}) });
+  if (r.status === 409 || r.status === 422) return syncNow(); // alguém mudou no meio: puxa de novo
+  if (!r.ok) throw new Error('envio ' + r.status);
+  const j = await r.json(); SY.sha = j.content.sha; SY.synced = str; sySave();
+}
+async function syncNow() {
+  if (!SY.token) return syShow('off', 'desligado');
+  if (syBusy) { syAgain = true; return; }
+  syBusy = true; syShow('busy', 'sincronizando…');
+  try {
+    const r = await gh('GET');
+    if (r.status === 401 || r.status === 403) throw new Error('chave recusada (' + r.status + ')');
+    if (r.status === 404) { await push(null); }
+    else if (!r.ok) throw new Error('GitHub ' + r.status);
+    else {
+      const j = await r.json(), dirty = ser() !== SY.synced;
+      if (j.sha === SY.sha) { if (dirty) await push(j.sha); }
+      else {
+        const remote = JSON.parse(b64d(j.content));
+        if (!SY.sha || !dirty || (remote.ts || 0) >= (S.ts || 0)) { adopt(remote, j.sha); if (SY.sha) toast('☁ Atualizado com o outro aparelho'); }
+        else await push(j.sha);
+      }
+    }
+    syShow('ok', 'sincronizado ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
+  } catch (e) { syShow('err', e.message || 'sem internet'); }
+  syBusy = false;
+  if (syAgain) { syAgain = false; syncSoon(); }
+}
+function syncSoon() { if (!SY.token) return; clearTimeout(syTimer); syTimer = setTimeout(syncNow, 3500); }
+function renderSyncBox() {
+  const box = $('#syncBox');
+  box.innerHTML = SY.token
+    ? `<h4>☁ Sincronização ligada</h4><div class="st">Estado: <b>${esc(syMsg)}</b></div>
+       <p>Tudo que você muda vai pro GitHub (repositório privado) e aparece nos outros aparelhos com a mesma chave.</p>
+       <div class="row"><button data-sy="off">Desligar neste aparelho</button><button data-sy="now">Sincronizar agora</button><button data-sy="close">Fechar</button></div>`
+    : `<h4>☁ Sincronizar PC e celular</h4>
+       <p>Cole a chave do GitHub (começa com <b>github_pat_</b>). Ela fica guardada só neste aparelho.</p>
+       <p>Se este aparelho nunca sincronizou e já tem dados na nuvem, <b>os dados da nuvem substituem os daqui</b>.</p>
+       <input id="syTok" type="password" placeholder="github_pat_…" autocomplete="off">
+       <div class="row"><button data-sy="close">Cancelar</button><button data-sy="save">Ligar</button></div>`;
+}
+$('#bSync').onclick = () => { const box = $('#syncBox'); box.classList.toggle('on'); if (box.classList.contains('on')) { renderSyncBox(); const t = $('#syTok'); if (t) t.focus(); } };
+$('#syncBox').addEventListener('click', e => {
+  const a = e.target.closest('[data-sy]'); if (!a) return;
+  const k = a.dataset.sy, box = $('#syncBox');
+  if (k === 'close') box.classList.remove('on');
+  if (k === 'now') syncNow();
+  if (k === 'off') { SY = {}; sySave(); syShow('off', 'desligado'); box.classList.remove('on'); toast('☁ Sincronização desligada neste aparelho'); }
+  if (k === 'save') { const v = $('#syTok').value.trim(); if (!v) return; SY = { token: v }; sySave(); box.classList.remove('on'); toast('☁ Ligado, sincronizando…'); syncNow(); }
+});
+$('#syncBox').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'syTok') $('#syncBox [data-sy="save"]').click(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); else if (SY.token && ser() !== SY.synced) syncNow(); });
+setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000);
+
+/* ================= início ================= */
+autoGroups();
+if (fresh) { let i = 0; while (alpha > 0 && i++ < 1500) step(); save(); }
+DEG = {}; S.links.forEach(l => { if (hiddenLink(l)) return; DEG[l.a] = (DEG[l.a] || 0) + 1; DEG[l.b] = (DEG[l.b] || 0) + 1; });
+{ const t = fitTarget(); cam = { x: t.x, y: t.y, z: t.z * .55 }; camT = t; }
+$('#legHead').onclick = () => $('#legend').classList.toggle('min');
+renderPanel();
+lastSer = ser(); syncNow();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
