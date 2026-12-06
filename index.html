@@ -1215,6 +1215,34 @@ function hullOf(P) {
   return lo.slice(0, -1).concat(up.slice(0, -1));
 }
 // contorno de uma envoltória convexa afastada d pra fora (lados retos + arcos nos cantos)
+// contorno arredondado do fecho amostrado em pontos [x,y,nx,ny] (normal para fora)
+function hullRing(h, d) {
+  const out = [], n = h.length; d = Math.max(1, d);
+  if (n === 1) { for (let a = 0; a < 6.283; a += .2) out.push([h[0][0] + Math.cos(a) * d, h[0][1] + Math.sin(a) * d, Math.cos(a), Math.sin(a)]); return out; }
+  let S = 0; for (let i = 0; i < n; i++) { const p = h[i], q = h[(i + 1) % n]; S += p[0] * q[1] - q[0] * p[1]; }
+  const sg = n === 2 ? 1 : (S < 0 ? -1 : 1);
+  const nrm = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1; return [dy / l * sg, -dx / l * sg]; };
+  for (let i = 0; i < n; i++) {
+    const p = h[i], pv = h[(i - 1 + n) % n], nx = h[(i + 1) % n];
+    const n1 = nrm(pv, p), n2 = nrm(p, nx);
+    let a1 = Math.atan2(n1[1], n1[0]), a2 = Math.atan2(n2[1], n2[0]);
+    let da = a2 - a1; while (da > Math.PI) da -= 6.2832; while (da < -Math.PI) da += 6.2832;
+    if (n === 2) { const ma = a1 + da / 2; if (Math.cos(ma) * (p[0] - nx[0]) + Math.sin(ma) * (p[1] - nx[1]) < 0) da += da > 0 ? -6.2832 : 6.2832; }
+    const st = Math.max(1, Math.ceil(Math.abs(da) / .25));
+    for (let k = 0; k <= st; k++) { const a = a1 + da * k / st, c = Math.cos(a), s = Math.sin(a); out.push([p[0] + c * d, p[1] + s * d, c, s]); }
+    const L = Math.hypot(nx[0] - p[0], nx[1] - p[1]), m = Math.floor(L / 25);
+    for (let k = 1; k < m; k++) { const t = k / m; out.push([p[0] + (nx[0] - p[0]) * t + n2[0] * d, p[1] + (nx[1] - p[1]) * t + n2[1] * d, n2[0], n2[1]]); }
+  }
+  return out;
+}
+function hlStroke(R, seed, amp, off) {
+  ctx.beginPath();
+  for (let i = 0; i < R.length; i++) {
+    const [x, y, nx, ny] = R[i], w = off + amp * (Math.sin(i * .35 + seed) + .5 * Math.sin(i * .9 + seed * 2));
+    i ? ctx.lineTo(x + nx * w, y + ny * w) : ctx.moveTo(x + nx * w, y + ny * w);
+  }
+  ctx.closePath();
+}
 function roundHullPath(h, d) {
   ctx.beginPath(); d = Math.max(1, d);
   if (h.length === 1) { ctx.arc(h[0][0], h[0][1], d, 0, 6.2832); return; }
@@ -1246,10 +1274,13 @@ function drawAuras(t, m) {
     const { pts, r } = groupShapes(g, m); if (!pts.length) continue;
     const hot = g === hoverGroup || (sel && sel.type === 'g' && sel.id === g.id);
     const bw = Math.min(r * .45, (hot || g === dropGroup ? 13 : 10) * zs());
-    roundHullPath(hullOf(pts), r - bw / 2);
-    ctx.save(); ctx.lineJoin = 'round';
-    if (hot || g === dropGroup) { ctx.fillStyle = gcol(g, PP.lite ? 58 : 62, PP.lite ? .08 : .07); ctx.fill(); }
-    ctx.strokeStyle = gcol(g, PP.lite ? 58 : 62, (g === dropGroup ? .75 : hot ? .62 : .45) * (PP.lite ? 1 : 1.15)); ctx.lineWidth = bw; ctx.stroke();
+    const hh = hullOf(pts), dd = r - bw / 2, sd = seedOf(g.id) % 97;
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (hot || g === dropGroup) { roundHullPath(hh, dd); ctx.fillStyle = gcol(g, PP.lite ? 58 : 62, PP.lite ? .08 : .07); ctx.fill(); }
+    const A = (g === dropGroup ? .75 : hot ? .62 : .45) * (PP.lite ? 1 : 1.15), L = PP.lite ? 58 : 62;
+    // marca-texto: passada larga levemente irregular + risco mais forte deslocado
+    hlStroke(hullRing(hh, dd), sd, bw * .09, 0); ctx.strokeStyle = gcol(g, L, A * .8); ctx.lineWidth = bw; ctx.stroke();
+    hlStroke(hullRing(hh, dd), sd + 31, bw * .12, bw * .18); ctx.strokeStyle = gcol(g, L - 6, A * .45); ctx.lineWidth = bw * .45; ctx.stroke();
     ctx.restore();
     // nome do grupo
     const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, top = Math.min(...pts.map(p => p[1])) - r - 12 * zs();
