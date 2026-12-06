@@ -920,7 +920,7 @@ const ringGap = () => 4.6 * zs();
 function ringsExtent(p) { const n = ringSpec(ringVal(p)).length; return n ? (3 + n * 4.6) * zs() + 2 : 0; }
 // contorno feito à mão: um círculo meio torto que passa um pouco do ponto de partida, como caneta
 function penLoop(x, y, r, seed, wob, over) {
-  const n = Math.max(18, Math.min(64, r * 1.4 | 0)), a0 = seed * 3.7, span = 6.283 + over;
+  const n = Math.max(16, Math.min(36, r * .9 | 0)), a0 = seed * 3.7, span = 6.283 + over;
   ctx.beginPath();
   for (let i = 0; i <= n; i++) {
     const u = i / n, th = a0 + span * u;
@@ -930,7 +930,7 @@ function penLoop(x, y, r, seed, wob, over) {
   }
 }
 function blob(x, y, r, seed, wob) {
-  const n = Math.max(20, Math.min(56, r * 1.3 | 0)); ctx.beginPath();
+  const n = Math.max(16, Math.min(32, r * .8 | 0)); ctx.beginPath();
   for (let i = 0; i < n; i++) { const th = 6.283 * i / n, rr = r * (1 + wob * Math.sin(2 * th + seed) + wob * .6 * Math.sin(3 * th + seed * 1.7)); i ? ctx.lineTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr) : ctx.moveTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr); }
   ctx.closePath();
 }
@@ -1124,12 +1124,12 @@ function heart(x, y, s, fill) {
 }
 // traço de caneta ao longo da curva: ondula de leve e nunca é igual entre duas ligações
 function sketchPath(s, seed, amp, ex, ey) {
-  const len = Math.hypot(s.bx - s.ax, s.by - s.ay), n = Math.max(4, Math.min(40, len / 14 | 0));
+  const len = Math.hypot(s.bx - s.ax, s.by - s.ay), n = Math.max(4, Math.min(22, len / 24 | 0));
   const e = ex == null ? s : { ...s, bx: ex, by: ey };
   ctx.beginPath();
   for (let i = 0; i <= n; i++) {
-    const u = i / n, [x, y] = qp(e, u), [x2, y2] = qp(e, Math.min(1, u + .01));
-    let dx = x2 - x, dy = y2 - y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+    const u = i / n, v = 1 - u, x = v * v * e.ax + 2 * v * u * e.cx + u * u * e.bx, y = v * v * e.ay + 2 * v * u * e.cy + u * u * e.by;
+    let dx = v * (e.cx - e.ax) + u * (e.bx - e.cx), dy = v * (e.cy - e.ay) + u * (e.by - e.cy); const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
     const w = amp * Math.sin(u * Math.PI) * (Math.sin(u * 7.1 + seed) + .5 * Math.sin(u * 15.3 + seed * 2.3));
     i ? ctx.lineTo(x - dy * w, y + dx * w) : ctx.moveTo(x - dy * w, y + dx * w);
   }
@@ -1154,7 +1154,7 @@ function drawStrand(s, v, vis, arrow, flash, t, both, hot, seed = 0) {
     ctx.lineWidth = 1.1 * z; sketchPath(s, seed, 1.4 * z, ex, ey); ctx.stroke();
   } else {
     // ligação boa: quanto mais forte, mais grossa e mais vezes passada a caneta
-    const k = v - N, passes = 1 + Math.min(3, Math.floor(k / 2.4));
+    const k = v - N, passes = 1 + Math.min(2, Math.floor(k / 2.4));
     ctx.lineWidth = (1.3 + k * .55) * z; sketchPath(s, seed, 1.1 * z, ex, ey); ctx.stroke();
     ctx.lineWidth = 1.15 * z; ctx.globalAlpha = .8;
     for (let i = 1; i < passes; i++) { sketchPath(s, seed + i * 1.9, (1.6 + k * .45) * z, ex, ey); ctx.stroke(); }
@@ -1199,6 +1199,20 @@ function hullOf(P) {
   for (const p of pts.reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
   return lo.slice(0, -1).concat(up.slice(0, -1));
 }
+// contorno de uma envoltória convexa afastada d pra fora (lados retos + arcos nos cantos)
+function roundHullPath(h, d) {
+  ctx.beginPath(); d = Math.max(1, d);
+  if (h.length === 1) { ctx.arc(h[0][0], h[0][1], d, 0, 6.2832); return; }
+  if (h.length === 2) { const [a, b] = h, an = Math.atan2(b[1] - a[1], b[0] - a[0]); ctx.arc(a[0], a[1], d, an + Math.PI / 2, an + Math.PI * 1.5); ctx.arc(b[0], b[1], d, an - Math.PI / 2, an + Math.PI / 2); ctx.closePath(); return; }
+  let A = 0; for (let i = 0; i < h.length; i++) { const p = h[i], q = h[(i + 1) % h.length]; A += p[0] * q[1] - q[0] * p[1]; }
+  const ccw = A < 0; // em coordenadas de tela (y pra baixo)
+  for (let i = 0; i < h.length; i++) {
+    const p0 = h[(i - 1 + h.length) % h.length], p = h[i], p1 = h[(i + 1) % h.length];
+    const a1 = Math.atan2(p[1] - p0[1], p[0] - p0[0]) + (ccw ? Math.PI / 2 : -Math.PI / 2), a2 = Math.atan2(p1[1] - p[1], p1[0] - p[0]) + (ccw ? Math.PI / 2 : -Math.PI / 2);
+    ctx.arc(p[0], p[1], d, a1, a2, ccw);
+  }
+  ctx.closePath();
+}
 function inGroup(g, x, y, m, skip) {
   const { pts, r } = groupShapes(g, m || M(), skip); if (!pts.length) return false;
   const h = hullOf(pts);
@@ -1213,32 +1227,15 @@ const hitLabel = (x, y) => (groupLabels.find(b => x >= b.x && x <= b.x + b.w && 
 function drawAuras(t, m) {
   groupLabels = [];
   const gs = liveGroups().filter(g => g.members.length); if (!gs.length) return;
-  const aw = Math.ceil(W * AQ), ah = Math.ceil(H * AQ); if (!aw || !ah) return;
-  if (aura.width !== aw || aura.height !== ah) { aura.width = aw; aura.height = ah; }
   for (const g of gs) {
-    const { pts, segs, r } = groupShapes(g, m); if (!pts.length) continue;
-    // contorno de marca-texto: a forma do grupo por fora, menos a mesma forma encolhida por dentro = uma faixa
+    const { pts, r } = groupShapes(g, m); if (!pts.length) continue;
     const hot = g === hoverGroup || (sel && sel.type === 'g' && sel.id === g.id);
-    const bw = Math.min(r * .45, (hot || g === dropGroup ? 13 : 10) * zs()), gs0 = g.hue * .37;
-    const hl = hullOf(pts);
-    const shape = rr => {
-      actx.lineJoin = 'round'; actx.lineCap = 'round'; actx.lineWidth = 2 * rr; actx.beginPath();
-      if (hl.length === 1) { actx.arc(hl[0][0], hl[0][1], rr, 0, 7); actx.fill(); return; }
-      hl.forEach(([x, y], i) => i ? actx.lineTo(x, y) : actx.moveTo(x, y));
-      if (hl.length > 2) { actx.closePath(); actx.fill(); }
-      actx.stroke();
-    };
-    actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, aw, ah);
-    actx.setTransform(AQ, 0, 0, AQ, 0, 0);
-    actx.fillStyle = actx.strokeStyle = gcol(g, PP.lite ? 58 : 62);
-    shape(r);
-    actx.globalCompositeOperation = 'destination-out'; shape(r - bw); actx.globalCompositeOperation = 'source-over';
-    const a = (g === dropGroup ? .75 : hot ? .62 : .45) * (PP.lite ? 1 : 1.15);
-    ctx.save(); ctx.globalAlpha = a; ctx.drawImage(aura, 0, 0, W, H); ctx.restore();
-    if (hot || g === dropGroup) { // por dentro, só um véu bem leve quando em destaque
-      actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, aw, ah); actx.setTransform(AQ, 0, 0, AQ, 0, 0);
-      shape(r - bw * .5); ctx.save(); ctx.globalAlpha = PP.lite ? .08 : .07; ctx.drawImage(aura, 0, 0, W, H); ctx.restore();
-    }
+    const bw = Math.min(r * .45, (hot || g === dropGroup ? 13 : 10) * zs());
+    roundHullPath(hullOf(pts), r - bw / 2);
+    ctx.save(); ctx.lineJoin = 'round';
+    if (hot || g === dropGroup) { ctx.fillStyle = gcol(g, PP.lite ? 58 : 62, PP.lite ? .08 : .07); ctx.fill(); }
+    ctx.strokeStyle = gcol(g, PP.lite ? 58 : 62, (g === dropGroup ? .75 : hot ? .62 : .45) * (PP.lite ? 1 : 1.15)); ctx.lineWidth = bw; ctx.stroke();
+    ctx.restore();
     // nome do grupo
     const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, top = Math.min(...pts.map(p => p[1])) - r - 12 * zs();
     ctx.save();
@@ -1280,12 +1277,16 @@ function draw(t) {
   drawAuras(t, m);
 
   // animação de visibilidade / tamanho
+  let settle = false;
   for (const p of S.people) {
     const tv = nb ? (nb.has(p.id) ? 1 : .16) : match ? (match.has(p.id) ? 1 : .16) : 1;
+    if (Math.abs((p._v ?? 1) - tv) > .01) settle = true;
     p._v = lerp(p._v ?? 1, tv, .15);
     const ts = p.id === hoverId || (linkFrom && p === linkFrom) ? 1.28 : (sel && sel.type === 'p' && sel.id === p.id) ? 1.15 : 1;
+    if (Math.abs((p._s ?? 1) - ts) > .01) settle = true;
     p._s = lerp(p._s ?? 1, ts, .18);
   }
+  settling = settle;
 
   const badges = [], now = performance.now();
   for (const l of S.links) {
@@ -1293,6 +1294,7 @@ function draw(t) {
     const a = m.get(l.a), b = m.get(l.b); if (!a || !b) continue;
     const hl = focus ? (l.a === focus || l.b === focus) : selL ? l.id === selL : false;
     const tv = (focus || selL) ? (hl ? 1 : .06) : match ? ((match.has(l.a) || match.has(l.b)) ? 1 : .06) : 1;
+    if (Math.abs((l._v ?? 1) - tv) > .01) settling = true;
     l._v = lerp(l._v ?? 1, tv, .15);
     const flash = l._flash ? Math.max(0, 1 - (now - l._flash) / 700) : 0;
     const hot = l.id === selL;
@@ -1418,6 +1420,8 @@ function separate() {
   if (moved) sepDirty = performance.now();
   else if (sepDirty && performance.now() - sepDirty > 800 && !down) { sepDirty = 0; save(); }
 }
+let lastDraw = 0, lastAct = 0, settling = true;
+['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchmove'].forEach(ev => addEventListener(ev, () => { lastAct = performance.now(); }, { passive: true, capture: true }));
 function frame(t) {
   if (alpha > 0) { if (S.free) alpha = 0; else step(); }
   for (const p of S.people) if (p._fvx || p._fvy) { // impulso de quando a bolha é jogada
@@ -1431,6 +1435,12 @@ function frame(t) {
   }
   requestAnimationFrame(frame);
   if (!W || !H) return;
+  // com a Ficha aberta por cima, o mapa não precisa ser desenhado
+  const hm = document.getElementById('home'); if (hm && hm.classList.contains('on')) return;
+  // parado e sem ninguém mexendo: desenha só ~12 vezes por segundo (corações e tracejados seguem animando)
+  const busy = alpha > 0 || camT || linkFrom || bursts.length || settling || t - lastAct < 1500 || S.people.some(p => p._fvx || p._fvy);
+  if (!busy && t - lastDraw < 80) return;
+  lastDraw = t;
   try { draw(t); } catch (e) { console.error(e); }
 }
 
