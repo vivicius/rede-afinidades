@@ -2249,6 +2249,8 @@ function fixupSkills() {
   });
   S.review = S.review || { last: 0, focus: null, log: [] };
   S.review.log = S.review.log || [];
+  S.music = S.music || { plays: [] };
+  S.music.plays = S.music.plays || [];
 }
 fixupSkills();
 { const f0 = fixup; fixup = function () { f0(); fixupSkills(); }; }
@@ -2261,10 +2263,18 @@ function cultPoints() {
   if (!CULT) return null;
   return CULT.entradas.reduce((s, e) => s + (e.tipo === 'livro' ? 3 : 1) * Math.max(1, (e.vezes || []).length), 0);
 }
-function levelFromPoints(p) {
-  let i = 0; while (i < 10 && p >= CULT_T[i + 1]) i++;
+function levelFromPoints(p, T = CULT_T) {
+  let i = 0; while (i < 10 && p >= T[i + 1]) i++;
   if (i >= 10) return { lv: 10, next: null };
-  return { lv: i + (p - CULT_T[i]) / (CULT_T[i + 1] - CULT_T[i]), next: CULT_T[i + 1] - p };
+  return { lv: i + (p - T[i]) / (T[i + 1] - T[i]), next: Math.ceil(T[i + 1] - p) };
+}
+const MUS_T = [0, 5, 15, 30, 50, 75, 105, 140, 180, 225, 280];
+function musStats() {
+  const P = S.music.plays; if (!P.length) return null;
+  const tracks = new Set(P.map(p => p.tid)), artists = new Set(P.flatMap(p => p.aids || [])), m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
+  const before = new Set(P.filter(p => p.ts < +m0).flatMap(p => p.aids || [])), newA = new Set(P.filter(p => p.ts >= +m0).flatMap(p => p.aids || []).filter(a => !before.has(a)));
+  const pts = artists.size + tracks.size * .2 + (S.music.saved || 0) * .05 + (S.music.playlists || 0) * .5;
+  return { plays: P.length, tracks: tracks.size, artists: artists.size, newA: newA.size, pts: Math.round(pts * 10) / 10 };
 }
 function redeScore() {
   const vals = S.people.filter(p => !p.center && linkBetween(CENTER, p.id)).map(p => ringVal(p)).sort((a, b) => b - a).slice(0, 8);
@@ -2273,6 +2283,7 @@ function redeScore() {
 function areaLevel(a) {
   const rated = avg(a.skills.filter(k => k.level != null).map(k => k.level));
   if (a.kind === 'cultura') { const p = cultPoints(); return p == null ? null : levelFromPoints(p).lv; }
+  if (a.kind === 'musica') { const m = musStats(); if (!m) return rated; const l = levelFromPoints(m.pts, MUS_T).lv; return rated == null ? l : (l + rated) / 2; }
   if (a.kind === 'rede') { const r = redeScore(); return rated == null ? r : r == null ? rated : (rated + r) / 2; }
   return rated;
 }
@@ -2334,7 +2345,7 @@ function areaSub(a) {
     const l = CULT.lendo && CULT.lendo[0];
     return l ? `lendo: ${esc(l.titulo)} · ${Math.round((l.percentual || 0) * 100)}%` : `${CULT.entradas.length} no diário`;
   }
-  if (a.kind === 'musica' && !a.skills.length) return 'Spotify em breve';
+  if (a.kind === 'musica') { const m = musStats(), last = S.music.plays[S.music.plays.length - 1]; if (!m) return SP.access ? 'Spotify conectado · puxando…' : 'toque pra conectar o Spotify'; return last ? `tocou: ${esc(last.t)} · ${esc(last.a)}` : `${m.tracks} músicas`; }
   const n = a.skills.length, sem = a.skills.filter(k => k.level == null).length, last = Math.max(0, ...a.skills.map(lastNote));
   return [`${n} habilidade${n === 1 ? '' : 's'}`, a.kind === 'rede' ? '+ sua rede' : '', sem ? `${sem} sem nota` : '', last ? `última anotação ${ago(last)}` : ''].filter(Boolean).join(' · ');
 }
@@ -2344,7 +2355,7 @@ function viewArea() {
   let top = '';
   if (a.kind === 'rede') { const r = redeScore(); top = `<div class="row" data-h="graph"><span class="dot" style="background:${a.color}"></span><div class="nm"><b>Sua rede de pessoas</b><i>média das 8 relações mais fortes · vale metade do nível</i></div>${lvCell(r)}</div>`; }
   if (a.kind === 'cultura') top = cultHTML();
-  if (a.kind === 'musica') top = `<div class="sm" style="margin:6px 0 4px">Na próxima etapa esta área guarda o que você ouve no Spotify (músicas, artistas e playlists novas) e o nível sobe com isso. Por enquanto dá pra criar habilidades, como tocar um instrumento.</div>`;
+  if (a.kind === 'musica') top = musicHTML();
   return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default"><span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a.color};margin-right:8px;vertical-align:middle"></span>${esc(a.name)}</span><span class="lv" style="color:${a.color}">${fmtLv(lv)}</span></div>${line(lv, a.color)}` + top +
     (a.kind === 'cultura' ? '' : `<div class="sec">Habilidades</div>
     ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i${l && Date.now() - l > 14 * 864e5 ? ' style="color:#b45309"' : ''}>${l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div>${lvCell(k.level)}</div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
@@ -2432,6 +2443,77 @@ async function loadCultura() {
   cultLoading = false;
 }
 
+/* ---------- música (Spotify, login direto do site com PKCE) ---------- */
+const SP_ID = '8d7971612b4a4c109dfb201edd64b026', SP_REDIRECT = 'https://vivicius.github.io/rede-afinidades/', SP_KEY = 'rede-spotify';
+const SP_SCOPES = 'user-read-recently-played user-library-read playlist-read-private';
+let SP = (() => { try { return JSON.parse(localStorage.getItem(SP_KEY)) || {}; } catch (e) { return {}; } })();
+const spSave = () => { try { localStorage.setItem(SP_KEY, JSON.stringify(SP)); } catch (e) {} };
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function spConnect() {
+  if (location.origin + location.pathname !== SP_REDIRECT) { if (confirm('O Spotify só conecta pelo link do app. Abrir o link agora?')) location.href = SP_REDIRECT; return; }
+  const ver = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  localStorage.setItem('rede-spotify-ver', ver);
+  const ch = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)));
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: SP_ID, response_type: 'code', redirect_uri: SP_REDIRECT, code_challenge_method: 'S256', code_challenge: ch, scope: SP_SCOPES });
+}
+async function spToken(body) {
+  const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: SP_ID, ...body }) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error_description || j.error || 'token ' + r.status);
+  SP.access = j.access_token; SP.exp = Date.now() + (j.expires_in - 60) * 1000; if (j.refresh_token) SP.refresh = j.refresh_token; spSave();
+}
+async function spBack() {
+  const q = new URLSearchParams(location.search), code = q.get('code'), err = q.get('error');
+  if (!code && !err) return;
+  history.replaceState(history.state, '', location.pathname);
+  if (err) return toast('Spotify: conexão cancelada');
+  try { await spToken({ grant_type: 'authorization_code', code, redirect_uri: SP_REDIRECT, code_verifier: localStorage.getItem('rede-spotify-ver') || '' }); localStorage.removeItem('rede-spotify-ver'); toast('🎧 Spotify conectado'); spPull(); }
+  catch (e) { toast('Spotify: ' + e.message); }
+}
+async function spGet(path) {
+  if (!SP.access) throw new Error('desconectado');
+  if (Date.now() > (SP.exp || 0)) await spToken({ grant_type: 'refresh_token', refresh_token: SP.refresh });
+  const r = await fetch('https://api.spotify.com/v1' + path, { headers: { Authorization: 'Bearer ' + SP.access } });
+  if (r.status === 401) { SP.exp = 0; spSave(); throw new Error('sessão expirou'); }
+  if (!r.ok) throw new Error('Spotify ' + r.status);
+  return r.json();
+}
+let spBusy = false, spMsg = '';
+async function spPull() {
+  if (!SP.access || spBusy) return; spBusy = true;
+  try {
+    const j = await spGet('/me/player/recently-played?limit=50'), have = new Set(S.music.plays.map(p => p.id)); let n = 0;
+    for (const it of (j.items || []).reverse()) {
+      const t = it.track; if (!t) continue; const ts = Date.parse(it.played_at), id = ts + ':' + t.id; if (have.has(id)) continue;
+      const imgs = (t.album && t.album.images) || [];
+      S.music.plays.push({ id, ts, tid: t.id, t: t.name, a: t.artists.map(x => x.name).join(', '), aids: t.artists.map(x => x.id), al: t.album ? t.album.name : '', img: (imgs[imgs.length - 1] || imgs[0] || {}).url || '' }); n++;
+    }
+    S.music.plays.sort((a, b) => a.ts - b.ts);
+    if (S.music.plays.length > 5000) S.music.plays = S.music.plays.slice(-5000);
+    try { S.music.saved = (await spGet('/me/tracks?limit=1')).total; S.music.playlists = (await spGet('/me/playlists?limit=1')).total; } catch (e) {}
+    S.music.at = Date.now(); spMsg = n ? `${n} música${n > 1 ? 's' : ''} nova${n > 1 ? 's' : ''}` : 'nada novo';
+    save(); if (!sheet) homeRefresh();
+  } catch (e) { spMsg = e.message; if (!sheet) homeRefresh(); }
+  spBusy = false;
+}
+function musicHTML() {
+  const m = musStats();
+  const conn = SP.access ? `<div class="sm" style="margin:6px 0">🎧 Spotify conectado neste aparelho${S.music.at ? ` · puxado ${ago(S.music.at)} ${new Date(S.music.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}${spMsg ? ` · ${esc(spMsg)}` : ''} · <a data-h="sppull" style="cursor:pointer;text-decoration:underline">puxar agora</a> · <a data-h="spoff" style="cursor:pointer;text-decoration:underline">desconectar</a></div>`
+    : `<div style="margin:10px 0"><button class="save" data-h="spconn">Conectar Spotify</button><div class="sm" style="margin-top:6px">Uma vez em cada aparelho. Depois o app puxa sozinho o que você ouviu (as últimas 50 de cada vez).</div></div>`;
+  if (!m) return conn;
+  const l = levelFromPoints(m.pts, MUS_T), P = S.music.plays, month = Date.now() - 30 * 864e5, cnt = {};
+  P.filter(p => p.ts > month).forEach(p => p.a.split(', ').forEach(a => cnt[a] = (cnt[a] || 0) + 1));
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return conn + `<div class="sm">${m.pts.toLocaleString('pt-BR')} pontos (artista = 1 · música = 0,2 · salva = 0,05 · playlist = 0,5)${l.next ? ` · faltam ${l.next} pro nível ${Math.floor(l.lv) + 1}` : ''}</div>
+    <div class="stats"><div><b>${m.tracks}</b><span class="sm">músicas</span></div><div><b>${m.artists}</b><span class="sm">artistas</span></div><div><b>${m.newA}</b><span class="sm">artistas novos no mês</span></div><div><b>${S.music.saved ?? '—'}</b><span class="sm">salvas</span></div></div>
+    ${top.length ? `<div class="sec">Mais ouvidos em 30 dias</div><div class="sm" style="color:var(--ink);line-height:1.8">${top.map(([a, n]) => `${esc(a)} <span class="mut">${n}×</span>`).join(' · ')}</div>` : ''}
+    <div class="sec">Tocou recentemente</div>
+    ${[...P].reverse().slice(0, 25).map(p => `<div class="row" style="cursor:default">${p.img ? `<img class="poster" style="height:40px" src="${esc(p.img)}" alt="">` : '<span class="poster" style="height:40px">♪</span>'}<div class="nm"><b>${esc(p.t)}</b><i>${esc(p.a)} · ${new Date(p.ts).toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</i></div></div>`).join('')}`;
+}
+spBack();
+setTimeout(spPull, 2500);
+setInterval(() => { if (document.visibilityState === 'visible') spPull(); }, 10 * 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') spPull(); });
+
 /* ---------- ações ---------- */
 function setLevel(k, v) {
   if (k.level === v) return;
@@ -2472,6 +2554,9 @@ homeEl.addEventListener('click', e => {
     case 'graph': return go({ v: 'graph' });
     case 'sync': return $('#bSync').click();
     case 'review': return go({ v: 'review' });
+    case 'spconn': return spConnect();
+    case 'sppull': spMsg = 'puxando…'; homeRefresh(); return spPull();
+    case 'spoff': if (!confirm('Desconectar o Spotify neste aparelho? O histórico já guardado fica.')) return; SP = {}; spSave(); return homeRefresh();
     case 'anotar': sheet = { skill: S.review.focus && skillById(S.review.focus)[1] ? S.review.focus : null, text: '' }; return renderHome();
     case 'closesheet': if (e.target !== t) return; sheet = null; return renderHome();
     case 'savesheet': {
