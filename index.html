@@ -395,6 +395,12 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .seg button{flex:1;height:30px;padding:0;border:0;border-radius:4px;background:var(--ln);font-size:11px;color:transparent}
 #home .seg button:hover{color:var(--mut)}
 #home .seg button.f{background:var(--c)}
+#home .seg{position:relative;touch-action:pan-y;-webkit-touch-callout:none}
+#home .seg.fining{touch-action:none}
+#home .seg .fine{position:absolute;bottom:38px;transform:translateX(-50%);background:var(--ink);color:var(--pp);font-family:Georgia,serif;font-size:20px;padding:3px 12px;border-radius:8px;pointer-events:none;display:none;white-space:nowrap}
+#home .seg .fine:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+#home .seg.fining .fine{display:block}
+#home .stp b{min-width:42px!important}
 #home .seg button.z{flex:none;width:26px;background:none;border:1px solid var(--ln);color:var(--mut)}
 #home .write{display:flex;gap:10px;align-items:center;margin:18px 0 6px}
 #home .write input{flex:1;min-width:0;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;padding:9px 2px;font-size:16px}
@@ -430,7 +436,9 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--pp2);border-top:1px solid var(--ln);display:flex;justify-content:center}
 #home .tabs .in{display:flex;max-width:720px;width:100%;justify-content:space-around}
 #home .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 0 max(10px,env(safe-area-inset-bottom));font-size:11px;color:var(--mut);cursor:pointer;text-decoration:none}
-#home .tabs a b{font-size:19px;font-weight:400;line-height:1.1}
+#home .tabs a b{font-size:19px;font-weight:400;line-height:1.1;position:relative}
+#home .tabs .pend{position:absolute;top:0;right:-7px;width:9px;height:9px;border-radius:50%;background:#d9622b;border:2px solid var(--pp2);animation:pendp 2.4s ease-in-out infinite}
+@keyframes pendp{50%{transform:scale(1.25)}}
 #home .tabs a.on{color:var(--ink);font-weight:600}
 #home .fab{position:fixed;z-index:7;bottom:78px;right:max(18px,calc(50% - 342px));background:var(--ink);color:var(--pp);border:0;border-radius:30px;padding:13px 21px;font-weight:600;font-size:15px;box-shadow:0 6px 18px rgba(43,39,34,.3);cursor:pointer}
 #home .fab:hover{background:#000;color:var(--pp)}
@@ -2381,6 +2389,8 @@ function areaLevel(a) {
 }
 const totalLevel = () => S.areas.reduce((s, a) => s + (areaLevel(a) || 0), 0);
 const fmtLv = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('pt-BR');
+const segFill = (v, i) => v == null ? 0 : clamp(v - i, 0, 1);
+const segBtns = v => Array.from({ length: 10 }, (_, i) => { const f = segFill(v, i); return `<button data-lv="${i + 1}" class="${f >= 1 ? 'f' : ''}" style="${f > 0 && f < 1 ? `background:linear-gradient(90deg,var(--c) ${f * 100}%,var(--ln) ${f * 100}%)` : ''}" title="${i + 1}">${i + 1}</button>`; }).join('');
 const lvCell = v => `<span class="lv${v == null ? ' none' : ''}">${fmtLv(v)}</span>`;
 const line = (v, c) => `<div class="line"><i style="width:${v == null ? 0 : Math.max(2, v * 10)}%;background:${c}"></i></div>`;
 const dayStr = ts => new Date(ts).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
@@ -2432,7 +2442,7 @@ function renderHome() {
   const onDiario = v === 'area' && ca && HV.area === ca.id;
   homeEl.innerHTML = `<div class="wrap">${v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : viewMain()}</div>
     ${v !== 'skill' && v !== 'review' ? '<button class="fab" data-h="anotar">✎ Anotar</button>' : ''}
-    <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', false)}${ca ? tab('diario', '☰', 'Diário', onDiario) : ''}${tab('review', '✓', 'Sábado', v === 'review')}</div></nav>
+    <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', false)}${ca ? tab('diario', '☰', 'Diário', onDiario) : ''}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
     ${sheet ? sheetHTML() : ''}`;
   bindHome();
 }
@@ -2475,9 +2485,9 @@ function viewArea() {
 function viewSkill() {
   const [a, k] = skillById(HV.skill); if (!k) { HV = { v: 'home' }; return viewMain(); }
   const notes = [...k.notes].reverse(), lastH = k.hist[k.hist.length - 1];
-  return back(a.name) + `<div class="h" style="--c:${a.color}"><span class="t serif" data-h="rename" title="Renomear">${esc(k.name)}</span><span class="lv" style="color:${a.color}">${k.level == null ? '—' : k.level}</span></div>
-    <div class="seg" style="--c:${a.color}"><button class="z" data-lv="0" title="0">0</button>${Array.from({ length: 10 }, (_, i) => `<button data-lv="${i + 1}" class="${k.level != null && i < k.level ? 'f' : ''}" title="${i + 1}">${i + 1}</button>`).join('')}</div>
-    <div class="sm">${lastH ? `${lastH.from == null ? 'primeira nota' : `era ${lastH.from}`} · mudou ${dayStr(lastH.ts)}` : 'toque na barra pra dar sua nota'}</div>
+  return back(a.name) + `<div class="h" style="--c:${a.color}"><span class="t serif" data-h="rename" title="Renomear">${esc(k.name)}</span><span class="lv" id="hLv" style="color:${a.color}">${fmtLv(k.level)}</span></div>
+    <div class="seg" id="hSeg" style="--c:${a.color}"><button class="z" data-lv="0" title="0">0</button>${segBtns(k.level)}<span class="fine" id="hFine"></span></div>
+    <div class="sm">${lastH ? `${lastH.from == null ? 'primeira nota' : `era ${fmtLv(lastH.from)}`} · mudou ${dayStr(lastH.ts)} · ` : ''}toque pra nota cheia · <b style="font-weight:600">segure e arraste</b> pra 6,2, 6,3…</div>
     <div class="write"><input id="hNote" placeholder="O que você fez? (Enter salva)"><button data-h="long">texto maior</button></div>
     <div id="hLongBox" style="display:none"><textarea id="hLong" placeholder="Conte como você desenvolveu essa habilidade…"></textarea><div style="text-align:right;margin-top:6px"><button class="save" data-h="savelong">Salvar</button></div></div>
     <div class="two"><div class="do"><b>✓ Fazer</b>${k.dos.map(d => `<div class="li"><span>${esc(d.t)}</span><button class="x" data-deldd="dos:${d.id}" title="Tirar">✕</button></div>`).join('')}<input data-adddd="dos" placeholder="+ adicionar (Enter)"></div>
@@ -2494,12 +2504,12 @@ function viewReview() {
     areas.map(a => `<div class="sec" style="color:${a.color}">${esc(a.name)}</div>` + a.skills.map(k => {
       const wn = k.notes.filter(n => n.ts > wk), v = HV.draft[k.id] ?? k.level;
       return `<div class="row" style="cursor:default"><div class="nm"><b>${esc(k.name)}</b><i>${wn.length ? `${wn.length} anotação${wn.length > 1 ? 'ões' : ''} · “${esc(wn[wn.length - 1].text.slice(0, 70))}”` : 'nada anotado na semana'}</i></div>
-        <div class="stp"><button data-rv="${k.id}:-1">−</button><b class="${v !== k.level ? 'ch' : ''}">${v == null ? '—' : v}</b><button data-rv="${k.id}:1">+</button></div></div>`;
+        <div class="stp"><button data-rv="${k.id}:-1">−</button><b class="${v !== k.level ? 'ch' : ''}">${fmtLv(v)}</b><button data-rv="${k.id}:1">+</button></div></div>`;
     }).join('')).join('') + `
     <div class="sec">Foco da próxima semana</div>
     <select id="hFocus" style="width:100%;padding:9px">${'<option value="">sem foco</option>'}${areas.map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => `<option value="${k.id}" ${(HV.focus ?? S.review.focus) === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</optgroup>`).join('')}</select>
     <div style="text-align:right;margin-top:16px"><button class="save" data-h="donereview">Concluir revisão</button></div>
-    ${S.review.log.length ? `<div class="sec">Revisões anteriores</div>${[...S.review.log].reverse().slice(0, 6).map(r => `<div class="sm" style="padding:4px 0">${dayStr(r.ts)} · ${r.changes.length ? r.changes.map(c => `${esc(c.name)} ${c.from == null ? '—' : c.from}→${c.to}`).join(', ') : 'sem mudanças'}</div>`).join('')}` : ''}`;
+    ${S.review.log.length ? `<div class="sec">Revisões anteriores</div>${[...S.review.log].reverse().slice(0, 6).map(r => `<div class="sm" style="padding:4px 0">${dayStr(r.ts)} · ${r.changes.length ? r.changes.map(c => `${esc(c.name)} ${fmtLv(c.from)}→${fmtLv(c.to)}`).join(', ') : 'sem mudanças'}</div>`).join('')}` : ''}`;
 }
 
 /* ---------- anotar (botão fixo) ---------- */
@@ -2756,6 +2766,52 @@ function bindHome() {
   if (st) { st.oninput = () => { sheet.text = st.value; }; st.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); homeEl.querySelector('[data-h="savesheet"]').click(); } }; if (!sheet.focused) { sheet.focused = true; st.focus(); } }
   if (HV.v === 'area' && a && a.kind === 'cultura') { loadArt(); if (!CULT) loadCultura(); }
 }
+let holdT = null, fine = null, rep_ = null, eatClick = false;
+const r1 = v => Math.round(clamp(v, 0, 10) * 10) / 10;
+function fineShow(v) {
+  const seg = $('#hSeg'); if (!seg) return;
+  seg.querySelectorAll('button[data-lv]:not(.z)').forEach((b, i) => { const f = segFill(v, i); b.classList.toggle('f', f >= 1); b.style.background = f > 0 && f < 1 ? `linear-gradient(90deg,var(--c) ${f * 100}%,var(--ln) ${f * 100}%)` : ''; });
+  const bs = [...seg.querySelectorAll('button[data-lv]:not(.z)')], sr = seg.getBoundingClientRect(), r0 = bs[0].getBoundingClientRect(), rN = bs[9].getBoundingClientRect();
+  const tip = $('#hFine'); tip.textContent = fmtLv(v); tip.style.left = (r0.left - sr.left + (rN.right - r0.left) * v / 10) + 'px';
+  const lv = $('#hLv'); if (lv) lv.textContent = fmtLv(v);
+}
+homeEl.addEventListener('pointerdown', e => {
+  const seg = e.target.closest('#hSeg'), rv = e.target.closest('[data-rv]');
+  if (seg && !e.target.closest('.z')) {
+    const bs = [...seg.querySelectorAll('button[data-lv]:not(.z)')], r0 = bs[0].getBoundingClientRect(), rN = bs[9].getBoundingClientRect();
+    const unit = (rN.right - r0.left) / 10, x0 = e.clientX, v0 = r1((x0 - r0.left) / unit);
+    clearTimeout(holdT);
+    holdT = setTimeout(() => {
+      // segurou: modo fino. Arrastar devagar: cada 0,1 = um quarto de bloco
+      fine = { x0, v0, unit, v: v0, id: e.pointerId }; seg.classList.add('fining'); try { seg.setPointerCapture(e.pointerId); } catch (er) {}
+      if (navigator.vibrate) navigator.vibrate(12); fineShow(v0);
+    }, 330);
+  } else if (rv) {
+    clearTimeout(holdT);
+    holdT = setTimeout(() => {
+      // segurou o + ou −: anda de 0,1 em 0,1
+      const [id, d] = rv.dataset.rv.split(':'), [, sk] = skillById(id);
+      const stepIt = () => { const cur = HV.draft[id] ?? sk.level; HV.draft[id] = r1((cur == null ? 0 : cur) + (+d) * .1); const b = rv.parentNode.querySelector('b'); b.textContent = fmtLv(HV.draft[id]); b.classList.toggle('ch', HV.draft[id] !== sk.level); };
+      stepIt(); rep_ = setInterval(stepIt, 170); eatClick = true; if (navigator.vibrate) navigator.vibrate(10);
+    }, 380);
+  }
+});
+homeEl.addEventListener('pointermove', e => {
+  if (!fine) { if (holdT && Math.abs(e.movementY) > 4) { clearTimeout(holdT); holdT = null; } return; }
+  e.preventDefault(); fine.v = r1(fine.v0 + (e.clientX - fine.x0) / (fine.unit * 2.5)); fineShow(fine.v);
+});
+const holdEnd = () => {
+  clearTimeout(holdT); holdT = null;
+  if (rep_) { clearInterval(rep_); rep_ = null; homeRefresh(); setTimeout(() => { eatClick = false; }, 350); }
+  if (fine) {
+    const [, k] = skillById(HV.skill), v = fine.v; fine = null; eatClick = true;
+    setTimeout(() => { eatClick = false; }, 350);
+    if (k) { setLevel(k, v); save(); homeRefresh(); toast(`${k.name}: nível ${fmtLv(v)}`); }
+  }
+};
+homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointercancel', holdEnd);
+homeEl.addEventListener('contextmenu', e => { if (e.target.closest('#hSeg,[data-rv]')) e.preventDefault(); });
+homeEl.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 homeEl.addEventListener('click', e => {
   const t = e.target.closest('[data-h],[data-area],[data-skill],[data-lv],[data-delnote],[data-deldd],[data-rv],[data-tab],[data-pk],[data-color],[data-stop]'); if (!t) return;
   if (t.dataset.stop) return;
@@ -2766,10 +2822,10 @@ homeEl.addEventListener('click', e => {
   if (t.dataset.skill) return go({ v: 'skill', skill: t.dataset.skill });
   if (t.dataset.pk) { sheet.skill = t.dataset.pk; return renderHome(); }
   if (t.dataset.color) { a.color = t.dataset.color; save(); return homeRefresh(); }
-  if (t.dataset.lv) { setLevel(k, +t.dataset.lv); save(); homeRefresh(); return toast(`${k.name}: nível ${k.level}`); }
+  if (t.dataset.lv) { setLevel(k, +t.dataset.lv); save(); homeRefresh(); return toast(`${k.name}: nível ${fmtLv(k.level)}`); }
   if (t.dataset.delnote) { if (!confirm('Apagar essa anotação?')) return; k.notes = k.notes.filter(n => n.id !== t.dataset.delnote); save(); return homeRefresh(); }
   if (t.dataset.deldd) { const [key, id] = t.dataset.deldd.split(':'); k[key] = k[key].filter(d => d.id !== id); save(); return homeRefresh(); }
-  if (t.dataset.rv) { const [id, d] = t.dataset.rv.split(':'), [, sk] = skillById(id), cur = HV.draft[id] ?? sk.level; HV.draft[id] = clamp((cur == null ? 0 : cur) + +d, 0, 10); return homeRefresh(); }
+  if (t.dataset.rv) { const [id, d] = t.dataset.rv.split(':'), [, sk] = skillById(id), cur = HV.draft[id] ?? sk.level; HV.draft[id] = Math.round(clamp((cur == null ? 0 : cur) + +d, 0, 10) * 10) / 10; return homeRefresh(); }
   switch (t.dataset.h) {
     case 'back': return history.back();
     case 'graph': return go({ v: 'graph' });
