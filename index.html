@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rede de Afinidades</title>
+<title>Ficha do Vini</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop offset='0' stop-color='%23efe9ff'/%3E%3Cstop offset='1' stop-color='%237c5cf0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%2315131f'/%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M32 32 13 15' stroke='%2386efac' stroke-width='4'/%3E%3Cpath d='M32 32 52 16' stroke='%237dd3fc' stroke-width='3'/%3E%3Cpath d='M32 32 15 50' stroke='%23f87171' stroke-width='2.5' stroke-dasharray='4 3'/%3E%3Cpath d='M32 32 50 48' stroke='%23f472b6' stroke-width='5'/%3E%3C/g%3E%3Ccircle cx='13' cy='15' r='6' fill='%2386efac'/%3E%3Ccircle cx='52' cy='16' r='6' fill='%237dd3fc'/%3E%3Ccircle cx='15' cy='50' r='6' fill='%23fca5a5'/%3E%3Cpath d='M50 55c-7-4-9-7-9-10a4 4 0 0 1 9-2 4 4 0 0 1 9 2c0 3-2 6-9 10z' fill='%23f472b6'/%3E%3Ccircle cx='32' cy='32' r='11' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;
@@ -334,6 +334,82 @@ body.side-on #top{max-width:calc(100% - 380px)}
   #people{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-height:78vh;border-radius:18px 18px 14px 14px}
   #people .pp{padding:10px 8px}
   button,.mb{min-height:34px}
+}
+#home{position:absolute;inset:0;z-index:5;overflow-y:auto;background:radial-gradient(1200px 600px at 15% -10%,rgba(124,92,240,.22),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(236,72,153,.1),transparent 60%),var(--bg);display:none;-webkit-overflow-scrolling:touch}
+#home.on{display:block}
+#home .wrap{max-width:780px;margin:0 auto;padding:18px 16px 90px}
+#home .hbar{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+#home .hbar .sp{flex:1}
+#home .back{padding:6px 12px}
+#home h2{font-size:22px;margin:0;font-weight:650;display:flex;align-items:center;gap:10px}
+#home .me{display:flex;align-items:center;gap:16px;padding:18px;border-radius:20px;margin-bottom:16px}
+#home .me .av{width:64px;height:64px;font-size:24px}
+#home .me .av.emo{font-size:36px}
+#home .me .nm{font-size:20px;font-weight:650}
+#home .lvl{display:inline-flex;align-items:baseline;gap:6px;font-weight:700;color:#e9d5ff}
+#home .lvl b{font-size:30px;line-height:1}
+#home .xbar{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+#home .xbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent2),#c084fc,#f472b6)}
+#home .sm{font-size:12.5px;color:var(--muted)}
+#home .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+#home .card{border-radius:18px;padding:15px 16px;cursor:pointer;transition:transform .12s,border-color .15s;position:relative}
+#home .card:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.5)}
+#home .card .ic{font-size:26px;line-height:1}
+#home .card .t{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#home .card .t .n{flex:1;font-weight:650;font-size:15.5px}
+#home .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(167,139,250,.16);color:#ddd6fe;border:1px solid rgba(167,139,250,.35);white-space:nowrap}
+#home .chip.none{background:rgba(255,255,255,.05);color:var(--muted);border-color:var(--line2);font-weight:600}
+#home .sec{margin:22px 0 10px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
+#home .sec .sp{flex:1}
+#home .row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;cursor:pointer;margin-bottom:8px;transition:border-color .15s}
+#home .row:hover{border-color:rgba(167,139,250,.45)}
+#home .row .n{flex:1;min-width:0}
+#home .row .n b{display:block;font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home .big{border-radius:16px;padding:14px 16px;margin-bottom:12px}
+#home .focus{border-color:rgba(250,204,21,.45);background:linear-gradient(135deg,rgba(250,204,21,.12),rgba(26,24,38,.85))}
+#home .review{border-color:rgba(74,222,128,.45);background:linear-gradient(135deg,rgba(74,222,128,.14),rgba(26,24,38,.85));cursor:pointer}
+#home .lv11{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:8px}
+#home .lv11 button{padding:8px 0;font-weight:700;font-size:13px;border-radius:8px}
+#home .lv11 button.on{background:linear-gradient(135deg,var(--accent2),#c084fc);border-color:transparent;color:#fff}
+#home .lv11 button.below{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.3)}
+#home .add{display:flex;gap:8px;margin-top:8px}
+#home .add input,#home textarea{flex:1;min-width:0;width:100%}
+#home textarea{min-height:110px;resize:vertical;margin-top:8px;line-height:1.5}
+#home .dd{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#home .dd .big{margin:0}
+#home .dd h4{margin:0 0 8px;font-size:14px}
+#home .dd .do h4{color:var(--good)}
+#home .dd .dont h4{color:var(--bad)}
+#home .li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px;user-select:text}
+#home .li:first-of-type{border-top:0}
+#home .li span{flex:1}
+#home .x{border:0;background:none;color:var(--muted);padding:0 4px;font-size:13px;opacity:.6}
+#home .x:hover{opacity:1;color:var(--bad);background:none}
+#home .hnote{padding:10px 0;border-top:1px solid var(--line);user-select:text;white-space:pre-wrap;font-size:14px}
+#home .hnote .w{font-size:11.5px;color:var(--muted);display:flex;gap:8px;margin-bottom:3px}
+#home .stp{display:flex;align-items:center;gap:6px}
+#home .stp button{width:34px;height:34px;padding:0;font-size:17px;font-weight:700;border-radius:10px}
+#home .stp b{min-width:26px;text-align:center;font-size:16px}
+#home .stp b.ch{color:var(--good)}
+#home .poster{width:46px;height:68px;border-radius:7px;object-fit:cover;background:rgba(255,255,255,.06);flex:none;display:flex;align-items:center;justify-content:center;font-size:20px}
+#home .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#home .stats div{text-align:center;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+#home .stats b{display:block;font-size:22px}
+#home .pbar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+#home .pbar i{display:block;height:100%;background:var(--good)}
+#home .ghost{background:none;border:1px dashed var(--line2);color:var(--muted)}
+#home .danger:hover{border-color:var(--bad);background:rgba(248,113,113,.12)}
+#top h1{cursor:pointer}
+@media (max-width:700px){
+  #home .wrap{padding:12px 10px 90px}
+  #home .dd{grid-template-columns:1fr}
+  #home .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #home .card .t{flex-wrap:wrap;gap:6px}
+  #home .card .t .n{font-size:14px;min-width:0;flex:1 1 calc(100% - 40px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #home .card .ic{font-size:22px}
+  #home .card{padding:13px}
+  #home .lv11 button{padding:9px 0;font-size:12px}
+  #home .stats{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -2015,11 +2091,35 @@ async function gh(method, body) {
   });
   return r;
 }
+/* junta as mudanças dos dois aparelhos item por item (base = última versão sincronizada) */
+const deq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+function merge3(b, l, r) {
+  if (deq(l, b)) return r;
+  if (deq(r, b) || deq(l, r)) return l;
+  if (isObj(l) && isObj(r)) {
+    const bo = isObj(b) ? b : {}, o = {};
+    for (const k of new Set([...Object.keys(r), ...Object.keys(l)])) { const v = merge3(bo[k], l[k], r[k]); if (v !== undefined) o[k] = v; }
+    return o;
+  }
+  if (Array.isArray(l) && Array.isArray(r)) {
+    const ba = Array.isArray(b) ? b : [], all = [...ba, ...l, ...r];
+    if (all.length && all.every(x => isObj(x) && x.id != null)) {
+      const m = a => new Map(a.map(x => [x.id, x])), B = m(ba), L = m(l), Rm = m(r), out = [];
+      for (const id of new Set([...r.map(x => x.id), ...l.map(x => x.id)])) { const v = merge3(B.get(id), L.get(id), Rm.get(id)); if (v !== undefined) out.push(v); }
+      return out;
+    }
+    const k = x => JSON.stringify(x), bs = new Set(ba.map(k)), ls = new Set(l.map(k)), rs = new Set(r.map(k));
+    return [...r.filter(x => !(bs.has(k(x)) && !ls.has(k(x)))), ...l.filter(x => !bs.has(k(x)) && !rs.has(k(x)))];
+  }
+  return l; // os dois mudaram o mesmo valor: fica o deste aparelho
+}
 function adopt(obj, sha) {
   const keepView = { side: S.side };
   S = obj; fixup(); if (matchMedia('(max-width:700px)').matches) S.side = keepView.side;
   lastSer = ser();
   SY.sha = sha; SY.synced = lastSer; sySave();
+  if (typeof homeRefresh === 'function') homeRefresh();
   try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => (k[0] === '_' || k === 'vx' || k === 'vy' || k === 'fx') ? undefined : v)); } catch (e) {}
   sel = null; closeMenu(); autoGroups();
   DEG = {}; S.links.forEach(l => { if (hiddenLink(l)) return; DEG[l.a] = (DEG[l.a] || 0) + 1; DEG[l.b] = (DEG[l.b] || 0) + 1; });
@@ -2047,16 +2147,23 @@ async function syncNow() {
       if (j.sha === SY.sha) { if (dirty) await push(j.sha); }
       else {
         const remote = JSON.parse(b64d(j.content));
-        if (!SY.sha || !dirty || (remote.ts || 0) >= (S.ts || 0)) { adopt(remote, j.sha); if (SY.sha) toast('☁ Atualizado com o outro aparelho'); }
-        else await push(j.sha);
+        if (!SY.sha || !SY.synced) adopt(remote, j.sha);
+        else if (!dirty) { adopt(remote, j.sha); toast('☁ Atualizado com o outro aparelho'); }
+        else {
+          const merged = merge3(JSON.parse(SY.synced), JSON.parse(ser()), remote);
+          adopt(merged, j.sha); SY.synced = JSON.stringify(remote); sySave(); // base = nuvem; o que é só daqui ainda falta enviar
+          if (ser() !== SY.synced) await push(j.sha);
+          toast('☁ Juntei as mudanças dos dois aparelhos');
+        }
       }
     }
     syShow('ok', 'sincronizado ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
   } catch (e) { syShow('err', e.message || 'sem internet'); }
   syBusy = false;
+  if (typeof loadCultura === 'function') loadCultura();
   if (syAgain) { syAgain = false; syncSoon(); }
 }
-function syncSoon() { if (!SY.token) return; clearTimeout(syTimer); syTimer = setTimeout(syncNow, 3500); }
+function syncSoon() { if (!SY.token) return; clearTimeout(syTimer); syTimer = setTimeout(syncNow, 1200); } // manda logo depois de salvar
 function renderSyncBox() {
   const box = $('#syncBox');
   box.innerHTML = SY.token
@@ -2082,6 +2189,262 @@ $('#syncBox').addEventListener('keydown', e => { if (e.key === 'Enter' && e.targ
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); else if (SY.token && ser() !== SY.synced) syncNow(); });
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000);
 
+/* ================= ficha de habilidades (tela inicial) ================= */
+const SKILL_SEED = [
+  { name: 'Comunicação', icon: '💬', kind: 'skills', skills: [
+    ['Falar em público e teatro', ['Ensaiar em voz alta 5 min (ler um texto, gravar no celular)', 'Reparar na respiração antes de falar', 'Puxar assunto com alguém novo'], ['Decorar palavra por palavra', 'Fugir de toda chance de falar em grupo']],
+    ['Escuta ativa', ['Repetir com suas palavras o que a pessoa disse antes de responder', 'Fazer uma pergunta a mais sobre o assunto dela'], ['Ficar no celular durante a conversa', 'Pensar na resposta enquanto a pessoa ainda fala']],
+    ['Assertividade', ['Dizer o que você quer começando com "eu" (eu prefiro, eu sinto)', 'Treinar um "não" pequeno por semana'], ['Concordar só pra evitar conflito', 'Guardar incômodo até explodir']],
+    ['Escrita', ['Escrever um parágrafo por dia (vale o seu diário)', 'Reler e cortar uns 20% do texto'], ['Esperar inspiração pra começar', 'Mandar texto importante sem reler']]] },
+  { name: 'Relações', icon: '🤝', kind: 'rede', skills: [
+    ['Ser presente como amigo', ['Mandar mensagem pra alguém com quem você não fala há 2 semanas', 'Lembrar de algo que a pessoa contou e perguntar depois'], ['Só aparecer quando precisa de algo', 'Cancelar em cima da hora']],
+    ['Fazer novas amizades', ['Aceitar um convite que você recusaria', 'Chamar alguém pra fazer algo junto'], ['Esperar sempre o outro chamar']]] },
+  { name: 'Habilidades', icon: '🛠️', kind: 'skills', skills: [
+    ['Programação', ['Codar 30 min num projeto seu', 'Terminar uma coisa pequena antes de começar outra', 'Ler o código de alguém e entender uma parte'], ['Copiar sem entender', 'Pular de tutorial em tutorial sem construir nada']],
+    ['AutoCAD', ['Redesenhar algo real (a planta da casa, uma peça)', 'Aprender um atalho novo por semana'], ['Fazer tudo no mouse', 'Ignorar as camadas (layers)']],
+    ['Eletrônica e embarcados', ['Montar algo pequeno até funcionar', 'Anotar o que deu errado e por quê'], ['Ligar sem conferir a alimentação', 'Largar projeto pela metade sem anotar onde parou']],
+    ['Redes e servidor', ['Entender uma coisa que já funciona no seu servidor', 'Fazer backup antes de mexer'], ['Abrir serviço pra internet sem senha']],
+    ['Finanças pessoais', ['Revisar os gastos da semana', 'Separar um valor fixo assim que receber'], ['Comprar por impulso sem esperar 24 h']]] },
+  { name: 'Soft skills', icon: '🧠', kind: 'skills', skills: [
+    ['Organização da casa', ['Arrumar 10 min antes de dormir', 'Guardar na hora o que usou'], ['Deixar a louça pra amanhã', 'Acumular roupa na cadeira']],
+    ['Disciplina e rotina', ['Fazer a tarefa difícil primeiro', 'Dormir num horário parecido todo dia'], ['Esperar motivação pra começar', 'Rolar o feed antes de começar o dia']],
+    ['Lidar com emoções', ['Dar nome ao que está sentindo', 'Respirar fundo antes de responder irritado'], ['Decidir coisa importante com raiva']],
+    ['Resolver problemas', ['Quebrar o problema em pedaços pequenos', 'Escrever o problema antes de pedir ajuda'], ['Tentar a mesma coisa várias vezes esperando outro resultado']]] },
+  { name: 'Cultura', icon: '🎬', kind: 'cultura', skills: [] },
+  { name: 'Música', icon: '🎧', kind: 'musica', skills: [] }
+];
+function seedAreas() {
+  return SKILL_SEED.map(a => ({ id: uid(), name: a.name, icon: a.icon, kind: a.kind, skills: a.skills.map(([name, dos, donts]) => ({
+    id: uid(), name, level: null, notes: [], hist: [], dos: dos.map(t => ({ id: uid(), t })), donts: donts.map(t => ({ id: uid(), t })) })) }));
+}
+function fixupSkills() {
+  if (!S.areas) S.areas = seedAreas();
+  S.areas.forEach(a => { a.skills = a.skills || []; a.skills.forEach(k => { k.notes = k.notes || []; k.hist = k.hist || []; k.dos = k.dos || []; k.donts = k.donts || []; }); });
+  S.review = S.review || { last: 0, focus: null, log: [] };
+  S.review.log = S.review.log || [];
+}
+fixupSkills();
+{ const f0 = fixup; fixup = function () { f0(); fixupSkills(); }; }
+
+/* ---------- níveis ---------- */
+const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+const CULT_T = [0, 2, 5, 9, 14, 20, 28, 38, 50, 65, 85];
+let CULT = (() => { try { return JSON.parse(localStorage.getItem('rede-cultura-cache')); } catch (e) { return null; } })();
+function cultPoints() {
+  if (!CULT) return null;
+  return CULT.entradas.reduce((s, e) => s + (e.tipo === 'livro' ? 3 : 1) * Math.max(1, (e.vezes || []).length), 0);
+}
+function levelFromPoints(p) {
+  let i = 0; while (i < 10 && p >= CULT_T[i + 1]) i++;
+  if (i >= 10) return { lv: 10, next: null };
+  return { lv: i + (p - CULT_T[i]) / (CULT_T[i + 1] - CULT_T[i]), next: CULT_T[i + 1] - p };
+}
+function redeScore() {
+  const vals = S.people.filter(p => !p.center && linkBetween(CENTER, p.id)).map(p => ringVal(p)).sort((a, b) => b - a).slice(0, 8);
+  return avg(vals);
+}
+function areaLevel(a) {
+  const rated = avg(a.skills.filter(k => k.level != null).map(k => k.level));
+  if (a.kind === 'cultura') { const p = cultPoints(); return p == null ? null : levelFromPoints(p).lv; }
+  if (a.kind === 'musica') return rated;
+  if (a.kind === 'rede') { const r = redeScore(); return rated == null ? r : r == null ? rated : (rated + r) / 2; }
+  return rated;
+}
+const totalLevel = () => S.areas.reduce((s, a) => s + (areaLevel(a) || 0), 0);
+const fmtLv = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('pt-BR');
+const lvChip = v => `<span class="chip${v == null ? ' none' : ''}">${v == null ? 'sem nota' : 'nv ' + fmtLv(v)}</span>`;
+const xbar = v => `<div class="xbar"><i style="width:${v == null ? 0 : Math.max(3, (v % 1 || (v >= 10 ? 1 : 0)) * 100)}%"></i></div>`;
+const xbar10 = v => `<div class="xbar"><i style="width:${v == null ? 0 : Math.max(3, v * 10)}%"></i></div>`;
+const dayStr = ts => new Date(ts).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
+const reviewDue = () => { const d = new Date(), days = (Date.now() - (S.review.last || 0)) / 864e5; return (d.getDay() === 6 && days > 1.5) || days > 8; };
+
+/* ---------- navegação ---------- */
+const homeEl = document.createElement('div'); homeEl.id = 'home'; document.body.appendChild(homeEl);
+let HV = { v: 'home' };
+function go(v, push = true) {
+  HV = v;
+  if (push) history.pushState({ hv: v }, '');
+  if (v.v === 'graph') { homeEl.classList.remove('on'); reheat(.3); }
+  else { homeEl.classList.add('on'); select(null); closeMenu(); renderHome(); homeEl.scrollTop = 0; }
+}
+addEventListener('popstate', e => go((e.state && e.state.hv) || { v: 'home' }, false));
+history.replaceState({ hv: HV }, '');
+const homeRefresh = () => { if (homeEl.classList.contains('on')) { const y = homeEl.scrollTop; renderHome(); homeEl.scrollTop = y; } };
+$('#top h1').innerHTML = '<i></i>‹ Ficha';
+$('#top h1').title = 'Voltar pra ficha';
+$('#top h1').onclick = () => go({ v: 'home' });
+const areaById = id => S.areas.find(a => a.id === id);
+const skillById = id => { for (const a of S.areas) { const k = a.skills.find(x => x.id === id); if (k) return [a, k]; } return [null, null]; };
+
+function head(title, back) {
+  return `<div class="hbar">${back ? `<button class="back" data-h="back">‹ ${esc(back)}</button>` : ''}<span class="sp"></span>
+    <button data-h="graph" title="Abrir a rede de pessoas">🕸 Rede</button><button data-h="sync" class="${$('#bSync').className}" title="${esc($('#bSync').title)}" id="hSync">☁</button></div>${title || ''}`;
+}
+
+/* ---------- telas ---------- */
+function renderHome() {
+  const v = HV.v;
+  homeEl.innerHTML = `<div class="wrap">${v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : viewMain()}</div>`;
+  bindHome();
+}
+function viewMain() {
+  const me = byId(CENTER), tot = totalLevel(), [fa, fk] = S.review.focus ? skillById(S.review.focus) : [null, null];
+  return head() + `
+    <div class="me glass">${me ? avatar(me) : ''}<div style="flex:1;min-width:0"><div class="nm">${esc(me ? me.name : 'Você')}</div>
+      <div class="lvl"><span>nível</span><b>${Math.floor(tot)}</b></div>${xbar(tot)}
+      <div class="sm" style="margin-top:6px">soma dos níveis das áreas</div></div></div>
+    ${reviewDue() ? `<div class="big glass review" data-h="review"><b>🗓 Revisão de sábado</b><div class="sm">Olhar a semana, ajustar as notas e escolher um foco pra próxima. Uns 5 minutos.</div></div>` : ''}
+    ${fk ? `<div class="big glass focus" data-skill="${fk.id}" style="cursor:pointer"><div class="sm">⭐ Foco da semana</div><div style="font-weight:650;font-size:16px;margin:2px 0 6px">${esc(fk.name)} ${lvChip(fk.level)}</div>
+      ${fk.dos.slice(0, 2).map(d => `<div class="sm">✓ ${esc(d.t)}</div>`).join('')}</div>` : ''}
+    <div class="grid">${S.areas.map(a => { const lv = areaLevel(a); return `<div class="card glass" data-area="${a.id}">
+      <div class="t"><span class="ic">${esc(a.icon || '•')}</span><span class="n">${esc(a.name)}</span>${lvChip(lv)}</div>${xbar10(lv)}
+      <div class="sm" style="margin-top:7px">${areaSub(a)}</div></div>`; }).join('')}</div>
+    <div class="sec"><span class="sp"></span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-h="addarea">+ Nova área</button><button class="ghost" data-h="review">🗓 Fazer revisão agora</button></div>`;
+}
+function areaSub(a) {
+  if (a.kind === 'cultura') { const p = cultPoints(); if (p == null) return SY.token ? 'carregando o diário…' : 'ligue a ☁ pra puxar o diário'; const l = levelFromPoints(p); return `${CULT.entradas.length} no diário${l.next ? ` · faltam ${l.next} pontos pro próximo` : ''}`; }
+  if (a.kind === 'musica') return 'Spotify em breve';
+  const n = a.skills.length, sem = a.skills.filter(k => k.level == null).length;
+  return `${n} habilidade${n === 1 ? '' : 's'}${sem ? ` · ${sem} sem nota` : ''}${a.kind === 'rede' ? ' · + sua rede' : ''}`;
+}
+function viewArea() {
+  const a = areaById(HV.area); if (!a) { HV = { v: 'home' }; return viewMain(); }
+  const lv = areaLevel(a);
+  let top = '';
+  if (a.kind === 'rede') { const r = redeScore(); top = `<div class="big glass" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>🕸 Sua rede</b><div class="sm">média das suas 8 relações mais fortes: <b style="color:var(--txt)">${fmtLv(r)}</b> · entra metade no nível da área</div></div><button data-h="graph">Abrir rede</button></div>`; }
+  if (a.kind === 'cultura') top = cultHTML();
+  if (a.kind === 'musica') top = `<div class="big glass"><b>🎧 Spotify</b><div class="sm" style="margin-top:4px">Na próxima etapa esta área vai guardar aqui o que você ouve no Spotify (músicas, artistas e playlists novas) e o nível vai subir com isso. Por enquanto dá pra criar habilidades aqui embaixo, como tocar um instrumento.</div></div>`;
+  return head(`<h2><span>${esc(a.icon || '')}</span><span style="flex:1">${esc(a.name)}</span>${lvChip(lv)}</h2>${xbar10(lv)}`, 'Ficha') + top + `
+    ${a.kind === 'cultura' ? '' : `<div class="sec">Habilidades<span class="sp"></span></div>
+    ${a.skills.map(k => { const last = k.notes[k.notes.length - 1]; return `<div class="row glass" data-skill="${k.id}"><div class="n"><b>${esc(k.name)}</b><span class="sm">${last ? 'última anotação ' + dayStr(last.ts) : 'sem anotações'}</span></div>${lvChip(k.level)}</div>`; }).join('') || '<div class="sm">nenhuma habilidade ainda</div>'}
+    <div class="add"><input id="hNewSkill" placeholder="+ nova habilidade (Enter)"></div>`}
+    <div class="sec">Área<span class="sp"></span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-h="renarea">✎ Renomear</button><button data-h="iconarea">Trocar ícone</button><button class="danger" data-h="delarea">Apagar área</button></div>`;
+}
+function viewSkill() {
+  const [a, k] = skillById(HV.skill); if (!k) { HV = { v: 'home' }; return viewMain(); }
+  const notes = [...k.notes].reverse();
+  return head(`<h2><span style="flex:1;cursor:pointer" data-h="rename" title="Renomear">${esc(k.name)}</span>${lvChip(k.level)}</h2>`, a.name) + `
+    <div class="big glass"><div class="sm">Que nota você se dá hoje nessa habilidade?</div>
+      <div class="lv11">${Array.from({ length: 11 }, (_, i) => `<button data-lv="${i}" class="${k.level === i ? 'on' : k.level != null && i < k.level ? 'below' : ''}">${i}</button>`).join('')}</div>
+      ${k.hist.length ? `<div class="sm" style="margin-top:8px">${k.hist.slice(-4).reverse().map(h => `${dayStr(h.ts)}: ${h.from == null ? '—' : h.from} → <b style="color:var(--txt)">${h.to}</b>`).join(' · ')}</div>` : ''}</div>
+    <div class="big glass"><b>Anotar</b><div class="sm">curso, exercício, algo que você fez ou percebeu</div>
+      <div class="add"><input id="hNote" placeholder="fiz um curso hoje… (Enter)"><button data-h="long">Texto maior</button></div>
+      <div id="hLongBox" style="display:none"><textarea id="hLong" placeholder="Conte como você desenvolveu essa habilidade…"></textarea><div style="display:flex;justify-content:flex-end;margin-top:6px"><button data-h="savelong">Salvar anotação</button></div></div>
+      ${notes.length ? notes.map(n => `<div class="hnote"><div class="w"><span>${new Date(n.ts).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><span style="flex:1"></span><button class="x" data-delnote="${n.id}" title="Apagar">✕</button></div>${esc(n.text)}</div>`).join('') : ''}</div>
+    <div class="dd">${ddBox(k, 'dos', 'do', '✓ Fazer', 'pequenas coisas pro seu dia')}${ddBox(k, 'donts', 'dont', '✗ Evitar', 'o que atrapalha')}</div>
+    <div class="sec">Habilidade<span class="sp"></span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-h="rename">✎ Renomear</button><button data-h="setfocus">⭐ ${S.review.focus === k.id ? 'Tirar do foco' : 'Virar foco da semana'}</button><button class="danger" data-h="delskill">Apagar habilidade</button></div>`;
+}
+const ddBox = (k, key, cls, title, sub) => `<div class="big glass ${cls}"><h4>${title}</h4><div class="sm" style="margin:-4px 0 6px">${sub}</div>
+  ${k[key].map(d => `<div class="li"><span>${esc(d.t)}</span><button class="x" data-deldd="${key}:${d.id}" title="Tirar">✕</button></div>`).join('')}
+  <div class="add"><input data-adddd="${key}" placeholder="+ adicionar (Enter)"></div></div>`;
+function viewReview() {
+  const wk = Date.now() - 7 * 864e5;
+  const areas = S.areas.filter(a => a.skills.length);
+  HV.draft = HV.draft || {};
+  return head(`<h2>🗓 Revisão da semana</h2><div class="sm" style="margin:4px 0 14px">Passe por cada habilidade: veja o que anotou nos últimos 7 dias e ajuste a nota se mudou algo. No fim, escolha um foco.</div>`, 'Ficha') +
+    areas.map(a => `<div class="sec">${esc(a.icon || '')} ${esc(a.name)}<span class="sp"></span></div>` + a.skills.map(k => {
+      const wn = k.notes.filter(n => n.ts > wk), v = HV.draft[k.id] ?? k.level;
+      return `<div class="row glass" style="cursor:default"><div class="n"><b>${esc(k.name)}</b><span class="sm">${wn.length ? `${wn.length} anotação${wn.length > 1 ? 'ões' : ''} · “${esc(wn[wn.length - 1].text.slice(0, 70))}”` : 'nada anotado na semana'}</span></div>
+        <div class="stp"><button data-rv="${k.id}:-1">−</button><b class="${v !== k.level ? 'ch' : ''}">${v == null ? '—' : v}</b><button data-rv="${k.id}:1">+</button></div></div>`;
+    }).join('')).join('') + `
+    <div class="sec">Foco da próxima semana<span class="sp"></span></div>
+    <select id="hFocus" style="width:100%"><option value="">sem foco</option>${areas.map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => `<option value="${k.id}" ${(HV.focus ?? S.review.focus) === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button data-h="donereview" style="background:linear-gradient(135deg,var(--accent2),#c084fc);border-color:transparent;color:#fff;padding:10px 18px">Concluir revisão</button></div>
+    ${S.review.log.length ? `<div class="sec">Revisões anteriores<span class="sp"></span></div>${[...S.review.log].reverse().slice(0, 6).map(r => `<div class="sm" style="padding:4px 0">${dayStr(r.ts)} · ${r.changes.length ? r.changes.map(c => `${esc(c.name)} ${c.from == null ? '—' : c.from}→${c.to}`).join(', ') : 'sem mudanças'}</div>`).join('')}` : ''}`;
+}
+
+/* ---------- cultura (diário do TorrentFlix, via repositório de dados) ---------- */
+const artURL = {};
+function cultHTML() {
+  if (!SY.token) return `<div class="big glass"><b>🎬 Diário</b><div class="sm" style="margin-top:4px">Ligue a ☁ (sincronização) pra puxar filmes, séries e livros do seu diário.</div></div>`;
+  if (!CULT) return `<div class="big glass"><div class="sm">carregando o diário…</div></div>`;
+  const st = CULT.stats || {}, p = cultPoints(), l = levelFromPoints(p);
+  const ent = CULT.entradas.slice(0, 30);
+  return `<div class="big glass"><div class="sm" style="margin-bottom:8px">${p} pontos (filme, temporada ou documentário = 1 · livro = 3)${l.next ? ` · faltam <b style="color:var(--txt)">${l.next}</b> pro nível ${Math.floor(l.lv) + 1}` : ''}</div>
+      <div class="stats"><div><b>${st.filmes || 0}</b><span class="sm">filmes</span></div><div><b>${st.temporadas || 0}</b><span class="sm">temporadas</span></div><div><b>${st.livros || 0}</b><span class="sm">livros</span></div><div><b>${st.horas || 0}</b><span class="sm">horas</span></div></div>
+      <div class="sm" style="margin-top:8px">atualizado ${CULT.atualizadoEm ? new Date(CULT.atualizadoEm).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</div></div>
+    ${(CULT.lendo || []).length ? `<div class="sec">Lendo agora<span class="sp"></span></div>${CULT.lendo.map(b => `<div class="row glass" style="cursor:default">${posterTag(b.poster, '📖')}<div class="n"><b>${esc(b.titulo)}</b><span class="sm">${esc(b.autor || '')} · ${Math.round((b.percentual || 0) * 100)}%</span><div class="pbar"><i style="width:${Math.round((b.percentual || 0) * 100)}%"></i></div></div></div>`).join('')}` : ''}
+    <div class="sec">Últimos no diário<span class="sp"></span></div>
+    ${ent.map(e => `<div class="row glass" style="cursor:default">${posterTag(e.poster, e.tipo === 'livro' ? '📖' : e.tipo === 'temporada' ? '📺' : '🎬')}<div class="n"><b>${esc(e.titulo)}${e.tipo === 'temporada' ? ` · T${e.temporada}` : ''}</b><span class="sm">${{ filme: 'filme', temporada: 'temporada', livro: 'livro', documentario: 'documentário' }[e.tipo] || e.tipo} · ${dayStr(e.vezes[e.vezes.length - 1])}${e.vezes.length > 1 ? ' · revisto' : ''}${e.nota ? ` · ${'★'.repeat(Math.floor(e.nota))}${e.nota % 1 ? '½' : ''}` : ''}</span></div></div>`).join('') || '<div class="sm">nada no diário ainda</div>'}`;
+}
+const posterTag = (name, fb) => name ? `<img class="poster" data-art="${esc(name)}" alt=""${artURL[name] ? ` src="${artURL[name]}"` : ''}>` : `<span class="poster">${fb}</span>`;
+async function loadArt() {
+  for (const img of homeEl.querySelectorAll('img[data-art]')) {
+    const n = img.dataset.art; if (artURL[n]) { img.src = artURL[n]; continue; }
+    try {
+      const r = await fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/art/${encodeURIComponent(n)}`, { headers: { Authorization: 'Bearer ' + SY.token, Accept: 'application/vnd.github.raw' } });
+      if (r.ok) { artURL[n] = URL.createObjectURL(await r.blob()); img.src = artURL[n]; }
+    } catch (e) {}
+  }
+}
+let cultLoading = false;
+async function loadCultura() {
+  if (!SY.token || cultLoading) return; cultLoading = true;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/cultura.json`, { cache: 'no-store', headers: { Authorization: 'Bearer ' + SY.token, Accept: 'application/vnd.github.raw' } });
+    if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.entradas)) { CULT = j; try { localStorage.setItem('rede-cultura-cache', JSON.stringify(j)); } catch (e) {} homeRefresh(); } }
+  } catch (e) {}
+  cultLoading = false;
+}
+
+/* ---------- ações ---------- */
+function setLevel(k, v) {
+  if (k.level === v) return;
+  k.hist.push({ id: uid(), ts: Date.now(), from: k.level, to: v }); k.level = v;
+}
+function bindHome() {
+  const [, k] = HV.v === 'skill' ? skillById(HV.skill) : [null, null];
+  const a = HV.v === 'area' ? areaById(HV.area) : null;
+  const nn = $('#hNewSkill');
+  if (nn) nn.onkeydown = e => { if (e.key === 'Enter' && nn.value.trim()) { a.skills.push({ id: uid(), name: nn.value.trim(), level: null, notes: [], hist: [], dos: [], donts: [] }); save(); renderHome(); $('#hNewSkill').focus(); } };
+  const hn = $('#hNote');
+  if (hn) hn.onkeydown = e => { if (e.key === 'Enter' && hn.value.trim()) { k.notes.push({ id: uid(), ts: Date.now(), text: hn.value.trim() }); save(); homeRefresh(); toast('📝 Anotado'); } };
+  homeEl.querySelectorAll('[data-adddd]').forEach(inp => inp.onkeydown = e => {
+    if (e.key === 'Enter' && inp.value.trim()) { const key = inp.dataset.adddd; k[key].push({ id: uid(), t: inp.value.trim() }); save(); homeRefresh(); const n = homeEl.querySelector(`[data-adddd="${key}"]`); if (n) n.focus(); }
+  });
+  const fs = $('#hFocus'); if (fs) fs.onchange = () => { HV.focus = fs.value; };
+  if (HV.v === 'area' && a && a.kind === 'cultura') { loadArt(); if (!CULT) loadCultura(); }
+}
+homeEl.addEventListener('click', e => {
+  const t = e.target.closest('[data-h],[data-area],[data-skill],[data-lv],[data-delnote],[data-deldd],[data-rv]'); if (!t) return;
+  const [, k] = HV.v === 'skill' ? skillById(HV.skill) : [null, null];
+  const a = HV.v === 'area' ? areaById(HV.area) : null;
+  if (t.dataset.area) return go({ v: 'area', area: t.dataset.area });
+  if (t.dataset.skill) return go({ v: 'skill', skill: t.dataset.skill });
+  if (t.dataset.lv) { setLevel(k, +t.dataset.lv); save(); homeRefresh(); return toast(`${k.name}: nível ${k.level}`); }
+  if (t.dataset.delnote) { if (!confirm('Apagar essa anotação?')) return; k.notes = k.notes.filter(n => n.id !== t.dataset.delnote); save(); return homeRefresh(); }
+  if (t.dataset.deldd) { const [key, id] = t.dataset.deldd.split(':'); k[key] = k[key].filter(d => d.id !== id); save(); return homeRefresh(); }
+  if (t.dataset.rv) { const [id, d] = t.dataset.rv.split(':'), [, sk] = skillById(id), cur = HV.draft[id] ?? sk.level; HV.draft[id] = clamp((cur == null ? 0 : cur) + +d, 0, 10); return homeRefresh(); }
+  switch (t.dataset.h) {
+    case 'back': return history.back();
+    case 'graph': return go({ v: 'graph' });
+    case 'sync': return $('#bSync').click();
+    case 'review': return go({ v: 'review' });
+    case 'long': { const b = $('#hLongBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; if (b.style.display === 'block') $('#hLong').focus(); return; }
+    case 'savelong': { const v = $('#hLong').value.trim(); if (!v) return; k.notes.push({ id: uid(), ts: Date.now(), text: v }); save(); homeRefresh(); return toast('📝 Anotado'); }
+    case 'rename': { const v = prompt('Nome da habilidade:', k.name); if (v && v.trim()) { k.name = v.trim(); save(); homeRefresh(); } return; }
+    case 'setfocus': S.review.focus = S.review.focus === k.id ? null : k.id; save(); homeRefresh(); return toast(S.review.focus ? `⭐ Foco da semana: ${k.name}` : 'Sem foco agora');
+    case 'delskill': { const [ar] = skillById(k.id); if (!confirm(`Apagar "${k.name}" com todas as anotações?`)) return; ar.skills = ar.skills.filter(x => x.id !== k.id); if (S.review.focus === k.id) S.review.focus = null; save(); return history.back(); }
+    case 'renarea': { const v = prompt('Nome da área:', a.name); if (v && v.trim()) { a.name = v.trim(); save(); homeRefresh(); } return; }
+    case 'iconarea': { const v = prompt('Emoji da área (Win + . abre os emojis):', a.icon || ''); if (v != null && v.trim()) { a.icon = firstGrapheme(v.trim()); save(); homeRefresh(); } return; }
+    case 'delarea': { if (!confirm(`Apagar a área "${a.name}" e tudo dentro dela?`)) return; S.areas = S.areas.filter(x => x.id !== a.id); save(); return history.back(); }
+    case 'addarea': { const v = prompt('Nome da nova área:'); if (!v || !v.trim()) return; const na = { id: uid(), name: v.trim(), icon: '✨', kind: 'skills', skills: [] }; S.areas.push(na); save(); return go({ v: 'area', area: na.id }); }
+    case 'donereview': {
+      const changes = [];
+      for (const [id, v] of Object.entries(HV.draft || {})) { const [, sk] = skillById(id); if (sk && v !== sk.level) { changes.push({ id: uid(), skill: id, name: sk.name, from: sk.level, to: v }); setLevel(sk, v); } }
+      if (HV.focus !== undefined) S.review.focus = HV.focus || null;
+      S.review.last = Date.now(); S.review.log.push({ id: uid(), ts: Date.now(), changes });
+      save(); toast(`🗓 Revisão salva${changes.length ? ` · ${changes.length} nota${changes.length > 1 ? 's' : ''} mudou` : ''}`); HV.draft = null;
+      return go({ v: 'home' });
+    }
+  }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && homeEl.classList.contains('on') && HV.v !== 'home' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) history.back(); });
+new MutationObserver(() => { const h = $('#hSync'); if (h) { h.className = $('#bSync').className; h.title = $('#bSync').title; } }).observe($('#bSync'), { attributes: true });
+
 /* ================= início ================= */
 autoGroups();
 if (fresh) { let i = 0; while (alpha > 0 && i++ < 1500) step(); save(); }
@@ -2089,6 +2452,7 @@ DEG = {}; S.links.forEach(l => { if (hiddenLink(l)) return; DEG[l.a] = (DEG[l.a]
 { const t = fitTarget(); cam = { x: t.x, y: t.y, z: t.z * .55 }; camT = t; }
 $('#legHead').onclick = () => $('#legend').classList.toggle('min');
 renderPanel();
+go({ v: 'home' }, false);
 lastSer = ser(); syncNow();
 requestAnimationFrame(frame);
 </script>
