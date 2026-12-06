@@ -539,7 +539,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
       <li><b>Rodinha em cima de uma linha</b>: aumenta / diminui o vínculo · <b>em cima de uma pessoa</b> (modo anéis): muda os anéis dela com o Vini</li>
       <li><b>Botão direito</b>: menu rápido (mudar vínculo, anotar, ligar)</li>
       <li><b>Shift + arrastar</b> de uma pessoa até outra: criar ligação</li>
-      <li><b>Ilhas</b>: aparecem sozinhas quando 3+ pessoas se interligam com amizade acima de 3 · <b>clique no nome</b> da ilha pra editar · <b>arraste</b> alguém pra dentro da aura pra incluir</li>
+      <li><b>Ilhas</b>: aparecem sozinhas quando 3+ pessoas se interligam com amizade acima de 3 · <b>clique no nome</b> da ilha pra editar · <b>arraste o nome</b> pra mover o grupo inteiro · <b>arraste</b> alguém pra dentro da aura pra incluir</li>
       <li><b>Arrastar</b> move · <b>rodinha</b> dá zoom · <b>duplo clique</b> no vazio aproxima</li>
     </ul>
   </div>
@@ -701,7 +701,7 @@ function setVal(l, key, nv) {
   logVal(l, key, old, nv);
   l._flash = performance.now();
   if (nv === 10 && isLove(l)) { toast(`💘 ${nameOf(l.a)} e ${nameOf(l.b)} agora são namorados`); burst(l); }
-  autoGroups(); reheat(.5); save(); refresh();
+  autoGroups(); reheatLocal([l.a, l.b], .25); save(); refresh();
 }
 // 👍/👎 numa anotação: diz que aquilo aumentou/diminuiu o quanto a pessoa gosta do Vini (±1)
 function voteNote(p, nid, v) {
@@ -721,12 +721,12 @@ function voteNote(p, nid, v) {
     }
   }
   if (nv) toast(nv > 0 ? `👍 Isso aproximou ${p.name} (+1)` : `👎 Isso afastou ${p.name} (−1)`); else toast('Voto retirado, relação voltou');
-  autoGroups(); reheat(.3); save(); refresh();
+  autoGroups(); reheatLocal([p.id], .25); save(); refresh();
 }
 function toggleMode(l) {
   if (l.directed) { l.directed = false; l.w = Math.round((l.wab + l.wba) / 2); l.wab = l.wba = l.w; logEv(l, 'mode', { directed: false, w: l.w }); }
   else { l.directed = true; l.wab = l.wba = l.w; logEv(l, 'mode', { directed: true }); }
-  l._flash = performance.now(); autoGroups(); reheat(.3); save(); refresh();
+  l._flash = performance.now(); autoGroups(); reheatLocal([l.a, l.b], .25); save(); refresh();
 }
 function removeLink(l) {
   if (!confirm(`Remover a ligação entre ${nameOf(l.a)} e ${nameOf(l.b)}?`)) return;
@@ -958,7 +958,12 @@ function ringSVG(v) {
 /* ================= simulação ================= */
 let alpha = 1;
 const CLEAR = 36; // folga mínima entre uma pessoa e uma linha alheia
-const reheat = a => { alpha = Math.max(alpha, a); };
+let onlyMove = null; // quando não é null, só essas pessoas se ajeitam (o resto fica parado)
+const reheat = a => { alpha = Math.max(alpha, a); onlyMove = null; };
+const reheatLocal = (ids, a) => {
+  if (alpha > 0 && !onlyMove) return; // já está tudo se ajeitando
+  onlyMove = new Set([...(onlyMove || []), ...ids]); alpha = Math.max(alpha, a);
+};
 function restLen(l) {
   const v = l.directed ? (effOf(l, 'wab') + effOf(l, 'wba')) / 2 : effOf(l, 'w');
   if (l.a === CENTER || l.b === CENTER) return 100 + (10 - v) * 21;
@@ -1055,13 +1060,13 @@ function step() {
     }
   }
   for (const p of P) {
-    if (p.center || p.fx || p.pin) { p.vx = p.vy = 0; continue; }
+    if (p.center || p.fx || p.pin || (onlyMove && !onlyMove.has(p.id))) { p.vx = p.vy = 0; continue; }
     if (!RM) { p.vx += (c.x - p.x) * .002; p.vy += (c.y - p.y) * .002; }
     p.vx *= .55; p.vy *= .55;
     p.x += p.vx * alpha; p.y += p.vy * alpha;
   }
   alpha *= .985;
-  if (alpha < .01) { alpha = 0; save(); }
+  if (alpha < .01) { alpha = 0; onlyMove = null; save(); }
 }
 
 /* ================= câmera ================= */
@@ -1400,7 +1405,7 @@ function separate() {
   const B = P.map(p => {
     const r = baseR(p) * k + (ringMode() && !p.center ? ringsExtent(p) : 0) * ex + 5 * ex;
     const hw = Math.max(r, labelW(p) / 2 * ex), top = r, bot = r + 22 * ex;
-    const w = (p.center || p.fx || (down && down.node === p)) ? 0 : p.pin ? .25 : 1;
+    const w = (p.center || p.fx || (down && down.node === p)) ? 0 : p.pin ? .25 : (onlyMove && !onlyMove.has(p.id)) ? .04 : 1;
     return { p, hw, top, bot, w };
   });
   let moved = false;
@@ -1545,6 +1550,7 @@ cv.addEventListener('pointerdown', e => {
   closeMenu();
   const n = hitNode(e.offsetX, e.offsetY);
   down = { x: e.clientX, y: e.clientY, moved: false, node: n, cx: cam.x, cy: cam.y };
+  if (!n && !linkFrom) { const lab = hitLabel(e.offsetX, e.offsetY); if (lab) { const m = M(); down.group = lab; down.gpos = lab.members.map(id => m.get(id)).filter(p => p && !p.center).map(p => [p, p.x, p.y]); } }
   if (!linkFrom && n && e.shiftKey) { linkFrom = n; down.linking = true; $('#linkhint').style.display = 'block'; }
   else if (!linkFrom && n) n.fx = true;
   cv.setPointerCapture(e.pointerId);
@@ -1566,6 +1572,7 @@ cv.addEventListener('pointermove', e => {
         if (dropGroup) { h.innerHTML = `Solte pra colocar <b>${esc(down.node.name)}</b> em <b style="color:${gcol(dropGroup, 76)}">${esc(dropGroup.name)}</b>`; h.style.display = 'block'; }
         else h.style.display = 'none';
       }
+      else if (down.group) { for (const [p, x0, y0] of down.gpos) { p.x = x0 + dx / cam.z; p.y = y0 + dy / cam.z; p.fx = true; p._fvx = p._fvy = 0; } }
       else { cam.x = down.cx - dx / cam.z; cam.y = down.cy - dy / cam.z; }
       cv.style.cursor = 'grabbing'; tip.classList.remove('on');
       return;
@@ -1578,7 +1585,7 @@ cv.addEventListener('pointermove', e => {
   hoverLabel = !!lab;
   hoverEdge = (n || linkFrom || lab) ? null : hitEdge(e.offsetX, e.offsetY);
   hoverGroup = lab || ((n || linkFrom || hoverEdge) ? null : groupAt(e.offsetX, e.offsetY));
-  cv.style.cursor = linkFrom ? 'crosshair' : (n ? 'grab' : (hoverEdge || lab) ? 'pointer' : 'default');
+  cv.style.cursor = linkFrom ? 'crosshair' : (n || lab) ? 'grab' : hoverEdge ? 'pointer' : 'default';
   showTip(e);
 });
 cv.addEventListener('pointerup', e => {
@@ -1593,6 +1600,7 @@ cv.addEventListener('pointerup', e => {
       // solta com impulso (não fixa): a bolha desliza e depois volta pra física normal
       if (down.moved && !dropGroup && performance.now() - (down.lt || 0) < 80) { const k = Math.min(1, 30 / (Math.hypot(down.tvx || 0, down.tvy || 0) || 1)); nd._fvx = (down.tvx || 0) * k; nd._fvy = (down.tvy || 0) * k; }
     } save(); }
+    if (down.group) { down.gpos.forEach(([p]) => { p.fx = false; }); if (down.moved) save(); }
     if (down.node && down.moved && dropGroup) joinGroup(dropGroup, down.node.id);
     dropGroup = null; $('#drophint').style.display = 'none';
     if (!down.moved) {
