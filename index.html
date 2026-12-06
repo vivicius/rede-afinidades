@@ -438,6 +438,9 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .stp button{width:32px;height:32px;padding:0;font-size:17px;border-radius:50%}
 #home .stp b{min-width:30px;text-align:center;font-family:Georgia,serif;font-size:22px;font-weight:400}
 #home .stp b.ch{color:#2f7a4c}
+#home .rvpen{font-size:12px;opacity:.35;font-weight:400}
+#home .rvbox{padding:4px 0 12px}
+#home .rvbox textarea{width:100%;min-height:64px;box-sizing:border-box}
 #home .poster{width:40px;height:58px;border-radius:3px;object-fit:cover;background:var(--pp2);flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 #home .stats{display:flex;gap:0;margin:10px 0 4px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
 #home .stats div{flex:1;text-align:center;padding:10px 0}
@@ -2627,8 +2630,10 @@ function viewReview() {
     <div class="sm" style="margin-bottom:6px">Passe pelas habilidades, veja o que anotou nos últimos 7 dias e ajuste a nota se algo mudou. No fim, escolha um foco.</div>` +
     areas.map(a => `<div class="sec" style="color:${a.color}">${esc(a.name)}</div>` + a.skills.map(k => {
       const wn = k.notes.filter(n => n.ts > wk), v = HV.draft[k.id] ?? k.level;
-      return `<div class="row" style="cursor:default"><div class="nm"><b>${esc(k.name)}</b><i>${wn.length ? `${wn.length} anotação${wn.length > 1 ? 'ões' : ''} · “${esc(wn[wn.length - 1].text.slice(0, 70))}”` : 'nada anotado na semana'}</i></div>
-        <div class="stp"><button data-rv="${k.id}:-1">−</button><b class="${v !== k.level ? 'ch' : ''}">${fmtLv(v)}</b><button data-rv="${k.id}:1">+</button></div></div>`;
+      const op = HV.rvNote === k.id;
+      return `<div class="row" style="cursor:default"><div class="nm" data-h="rvnote" data-id="${k.id}" style="cursor:pointer" title="Tocar pra anotar"><b>${esc(k.name)} <span class="rvpen">✎</span></b><i>${wn.length ? `${wn.length} anotação${wn.length > 1 ? 'ões' : ''} · “${esc(wn[wn.length - 1].text.slice(0, 70))}”` : 'nada anotado na semana'}</i></div>
+        <div class="stp"><button data-rv="${k.id}:-.1">−</button><b class="${v !== k.level ? 'ch' : ''}">${fmtLv(v)}</b><button data-rv="${k.id}:.1">+</button></div></div>
+        ${op ? `<div class="rvbox"><textarea id="hRvTxt" placeholder="o que rolou com ${esc(k.name)} essa semana?">${esc(HV.rvTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="rvnoteclose">Cancelar</button><button class="save" data-h="rvnotesave" data-id="${k.id}">Anotar</button></div></div>` : ''}`;
     }).join('')).join('') + `
     <div class="sec">Foco da próxima semana</div>
     <select id="hFocus" style="width:100%;padding:9px">${'<option value="">sem foco</option>'}${areas.map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => `<option value="${k.id}" ${(HV.focus ?? S.review.focus) === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</optgroup>`).join('')}</select>
@@ -2927,8 +2932,8 @@ homeEl.addEventListener('pointerdown', e => {
     holdT = setTimeout(() => {
       // segurou o + ou −: anda de 0,1 em 0,1
       const [id, d] = rv.dataset.rv.split(':'), [, sk] = skillById(id);
-      const stepIt = () => { const cur = HV.draft[id] ?? sk.level; HV.draft[id] = r1((cur == null ? 0 : cur) + (+d) * .1); const b = rv.parentNode.querySelector('b'); b.textContent = fmtLv(HV.draft[id]); b.classList.toggle('ch', HV.draft[id] !== sk.level); };
-      stepIt(); rep_ = setInterval(stepIt, 170); eatClick = true; if (navigator.vibrate) navigator.vibrate(10);
+      const stepIt = () => { const cur = HV.draft[id] ?? sk.level; HV.draft[id] = r1(clamp((cur == null ? 0 : cur) + +d, 0, 10)); const b = rv.parentNode.querySelector('b'); b.textContent = fmtLv(HV.draft[id]); b.classList.toggle('ch', HV.draft[id] !== sk.level); };
+      stepIt(); rep_ = setInterval(stepIt, 110); eatClick = true; if (navigator.vibrate) navigator.vibrate(10);
     }, 380);
   }
 });
@@ -2946,6 +2951,7 @@ const holdEnd = () => {
   }
 };
 homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointercancel', holdEnd);
+homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; });
 homeEl.addEventListener('contextmenu', e => { if (e.target.closest('#hSeg,[data-rv]')) e.preventDefault(); });
 homeEl.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 homeEl.addEventListener('click', e => {
@@ -3007,6 +3013,9 @@ homeEl.addEventListener('click', e => {
     case 'colorarea': HV.colors = !HV.colors; return homeRefresh();
     case 'delarea': { if (!confirm(`Apagar a área "${a.name}" e tudo dentro dela?`)) return; S.areas = S.areas.filter(x => x.id !== a.id); save(); return history.back(); }
     case 'addarea': { const v = prompt('Nome da nova área:'); if (!v || !v.trim()) return; const used = S.areas.map(x => x.color), na = { id: uid(), name: v.trim(), icon: '✨', kind: 'skills', color: AREA_COLORS.find(c => !used.includes(c)) || AREA_COLORS[0], skills: [] }; S.areas.push(na); save(); return go({ v: 'area', area: na.id }); }
+    case 'rvnote': { const id = t.dataset.id; if (HV.rvNote !== id) { HV.rvNote = id; HV.rvTxt = ''; } else HV.rvNote = null; homeRefresh(); const ta = $('#hRvTxt'); if (ta) ta.focus(); return; }
+    case 'rvnoteclose': HV.rvNote = null; HV.rvTxt = ''; return homeRefresh();
+    case 'rvnotesave': { const ta = $('#hRvTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } const [, sk] = skillById(t.dataset.id); if (!sk) return; addSkillNote(sk, txt); HV.rvNote = null; HV.rvTxt = ''; homeRefresh(); return toast(`✎ Anotado em ${sk.name}`); }
     case 'donereview': {
       const changes = [];
       for (const [id, v] of Object.entries(HV.draft || {})) { const [, sk] = skillById(id); if (sk && v !== sk.level) { changes.push({ id: uid(), skill: id, name: sk.name, from: sk.level, to: v }); setLevel(sk, v); } }
