@@ -485,6 +485,8 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .gchips a{color:var(--ink);text-decoration:none;opacity:.85}#home .gchips a:hover{text-decoration:underline;opacity:1}
 #home .idea{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 12px;margin-bottom:6px;background:var(--card);border:1px solid var(--ln);border-left:3px solid var(--c,#c9a227);border-radius:6px;text-decoration:none;color:var(--ink)}
 #home .idea b{font-weight:600;font-size:14.5px}#home .idea span{flex:1;font-size:12.5px;color:var(--mut)}#home .idea em{font-style:normal;font-size:12px;color:var(--mut)}
+#home .idea{flex-wrap:nowrap;align-items:center}#home .idea b{flex:none;max-width:45%}#home .idea span{min-width:0}#home .idea em{flex:none}
+#home .idea .gx{font-style:normal;color:var(--mut);padding:0 2px 0 8px;cursor:pointer;opacity:.5}#home .idea .gx:hover{opacity:1;color:var(--ink)}
 #home .idea:hover{border-color:var(--c,#c9a227)}
 @media (max-width:700px){
   #home .wrap{padding:16px 16px 150px}
@@ -2653,31 +2655,37 @@ const GEN_FAM = [
   ['Reggae', /reggae|dub|ska|dancehall/], ['Latina', /reggaeton|latin|cumbia|salsa|bachata|urbano|corrido|bolero/],
   ['K-pop e J-pop', /k-pop|kpop|j-pop|jpop|j-rock|city pop|vocaloid|korean|japanese/],
   ['Folk e country', /folk|country|americana|bluegrass|singer-songwriter|cantautor/], ['Gospel', /gospel|worship|christian|adoracao|louvor/],
+  ['Mundo', /afrobeat|highlife|fado|flamenco|arab|balkan|ethio|desert blues|qawwali|bollywood|mande|andean|klezmer|soukous|world/],
+  ['Experimental', /experimental|drone|noise|concrete|avant|hauntology|field recording|glitch|minimal wave/],
   ['Pop', /pop/],
 ];
-const GEN_NEXT = {
-  'Rock': [['Post-rock', 'post-rock'], ['Stoner rock', 'stoner rock'], ['Rock BR anos 80', 'rock brasileiro anos 80'], ['Shoegaze', 'shoegaze']],
-  'Indie e alternativo': [['Dream pop', 'dream pop'], ['Math rock', 'math rock'], ['Indie brasileiro', 'indie brasileiro'], ['Art pop', 'art pop']],
-  'Pop': [['Synth-pop', 'synth-pop'], ['City pop', 'city pop'], ['Indie pop', 'indie pop'], ['Nova MPB', 'nova mpb']],
-  'MPB': [['Bossa nova', 'bossa nova'], ['Tropicália', 'tropicalia'], ['Clube da Esquina', 'clube da esquina'], ['Samba-jazz', 'samba jazz']],
-  'Rap e hip hop': [['Jazz rap', 'jazz rap'], ['Boom bap', 'boom bap'], ['Rap nacional anos 90', 'rap nacional anos 90'], ['Neo soul', 'neo soul']],
-  'Eletrônica': [['Ambient', 'ambient'], ['Drum and bass', 'drum and bass'], ['French house', 'french house'], ['Synthwave', 'synthwave']],
-  'Metal': [['Prog metal', 'progressive metal'], ['Post-metal', 'post-metal'], ['Folk metal', 'folk metal'], ['Doom', 'doom metal']],
-  'Punk e emo': [['Post-punk', 'post-punk'], ['Pop punk', 'pop punk'], ['Midwest emo', 'midwest emo'], ['Hardcore melódico', 'melodic hardcore']],
-  'R&B e soul': [['Neo soul', 'neo soul'], ['Funk dos anos 70', '70s funk'], ['Soul brasileiro', 'soul brasileiro'], ['Disco', 'disco']],
-  'Jazz e blues': [['Jazz fusion', 'jazz fusion'], ['Bossa nova', 'bossa nova'], ['Nu jazz', 'nu jazz'], ['Delta blues', 'delta blues']],
-  'Clássica e trilhas': [['Minimalismo', 'minimalism'], ['Neoclássica', 'neoclassical'], ['Trilhas de games', 'video game music'], ['Impressionismo', 'impressionism']],
-  'Sertanejo': [['Moda de viola', 'moda de viola'], ['Sertanejo raiz', 'sertanejo raiz'], ['Country', 'country'], ['Folk', 'folk']],
-  'Funk BR': [['Funk anos 2000', 'funk carioca antigo'], ['Miami bass', 'miami bass'], ['Phonk brasileiro', 'brazilian phonk'], ['Afrobeats', 'afrobeats']],
-  'Pagode e samba': [['Samba-rock', 'samba rock'], ['Samba de raiz', 'samba de raiz'], ['Choro', 'choro'], ['Partido alto', 'partido alto']],
-  'Forró e nordeste': [['Forró pé de serra', 'forro pe de serra'], ['Manguebeat', 'manguebeat'], ['Frevo', 'frevo'], ['Baião', 'baiao']],
-  'Reggae': [['Dub', 'dub'], ['Ska', 'ska'], ['Roots reggae', 'roots reggae'], ['Reggae nacional', 'reggae nacional']],
-  'Latina': [['Cumbia', 'cumbia'], ['Salsa', 'salsa'], ['Latin indie', 'latin indie'], ['Bolero', 'bolero']],
-  'K-pop e J-pop': [['City pop', 'city pop'], ['J-rock', 'j-rock'], ['K-indie', 'k-indie'], ['Shibuya-kei', 'shibuya-kei']],
-  'Folk e country': [['Indie folk', 'indie folk'], ['Americana', 'americana'], ['Bluegrass', 'bluegrass'], ['MPB', 'mpb']],
-  'Gospel': [['Soul', 'soul'], ['Black gospel', 'black gospel'], ['Gospel tradicional', 'southern gospel'], ['Worship acústico', 'acoustic worship']],
-};
 const deacc = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// vizinhos de cada família: "Nome|busca" (sem |, a busca é o próprio nome)
+const GEN_NEXT_RAW = {
+  'Rock': 'Post-rock;Stoner rock;Rock BR anos 80|rock brasileiro anos 80;Shoegaze;Krautrock;Rock progressivo|progressive rock;Garage rock;Psicodelia dos anos 60|60s psychedelic rock;Rock argentino|rock nacional argentino;Blues rock;Space rock;Rock japonês|japanese rock;Noise rock;Southern rock',
+  'Indie e alternativo': 'Dream pop;Math rock;Indie brasileiro;Art pop;Slowcore;Chamber pop;Lo-fi indie|lo-fi indie;Indie folk;Bedroom pop;Jangle pop;Post-punk revival;Indie latino|latin indie;Sad rock brasileiro|indie triste brasileiro;Twee pop',
+  'Pop': 'Synth-pop;City pop;Indie pop;Nova MPB;Hyperpop;Baroque pop;Sophisti-pop;Europop;Dance pop anos 80|80s dance pop;Art pop;French pop|chanson pop;Pop brasileiro anos 80|pop rock brasileiro anos 80;Dream pop;Electropop',
+  'MPB': 'Bossa nova;Tropicália|tropicalia;Clube da Esquina;Samba-jazz|samba jazz;Vanguarda paulista;Música caipira|musica caipira;Pós-tropicalismo|nova mpb anos 70;Samba soul;Forró pé de serra|forro pe de serra;Choro;Música instrumental brasileira|musica instrumental brasileira;Psicodelia brasileira|brazilian psychedelia;Jovem Guarda;Mangue beat|manguebeat',
+  'Rap e hip hop': 'Jazz rap;Boom bap;Rap nacional anos 90;Neo soul;Abstract hip hop;Trip hop;Lo-fi hip hop;Rap francês|french rap;UK grime|grime;Conscious hip hop;Afroswing;Instrumental hip hop;Rap português|rap portugues;Cloud rap',
+  'Eletrônica': 'Ambient;Drum and bass;French house;Synthwave;IDM;Deep house;Downtempo;UK garage;Breakbeat;Techno minimalista|minimal techno;Vaporwave;Footwork;Afro house;Eletrônica brasileira|brazilian electronic',
+  'Metal': 'Prog metal|progressive metal;Post-metal;Folk metal;Doom|doom metal;Black metal atmosférico|atmospheric black metal;Sludge metal;Nu metal;Power metal;Thrash metal;Metal brasileiro|brazilian metal;Djent;Gothic metal',
+  'Punk e emo': 'Post-punk;Pop punk;Midwest emo;Hardcore melódico|melodic hardcore;Punk rock brasileiro|punk rock brasileiro;Ska punk;Riot grrrl;Post-hardcore;Garage punk;Emo brasileiro|emo brasileiro;Dance-punk|dance punk;Folk punk',
+  'R&B e soul': 'Neo soul;Funk dos anos 70|70s funk;Soul brasileiro;Disco;Northern soul;Quiet storm;Alt R&B|alternative r&b;Gospel soul|soul gospel;Philly soul;Boogie|boogie funk;Afrobeat;Jazz funk',
+  'Jazz e blues': 'Jazz fusion;Bossa nova;Nu jazz;Delta blues;Ethio-jazz|ethio jazz;Spiritual jazz;Cool jazz;Hard bop;Jazz brasileiro|brazilian jazz;Jazz manouche|gypsy jazz;Acid jazz;Chicago blues;Jazz japonês|japanese jazz;Vocal jazz',
+  'Clássica e trilhas': 'Minimalismo|minimalism;Neoclássica|neoclassical;Trilhas de games|video game music;Impressionismo|impressionism;Música erudita brasileira|villa-lobos;Barroco|baroque;Piano solo moderno|modern classical piano;Coral|choral;Trilhas de anime|anime soundtrack;Romantismo|romantic era;Música de câmara|chamber music;Trilhas de faroeste|western soundtrack',
+  'Sertanejo': 'Moda de viola;Sertanejo raiz;Country;Folk;Música caipira|musica caipira;Bluegrass;Americana;Chamamé|chamame;Rasqueado;Viola caipira instrumental|viola caipira',
+  'Funk BR': 'Funk anos 2000|funk carioca antigo;Miami bass;Phonk brasileiro|brazilian phonk;Afrobeats;Baile funk eletrônico|baile funk electronic;Amapiano;Kuduro;Reggaeton antigo|old school reggaeton;Brega funk;Jersey club;Dancehall;Gqom',
+  'Pagode e samba': 'Samba-rock|samba rock;Samba de raiz;Choro;Partido alto;Samba enredo;Samba soul;Pagode baiano;Bossa nova;Gafieira|samba de gafieira;Semba angolano|semba;Afoxé|afoxe;Samba-reggae|samba reggae',
+  'Forró e nordeste': 'Forró pé de serra|forro pe de serra;Manguebeat;Frevo;Baião|baiao;Maracatu;Coco|coco de roda;Ciranda;Carimbó|carimbo;Brega pernambucano;Xaxado;Repente|repente nordestino;Lambada',
+  'Reggae': 'Dub;Ska;Roots reggae;Reggae nacional;Rocksteady;Lovers rock;Dancehall;Dub techno;Reggae africano|african reggae;Two-tone|2 tone;Samba-reggae|samba reggae;Reggae maranhense',
+  'Latina': 'Cumbia;Salsa;Latin indie;Bolero;Tango;Nueva canción|nueva cancion;Son cubano;Bossa nova;Cumbia psicodélica|chicha;Merengue;Vallenato;Rock en español|rock en espanol;Bachata antiga|bachata tradicional',
+  'K-pop e J-pop': 'City pop;J-rock;K-indie;Shibuya-kei;Vocaloid;Anime;Visual kei;Enka;K-R&B|k-r&b;Mandopop;Thai pop|t-pop;J-jazz|japanese jazz',
+  'Folk e country': 'Indie folk;Americana;Bluegrass;MPB;Folk britânico|british folk;Celta|celtic;Freak folk;Folk psicodélico|psychedelic folk;Fado;Country alternativo|alt-country;Cantautores latinos|cantautor;Appalachian folk',
+  'Gospel': 'Soul;Black gospel;Gospel tradicional|southern gospel;Worship acústico|acoustic worship;Spirituals|negro spirituals;Coral gospel|gospel choir;Gospel jazz;Música sacra|sacred music',
+  'Mundo': 'Afrobeat;Highlife;Fado;Flamenco;Música árabe|arabic music;Balkan brass|balkan brass;Ethio-jazz|ethio jazz;Desert blues|desert blues;Qawwali;Bollywood;Mandé|mande music;Música andina|andean music;Klezmer;Soukous',
+  'Experimental': 'Ambient drone|drone;Noise;Musique concrète|musique concrete;Avant-garde jazz|avant-garde jazz;Minimal wave;Hauntology;Field recordings;Glitch;Post-minimalism|post-minimalism;Free improvisation',
+};
+const GEN_NEXT = Object.fromEntries(Object.entries(GEN_NEXT_RAW).map(([f, s]) => [f, s.split(';').map(x => { const [l, q] = x.split('|'); return [l, q || deacc(l)]; })]));
 const genFam = g => { const s = deacc(g); for (const [f, re] of GEN_FAM) if (re.test(s)) return f; return 'Outros'; };
 let musRange = 'medium';
 const RANGES = { short: ['4 semanas', 28], medium: ['6 meses', 182], long: ['desde sempre', 1e5] };
@@ -2700,27 +2708,33 @@ function genReport(range) {
   return { fams, micros, cov: tot ? known / tot : 0, n: Object.keys(w).length, pend };
 }
 function genIdeas(R) {
-  const have = new Set(R.micros.map(x => x.m)), share = Object.fromEntries(R.fams.map(x => [x.f, x.p])), out = [], seen = new Set();
-  for (const { f } of R.fams.filter(x => x.f !== 'Outros').slice(0, 3))
-    for (const [lab, q] of (GEN_NEXT[f] || [])) {
-      if (have.has(deacc(q)) || seen.has(q) || (genFam(q) !== f && (share[genFam(q)] || 0) > .12)) continue;
-      seen.add(q); out.push({ lab, q, why: `vizinho de ${f}` }); if (out.filter(o => o.why.endsWith(f)).length >= 2) break;
-    }
-  const edges = R.micros.filter(x => x.arts.length === 1 && x.p < .04).slice(0, 4).map(x => ({ lab: x.m, q: x.m, why: `você já provou com ${x.arts[0]}` }));
-  return { next: out.slice(0, 6), edges };
+  const have = new Set(R.micros.map(x => x.m)), share = Object.fromEntries(R.fams.map(x => [x.f, x.p])), skip = new Set(S.music.skip || []), seen = new Set();
+  const wk = Math.floor(Date.now() / (7 * 864e5)); // muda toda semana
+  const ok = q => !have.has(deacc(q)) && !skip.has(q) && !seen.has(q);
+  const pick = (list, n, off) => { const c = list.filter(([, q]) => ok(q)), out = []; for (let i = 0; i < c.length && out.length < n; i++) { const it = c[(off + i) % c.length]; if (!seen.has(it[1])) { seen.add(it[1]); out.push(it); } } return out; };
+  const next = [];
+  R.fams.filter(x => GEN_NEXT[x.f]).slice(0, 3).forEach(({ f }, i) => pick(GEN_NEXT[f].filter(([, q]) => genFam(q) === f || (share[genFam(q)] || 0) < .12), 2, wk * 2 + i).forEach(([lab, q]) => next.push({ lab, q, why: `vizinho de ${f}` })));
+  // um salto: famílias que você não ouve nada
+  const far = Object.keys(GEN_NEXT).filter(f => !share[f]), jump = [];
+  for (let i = 0; i < far.length && jump.length < 3; i++) { const f = far[(wk + i * 5) % far.length]; pick(GEN_NEXT[f], 1, wk + i).forEach(([lab, q]) => jump.push({ lab, q, why: `de ${f}, fora da sua bolha` })); }
+  const edges = R.micros.filter(x => x.arts.length === 1 && x.p < .04 && !skip.has(x.m)).slice(0, 4).map(x => ({ lab: x.m, q: x.m, why: `você já provou com ${x.arts[0]}` }));
+  return { next, jump, edges };
 }
 function genresHTML() {
   if (!Object.keys(S.music.gen || {}).length && !S.music.top) return SP.access ? '<div class="sec">Gêneros</div><div class="sm">Puxando os gêneros dos artistas…</div>' : '';
   const R = genReport(musRange), I = genIdeas(R), max = R.fams[0] ? R.fams[0].p : 1;
   const tabs = Object.entries(RANGES).map(([k, [l]]) => `<a data-h="mrange" data-r="${k}" class="${k === musRange ? 'on' : ''}">${l}</a>`).join('');
   const sq = q => 'https://open.spotify.com/search/' + encodeURIComponent(q);
+  const idea = (x, act) => `<a class="idea" href="${sq(x.q)}" target="_blank" rel="noopener"><b>${esc(x.lab)}</b><span>${esc(x.why)}</span><em>${act}</em><i class="gx" data-h="gskip" data-q="${esc(x.q)}" title="Não me sugira mais">✕</i></a>`;
   return `<div class="sec">Gêneros que você mais ouviu</div><div class="rng">${tabs}</div>
     ${R.fams.length ? `<div class="gbars">${R.fams.slice(0, 10).map(x => `<div class="gb"><div class="gl"><b>${esc(x.f)}</b><span>${Math.round(x.p * 100)}%</span></div><div class="gt"><i style="width:${Math.max(2, x.p / max * 100)}%"></i></div><div class="ga">${esc(x.arts.slice(0, 3).join(' · '))}</div></div>`).join('')}</div>
     <div class="sm" style="margin-top:8px">Pesa mais quem você ouve mais (histórico + seus top artistas do Spotify). ${R.cov < .95 ? `${Math.round(R.cov * 100)}% do que você ouviu tem gênero conhecido${R.pend ? ` · buscando ${R.pend} artista${R.pend > 1 ? 's' : ''}…` : ''}.` : ''}</div>
     ${R.micros.length ? `<div class="sec">Os subgêneros</div><div class="gchips">${R.micros.slice(0, 18).map(x => `<a href="${sq(x.m)}" target="_blank" rel="noopener" style="font-size:${(12 + Math.min(8, x.p * 60)).toFixed(1)}px">${esc(x.m)}</a>`).join('')}</div>` : ''}
-    ${I.next.length || I.edges.length ? `<div class="sec">Pra se aventurar</div>
-      ${I.next.map(x => `<a class="idea" href="${sq(x.q)}" target="_blank" rel="noopener"><b>${esc(x.lab)}</b><span>${esc(x.why)}</span><em>abrir no Spotify ↗</em></a>`).join('')}
-      ${I.edges.length ? `<div class="sm" style="margin:12px 0 4px">Beiradas: gêneros que você só experimentou</div>${I.edges.map(x => `<a class="idea" href="${sq(x.q)}" target="_blank" rel="noopener"><b>${esc(x.lab)}</b><span>${esc(x.why)}</span><em>ir mais fundo ↗</em></a>`).join('')}` : ''}` : ''}`
+    ${I.next.length || I.jump.length || I.edges.length ? `<div class="sec">Pra se aventurar</div>
+      ${I.next.map(x => idea(x, 'abrir no Spotify ↗')).join('')}
+      ${I.jump.length ? `<div class="sm" style="margin:12px 0 4px">Um salto: longe do que você costuma ouvir</div>${I.jump.map(x => idea(x, 'arriscar ↗')).join('')}` : ''}
+      ${I.edges.length ? `<div class="sm" style="margin:12px 0 4px">Beiradas: gêneros que você só experimentou</div>${I.edges.map(x => idea(x, 'ir mais fundo ↗')).join('')}` : ''}
+      <div class="sm" style="margin-top:6px">Muda toda semana. ✕ tira uma sugestão pra sempre${(S.music.skip || []).length ? ` · <a data-h="gunskip" style="cursor:pointer;text-decoration:underline">trazer de volta as ${S.music.skip.length} tiradas</a>` : ''}.</div>` : ''}`
     : `<div class="rng">${tabs}</div><div class="sm">Ainda sem gêneros nesse período.</div>`}`;
 }
 async function spTop() {
@@ -2858,6 +2872,8 @@ homeEl.addEventListener('click', e => {
     case 'review': return go({ v: 'review' });
     case 'theme': THEME = { auto: 'dark', dark: 'light', light: 'auto' }[THEME]; try { localStorage.setItem('rede-tema', THEME); } catch (e) {} applyTheme(); homeRefresh(); return toast('Tema: ' + themeLabel());
     case 'spconn': return spConnect();
+    case 'gskip': e.preventDefault(); S.music.skip = [...new Set([...(S.music.skip || []), t.dataset.q])]; save(); return homeRefresh();
+    case 'gunskip': S.music.skip = []; save(); return homeRefresh();
     case 'mrange': musRange = t.dataset.r; return homeRefresh();
     case 'sppull': spMsg = 'puxando…'; homeRefresh(); return spPull();
     case 'spoff': if (!confirm('Desconectar o Spotify neste aparelho? O histórico já guardado fica.')) return; SP = {}; spSave(); return homeRefresh();
