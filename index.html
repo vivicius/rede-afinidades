@@ -427,6 +427,24 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .colors i{width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid transparent}
 #home .colors i.on{border-color:var(--ink)}
 #top h1{cursor:pointer}
+#home.dark{--pp:#1b1916;--pp2:#24211d;--ink:#ece5d8;--mut:#9a9180;--ln:#35302a;--card:#221f1b;color-scheme:dark}
+#home.dark button:hover{border-color:#4a443b}
+#home.dark .focus{background:#2c2514}
+#home.dark .focus .k{color:#e0b04a}
+#home.dark .focus .fx{color:#bfb49f!important}
+#home.dark .review{background:#17261c}
+#home.dark .review .k{color:#5fc283}
+#home.dark .two .do{background:#17261c;color:#a9dcb8}
+#home.dark .two .dont{background:#2c1a17;color:#efb3a8}
+#home.dark .two input{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.12)}
+#home.dark .row .lv.none{color:#4f493f}
+#home.dark .add{border-bottom-color:#4a443b}
+#home.dark .danger{color:#ef8a78!important}
+#home.dark .stp b.ch{color:#5fc283}
+#home.dark .shade{background:rgba(0,0,0,.55)}
+#home.dark .row:hover{background:linear-gradient(90deg,transparent,#24211d,transparent)}
+#home.dark .seg button.z{border-color:var(--ln)}
+#home .theme{border:0;background:none;color:var(--mut);font-size:13px;padding:2px 6px;cursor:pointer}
 @media (max-width:700px){
   #home .wrap{padding:16px 16px 150px}
   #home .two{grid-template-columns:1fr}
@@ -2298,6 +2316,19 @@ const lastNote = k => k.notes.length ? k.notes[k.notes.length - 1].ts : 0;
 
 /* ---------- navegação ---------- */
 const homeEl = document.createElement('div'); homeEl.id = 'home'; document.body.appendChild(homeEl);
+/* ---------- tema claro / escuro (de cada aparelho) ---------- */
+let THEME = 'auto'; try { THEME = localStorage.getItem('rede-tema') || 'auto'; } catch (e) {}
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+const themeLabel = () => ({ auto: 'automático (segue o aparelho)', dark: 'escuro', light: 'claro' })[THEME];
+const themeIcon = () => ({ auto: '◐ auto', dark: '☾ escuro', light: '☀ claro' })[THEME];
+function applyTheme() {
+  const dark = THEME === 'dark' || (THEME === 'auto' && darkMQ.matches);
+  homeEl.classList.toggle('dark', dark);
+  const m = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }));
+  m.content = dark ? '#1b1916' : '#f6f1e7';
+}
+darkMQ.addEventListener('change', () => { applyTheme(); });
+applyTheme();
 let HV = { v: 'home' }, sheet = null;
 function go(v, push = true) {
   HV = v; sheet = null;
@@ -2331,10 +2362,10 @@ function renderHome() {
 function viewMain() {
   const me = byId(CENTER), tot = totalLevel(), [, fk] = S.review.focus ? skillById(S.review.focus) : [null, null];
   const today = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  return `<div class="top"><div><div class="sm">${today} ${syncBtn()}</div><div class="who serif">${esc(me ? me.name : 'Você')}</div></div>
+  return `<div class="top"><div><div class="sm">${today} ${syncBtn()}<button class="theme" data-h="theme" title="Tema: ${themeLabel()}">${themeIcon()}</button></div><div class="who serif">${esc(me ? me.name : 'Você')}</div></div>
       <div class="lvbig"><span class="sm">nível</span><b>${Math.floor(tot)}</b></div></div>
     ${reviewDue() ? `<div class="review" data-h="review"><div class="k">Revisão de sábado</div><div class="serif" style="font-size:17px">Olhar a semana e escolher um foco</div><div class="sm">uns 5 minutos</div></div>` : ''}
-    ${fk ? `<div class="focus" data-skill="${fk.id}"><div class="k">Foco da semana</div><div class="serif" style="font-size:18px">${esc(fk.name)}</div>${fk.dos[0] ? `<div style="font-size:13px;color:#6b6255">${esc(fk.dos[0].t)}</div>` : ''}</div>` : ''}
+    ${fk ? `<div class="focus" data-skill="${fk.id}"><div class="k">Foco da semana</div><div class="serif" style="font-size:18px">${esc(fk.name)}</div>${fk.dos[0] ? `<div class="fx" style="font-size:13px;color:#6b6255">${esc(fk.dos[0].t)}</div>` : ''}</div>` : ''}
     ${S.areas.map(a => { const lv = areaLevel(a); return `<div class="row" data-area="${a.id}"><span class="dot" style="background:${a.color}"></span>
       <div class="nm"><b>${esc(a.name)}</b><i>${areaSub(a)}</i>${line(lv, a.color)}</div>${lvCell(lv)}</div>`; }).join('')}
     <div style="margin-top:16px"><button data-h="addarea" style="border-style:dashed;color:var(--mut)">+ Nova área</button></div>`;
@@ -2514,6 +2545,7 @@ setTimeout(spPull, 2500);
 setInterval(() => { if (document.visibilityState === 'visible') spPull(); }, 10 * 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') spPull(); });
 
+
 /* ---------- ações ---------- */
 function setLevel(k, v) {
   if (k.level === v) return;
@@ -2554,6 +2586,7 @@ homeEl.addEventListener('click', e => {
     case 'graph': return go({ v: 'graph' });
     case 'sync': return $('#bSync').click();
     case 'review': return go({ v: 'review' });
+    case 'theme': THEME = { auto: 'dark', dark: 'light', light: 'auto' }[THEME]; try { localStorage.setItem('rede-tema', THEME); } catch (e) {} applyTheme(); homeRefresh(); return toast('Tema: ' + themeLabel());
     case 'spconn': return spConnect();
     case 'sppull': spMsg = 'puxando…'; homeRefresh(); return spPull();
     case 'spoff': if (!confirm('Desconectar o Spotify neste aparelho? O histórico já guardado fica.')) return; SP = {}; spSave(); return homeRefresh();
