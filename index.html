@@ -416,6 +416,18 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .two input{width:100%;margin-top:6px;background:rgba(255,255,255,.6);border:1px dashed rgba(0,0,0,.15);font-size:13px;padding:6px 8px}
 #home .x{border:0!important;background:none!important;color:inherit;opacity:.35;padding:0 3px;font-size:12px;cursor:pointer}
 #home .x:hover{opacity:1}
+#home .trick{background:var(--card);border:1px solid var(--ln);border-left:3px solid var(--c,#b8901a);border-radius:6px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+#home .trick:hover{border-color:var(--mut)}
+#home .trick .tt{display:flex;align-items:center;gap:10px}
+#home .trick .tt b{flex:1;font-weight:400;font-size:16.5px}
+#home .trick .td{font-size:14px;color:var(--mut);margin-top:4px;white-space:pre-wrap;user-select:text;line-height:1.5}
+#home .trick.edit{cursor:default}
+#home .trick.edit input{width:100%;font-size:16px;padding:8px 10px;margin-bottom:8px;font-family:Georgia,serif}
+#home .trick.edit textarea{min-height:80px}
+#home .stars{display:inline-flex;gap:1px;flex:none}
+#home .stars i{font-style:normal;font-size:19px;color:var(--ln);cursor:pointer;line-height:1;padding:0 1px;transition:transform .1s}
+#home .stars i.on{color:#e0a920}
+#home .stars i:hover{transform:scale(1.2)}
 #home .hnote{background:var(--card);border:1px solid var(--ln);border-radius:5px;padding:10px 12px;margin-bottom:8px;white-space:pre-wrap;user-select:text;font-size:14.5px}
 #home .hnote .w{display:flex;font-size:11.5px;color:var(--mut);margin-bottom:3px;white-space:normal}
 #home .hnote .w span{flex:1}
@@ -2519,9 +2531,23 @@ function viewSkill() {
     <div id="hLongBox" style="display:none"><textarea id="hLong" placeholder="Conte como você desenvolveu essa habilidade…"></textarea><div style="text-align:right;margin-top:6px"><button class="save" data-h="savelong">Salvar</button></div></div>
     <div class="two"><div class="do"><b>✓ Fazer</b>${k.dos.map(d => `<div class="li"><span>${esc(d.t)}</span><button class="x" data-deldd="dos:${d.id}" title="Tirar">✕</button></div>`).join('')}<input data-adddd="dos" placeholder="+ adicionar (Enter)"></div>
       <div class="dont"><b>✗ Evitar</b>${k.donts.map(d => `<div class="li"><span>${esc(d.t)}</span><button class="x" data-deldd="donts:${d.id}" title="Tirar">✕</button></div>`).join('')}<input data-adddd="donts" placeholder="+ adicionar (Enter)"></div></div>
-    ${notes.map(n => `<div class="hnote"><div class="w"><span>${new Date(n.ts).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="x" data-delnote="${n.id}" title="Apagar">✕</button></div>${esc(n.text)}</div>`).join('')}
+    ${tricksHTML(k)}
+    ${notes.length ? '<div class="sec">Anotações</div>' : ''}${notes.map(n => `<div class="hnote"><div class="w"><span>${new Date(n.ts).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="x" data-delnote="${n.id}" title="Apagar">✕</button></div>${esc(n.text)}</div>`).join('')}
     <div class="sec">Habilidade</div>
     <div class="acts"><button data-h="setfocus">${S.review.focus === k.id ? '★ Tirar do foco' : '☆ Virar foco da semana'}</button><button data-h="rename">Renomear</button><button class="danger" data-h="delskill">Apagar</button></div>`;
+}
+const starRow = (n, key) => `<span class="stars">${[1, 2, 3, 4, 5].map(i => `<i data-star="${key}:${i}" class="${i <= n ? 'on' : ''}" title="${i} estrela${i > 1 ? 's' : ''}">★</i>`).join('')}</span>`;
+function tricksHTML(k) {
+  const T = k.tricks || [], ed = HV.trick;
+  const form = (tr, key) => `<div class="trick edit">
+      <input id="tT" placeholder="Título do truque" value="${esc(tr ? tr.title : '')}">
+      ${starRow(HV.tstars ?? (tr ? tr.stars : 0), key)}<span class="sm" style="margin-left:8px">quão bem você domina</span>
+      <textarea id="tD" placeholder="Como funciona, quando usar, exemplo…">${esc(tr ? tr.desc : '')}</textarea>
+      <div class="acts" style="justify-content:flex-end">${tr ? '<button class="danger" data-h="tdel">Apagar</button>' : ''}<button data-h="tcancel">Cancelar</button><button class="save" data-h="tsave">Salvar</button></div></div>`;
+  const sorted = [...T].sort((a, b) => b.stars - a.stars || b.ts - a.ts);
+  return `<div class="sec">Truques conhecidos${T.length ? ` · ${T.length}` : ''}</div>
+    ${sorted.map(tr => ed === tr.id ? form(tr, 'edit') : `<div class="trick" data-trick="${tr.id}"><div class="tt"><b class="serif">${esc(tr.title)}</b>${starRow(tr.stars, tr.id)}</div>${tr.desc ? `<div class="td">${esc(tr.desc)}</div>` : ''}</div>`).join('')}
+    ${ed === 'new' ? form(null, 'edit') : `<button class="add" data-h="tnew">+ novo truque</button>`}`;
 }
 function viewReview() {
   const wk = Date.now() - 7 * 864e5, areas = S.areas.filter(a => a.skills.length);
@@ -2852,7 +2878,7 @@ homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointerc
 homeEl.addEventListener('contextmenu', e => { if (e.target.closest('#hSeg,[data-rv]')) e.preventDefault(); });
 homeEl.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 homeEl.addEventListener('click', e => {
-  const t = e.target.closest('[data-h],[data-area],[data-skill],[data-lv],[data-delnote],[data-deldd],[data-rv],[data-tab],[data-pk],[data-color],[data-stop]'); if (!t) return;
+  const t = e.target.closest('[data-h],[data-star],[data-trick],[data-area],[data-skill],[data-lv],[data-delnote],[data-deldd],[data-rv],[data-tab],[data-pk],[data-color],[data-stop]'); if (!t) return;
   if (t.dataset.stop) return;
   const [, k] = HV.v === 'skill' ? skillById(HV.skill) : [null, null];
   const a = HV.v === 'area' ? areaById(HV.area) : null;
@@ -2861,6 +2887,13 @@ homeEl.addEventListener('click', e => {
   if (t.dataset.skill) return go({ v: 'skill', skill: t.dataset.skill });
   if (t.dataset.pk) { sheet.skill = t.dataset.pk; return renderHome(); }
   if (t.dataset.color) { a.color = t.dataset.color; save(); return homeRefresh(); }
+  if (t.dataset.star) {
+    const [key, n] = t.dataset.star.split(':');
+    if (key === 'edit') { HV.tstars = +n === HV.tstars ? 0 : +n; t.parentNode.querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i < HV.tstars)); return; }
+    const tr = (k.tricks || []).find(x => x.id === key); if (tr) { tr.stars = tr.stars === +n ? 0 : +n; save(); homeRefresh(); }
+    return;
+  }
+  if (t.dataset.trick) { HV.trick = t.dataset.trick; HV.tstars = undefined; return homeRefresh(); }
   if (t.dataset.lv) { setLevel(k, +t.dataset.lv); save(); homeRefresh(); return toast(`${k.name}: nível ${fmtLv(k.level)}`); }
   if (t.dataset.delnote) { if (!confirm('Apagar essa anotação?')) return; k.notes = k.notes.filter(n => n.id !== t.dataset.delnote); save(); return homeRefresh(); }
   if (t.dataset.deldd) { const [key, id] = t.dataset.deldd.split(':'); k[key] = k[key].filter(d => d.id !== id); save(); return homeRefresh(); }
@@ -2874,6 +2907,16 @@ homeEl.addEventListener('click', e => {
     case 'spconn': return spConnect();
     case 'gskip': e.preventDefault(); S.music.skip = [...new Set([...(S.music.skip || []), t.dataset.q])]; save(); return homeRefresh();
     case 'gunskip': S.music.skip = []; save(); return homeRefresh();
+    case 'tnew': HV.trick = 'new'; HV.tstars = 0; homeRefresh(); return $('#tT').focus();
+    case 'tcancel': HV.trick = null; HV.tstars = undefined; return homeRefresh();
+    case 'tsave': {
+      const title = $('#tT').value.trim(), desc = $('#tD').value.trim(); if (!title) { $('#tT').focus(); return toast('Dá um título pro truque'); }
+      k.tricks = k.tricks || [];
+      if (HV.trick === 'new') k.tricks.push({ id: uid(), ts: Date.now(), title, desc, stars: HV.tstars || 0 });
+      else { const tr = k.tricks.find(x => x.id === HV.trick); if (tr) Object.assign(tr, { title, desc, stars: HV.tstars ?? tr.stars }); }
+      HV.trick = null; HV.tstars = undefined; save(); homeRefresh(); return toast('🪄 Truque salvo');
+    }
+    case 'tdel': { const tr = (k.tricks || []).find(x => x.id === HV.trick); if (!tr || !confirm(`Apagar o truque "${tr.title}"?`)) return; k.tricks = k.tricks.filter(x => x !== tr); HV.trick = null; save(); return homeRefresh(); }
     case 'mrange': musRange = t.dataset.r; return homeRefresh();
     case 'sppull': spMsg = 'puxando…'; homeRefresh(); return spPull();
     case 'spoff': if (!confirm('Desconectar o Spotify neste aparelho? O histórico já guardado fica.')) return; SP = {}; spSave(); return homeRefresh();
