@@ -2531,12 +2531,13 @@ function viewSkill() {
     <div id="hLongBox" style="display:none"><textarea id="hLong" placeholder="Conte como você desenvolveu essa habilidade…"></textarea><div style="text-align:right;margin-top:6px"><button class="save" data-h="savelong">Salvar</button></div></div>
     <div class="two"><div class="do"><b>✓ Fazer</b>${k.dos.map(d => `<div class="li"><span>${esc(d.t)}</span><button class="x" data-deldd="dos:${d.id}" title="Tirar">✕</button></div>`).join('')}<input data-adddd="dos" placeholder="+ adicionar (Enter)"></div>
       <div class="dont"><b>✗ Evitar</b>${k.donts.map(d => `<div class="li"><span>${esc(d.t)}</span><button class="x" data-deldd="donts:${d.id}" title="Tirar">✕</button></div>`).join('')}<input data-adddd="donts" placeholder="+ adicionar (Enter)"></div></div>
-    ${tricksHTML(k)}
-    ${notes.length ? '<div class="sec">Anotações</div>' : ''}${notes.map(n => `<div class="hnote"><div class="w"><span>${new Date(n.ts).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="x" data-delnote="${n.id}" title="Apagar">✕</button></div>${esc(n.text)}</div>`).join('')}
+    ${hasTricks(k) ? tricksHTML(k) + (notes.length ? '<div class="sec">Anotações</div>' : '') : ''}${notes.map(n => `<div class="hnote"><div class="w"><span>${new Date(n.ts).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="x" data-delnote="${n.id}" title="Apagar">✕</button></div>${esc(n.text)}</div>`).join('')}
     <div class="sec">Habilidade</div>
     <div class="acts"><button data-h="setfocus">${S.review.focus === k.id ? '★ Tirar do foco' : '☆ Virar foco da semana'}</button><button data-h="rename">Renomear</button><button class="danger" data-h="delskill">Apagar</button></div>`;
 }
 const starRow = (n, key) => `<span class="stars">${[1, 2, 3, 4, 5].map(i => `<i data-star="${key}:${i}" class="${i <= n ? 'on' : ''}" title="${i} estrela${i > 1 ? 's' : ''}">★</i>`).join('')}</span>`;
+// truques só na habilidade Mágica (ou em uma que já tenha truques)
+const hasTricks = k => deacc(k.name).trim() === 'magica' || (k.tricks || []).length > 0;
 function tricksHTML(k) {
   const T = k.tricks || [], ed = HV.trick;
   const form = (tr, key) => `<div class="trick edit">
