@@ -1166,7 +1166,7 @@ function badge(x, y, txt, v) {
 
 /* ---------- auras dos grupos ---------- */
 const aura = document.createElement('canvas'), actx = aura.getContext('2d');
-const AQ = .25, AURA_R = 70;
+const AQ = .6, AURA_R = 70;
 let groupLabels = [], hoverGroup = null, hoverLabel = false, dropGroup = null;
 function groupShapes(g, m, skip) {
   const pts = g.members.filter(id => id !== skip).map(id => m.get(id)).filter(Boolean).map(p => [sx(p.x), sy(p.y)]);
@@ -1175,11 +1175,24 @@ function groupShapes(g, m, skip) {
     if (l.a === skip || l.b === skip || !g.members.includes(l.a) || !g.members.includes(l.b)) continue;
     const a = m.get(l.a), b = m.get(l.b); if (a && b) segs.push([sx(a.x), sy(a.y), sx(b.x), sy(b.y)]);
   }
-  return { pts, segs, r: AURA_R * cam.z };
+  return { pts, segs, r: Math.max(AURA_R * cam.z, 46 * zs()) };
+}
+// volta lisa em torno do grupo inteiro (envoltória convexa arredondada)
+function hullOf(P) {
+  const pts = [...P].sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (pts.length < 3) return pts;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of pts.reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
 }
 function inGroup(g, x, y, m, skip) {
-  const { pts, segs, r } = groupShapes(g, m || M(), skip);
-  return pts.some(([px, py]) => Math.hypot(px - x, py - y) < r) || segs.some(s => segDist(x, y, ...s) < r * .7);
+  const { pts, r } = groupShapes(g, m || M(), skip); if (!pts.length) return false;
+  const h = hullOf(pts);
+  if (h.some(([px, py]) => Math.hypot(px - x, py - y) < r)) return true;
+  for (let i = 0; i < h.length && h.length > 1; i++) { const a = h[i], b = h[(i + 1) % h.length]; if (segDist(x, y, a[0], a[1], b[0], b[1]) < r) return true; }
+  if (h.length < 3) return false;
+  let pos = 0, neg = 0; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); c > 0 ? pos++ : c < 0 && neg++; }
+  return !pos || !neg;
 }
 const groupAt = (x, y, skip) => { const m = M(); return [...liveGroups()].reverse().find(g => (!skip || !g.members.includes(skip)) && inGroup(g, x, y, m, skip)) || null; };
 const hitLabel = (x, y) => (groupLabels.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).g || null;
@@ -1190,19 +1203,30 @@ function drawAuras(t, m) {
   if (aura.width !== aw || aura.height !== ah) { aura.width = aw; aura.height = ah; }
   for (const g of gs) {
     const { pts, segs, r } = groupShapes(g, m); if (!pts.length) continue;
+    // contorno de marca-texto: a forma do grupo por fora, menos a mesma forma encolhida por dentro = uma faixa
+    const hot = g === hoverGroup || (sel && sel.type === 'g' && sel.id === g.id);
+    const bw = Math.min(r * .45, (hot || g === dropGroup ? 13 : 10) * zs()), gs0 = g.hue * .37;
+    const hl = hullOf(pts);
+    const shape = rr => {
+      actx.lineJoin = 'round'; actx.lineCap = 'round'; actx.lineWidth = 2 * rr; actx.beginPath();
+      if (hl.length === 1) { actx.arc(hl[0][0], hl[0][1], rr, 0, 7); actx.fill(); return; }
+      hl.forEach(([x, y], i) => i ? actx.lineTo(x, y) : actx.moveTo(x, y));
+      if (hl.length > 2) { actx.closePath(); actx.fill(); }
+      actx.stroke();
+    };
     actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, aw, ah);
     actx.setTransform(AQ, 0, 0, AQ, 0, 0);
-    actx.filter = `blur(${Math.max(2, r * AQ * .45)}px)`;
-    actx.fillStyle = actx.strokeStyle = gcol(g, 60);
-    actx.beginPath(); for (const [x, y] of pts) { actx.moveTo(x + r, y); actx.arc(x, y, r, 0, 7); } actx.fill();
-    actx.lineWidth = r * 1.4; actx.lineCap = 'round';
-    actx.beginPath(); for (const q of segs) { actx.moveTo(q[0], q[1]); actx.lineTo(q[2], q[3]); } actx.stroke();
-    actx.filter = 'none';
-    const hot = g === hoverGroup || (sel && sel.type === 'g' && sel.id === g.id);
-    const a = (g === dropGroup ? .46 : hot ? .34 : .23) * (PP.lite ? 1.15 : 1) * (1 + Math.sin(t / 1500 + g.hue) * .1); // mancha de marca-texto
+    actx.fillStyle = actx.strokeStyle = gcol(g, PP.lite ? 58 : 62);
+    shape(r);
+    actx.globalCompositeOperation = 'destination-out'; shape(r - bw); actx.globalCompositeOperation = 'source-over';
+    const a = (g === dropGroup ? .75 : hot ? .62 : .45) * (PP.lite ? 1 : 1.15);
     ctx.save(); ctx.globalAlpha = a; ctx.drawImage(aura, 0, 0, W, H); ctx.restore();
+    if (hot || g === dropGroup) { // por dentro, só um véu bem leve quando em destaque
+      actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, aw, ah); actx.setTransform(AQ, 0, 0, AQ, 0, 0);
+      shape(r - bw * .5); ctx.save(); ctx.globalAlpha = PP.lite ? .08 : .07; ctx.drawImage(aura, 0, 0, W, H); ctx.restore();
+    }
     // nome do grupo
-    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, top = Math.min(...pts.map(p => p[1])) - r * .95;
+    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, top = Math.min(...pts.map(p => p[1])) - r - 12 * zs();
     ctx.save();
     ctx.font = `700 ${Math.round(clamp(21 * zs(), 17, 28))}px ${HAND}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
