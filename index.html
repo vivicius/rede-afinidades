@@ -445,6 +445,20 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home.dark .row:hover{background:linear-gradient(90deg,transparent,#24211d,transparent)}
 #home.dark .seg button.z{border-color:var(--ln)}
 #home .theme{border:0;background:none;color:var(--mut);font-size:13px;padding:2px 6px;cursor:pointer}
+#home .rng{display:flex;gap:4px;margin:4px 0 12px}
+#home .rng a{padding:4px 11px;border-radius:14px;font-size:12.5px;color:var(--mut);cursor:pointer;border:1px solid var(--ln)}
+#home .rng a.on{background:var(--ink);color:var(--pp);border-color:var(--ink)}
+#home .gb{margin-bottom:11px}
+#home .gl{display:flex;justify-content:space-between;font-size:14px}
+#home .gl b{font-weight:600}#home .gl span{font-family:Georgia,serif;font-size:15px}
+#home .gt{height:8px;background:var(--ln);border-radius:4px;margin-top:4px;overflow:hidden}
+#home .gt i{display:block;height:100%;background:var(--c,#c9a227);border-radius:4px}
+#home .ga{font-size:11.5px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .gchips{display:flex;flex-wrap:wrap;gap:4px 12px;line-height:1.6}
+#home .gchips a{color:var(--ink);text-decoration:none;opacity:.85}#home .gchips a:hover{text-decoration:underline;opacity:1}
+#home .idea{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 12px;margin-bottom:6px;background:var(--card);border:1px solid var(--ln);border-left:3px solid var(--c,#c9a227);border-radius:6px;text-decoration:none;color:var(--ink)}
+#home .idea b{font-weight:600;font-size:14.5px}#home .idea span{flex:1;font-size:12.5px;color:var(--mut)}#home .idea em{font-style:normal;font-size:12px;color:var(--mut)}
+#home .idea:hover{border-color:var(--c,#c9a227)}
 @media (max-width:700px){
   #home .wrap{padding:16px 16px 150px}
   #home .two{grid-template-columns:1fr}
@@ -2269,6 +2283,7 @@ function fixupSkills() {
   S.review.log = S.review.log || [];
   S.music = S.music || { plays: [] };
   S.music.plays = S.music.plays || [];
+  S.music.gen = S.music.gen || {};
 }
 fixupSkills();
 { const f0 = fixup; fixup = function () { f0(); fixupSkills(); }; }
@@ -2476,7 +2491,7 @@ async function loadCultura() {
 
 /* ---------- música (Spotify, login direto do site com PKCE) ---------- */
 const SP_ID = '8d7971612b4a4c109dfb201edd64b026', SP_REDIRECT = 'https://vivicius.github.io/rede-afinidades/', SP_KEY = 'rede-spotify';
-const SP_SCOPES = 'user-read-recently-played user-library-read playlist-read-private';
+const SP_SCOPES = 'user-read-recently-played user-library-read playlist-read-private user-top-read';
 let SP = (() => { try { return JSON.parse(localStorage.getItem(SP_KEY)) || {}; } catch (e) { return {}; } })();
 const spSave = () => { try { localStorage.setItem(SP_KEY, JSON.stringify(SP)); } catch (e) {} };
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -2523,8 +2538,119 @@ async function spPull() {
     try { S.music.saved = (await spGet('/me/tracks?limit=1')).total; S.music.playlists = (await spGet('/me/playlists?limit=1')).total; } catch (e) {}
     S.music.at = Date.now(); spMsg = n ? `${n} música${n > 1 ? 's' : ''} nova${n > 1 ? 's' : ''}` : 'nada novo';
     save(); if (!sheet) homeRefresh();
+    await spTop(); await spGenres();
   } catch (e) { spMsg = e.message; if (!sheet) homeRefresh(); }
   spBusy = false;
+}
+/* ---------- gêneros (Spotify + MusicBrainz quando o Spotify não diz) ---------- */
+const GEN_FAM = [
+  ['Sertanejo', /sertanejo|arrocha|modao/], ['Funk BR', /funk (carioca|paulista|mtg|bh|ostentacao|consciente|melody|rj|brasileiro)|brazilian funk|baile funk|brazilian phonk/],
+  ['Pagode e samba', /pagode|samba|axe|choro/], ['Forró e nordeste', /forro|piseiro|brega|xote|baiao|frevo|manguebeat/],
+  ['MPB', /mpb|bossa|tropicalia|brazilian (singer|songwriter)|musica popular|clube da esquina/],
+  ['Rap e hip hop', /rap|hip hop|hip-hop|trap|drill|grime|boom bap/], ['Metal', /metal|djent|deathcore|metalcore/],
+  ['Punk e emo', /punk|emo|hardcore|screamo/], ['Rock', /rock|grunge|shoegaze|britpop|psych|stoner/],
+  ['Indie e alternativo', /indie|alternative|alternativ|bedroom|dream pop|slowcore/],
+  ['Eletrônica', /house|techno|edm|electro|trance|dubstep|drum and bass|dnb|garage|synthwave|electronic|eletronic|phonk|hyperpop|ambient|downtempo|idm|lo-fi|lofi|breakbeat|jungle/],
+  ['R&B e soul', /r&b|rnb|soul|^funk$|motown|disco|quiet storm/], ['Jazz e blues', /jazz|blues|swing|bebop/],
+  ['Clássica e trilhas', /classical|classica|orchestra|soundtrack|score|piano|opera|baroque|video game|vgm|anime|neoclassical|minimalism|trilha/],
+  ['Reggae', /reggae|dub|ska|dancehall/], ['Latina', /reggaeton|latin|cumbia|salsa|bachata|urbano|corrido|bolero/],
+  ['K-pop e J-pop', /k-pop|kpop|j-pop|jpop|j-rock|city pop|vocaloid|korean|japanese/],
+  ['Folk e country', /folk|country|americana|bluegrass|singer-songwriter|cantautor/], ['Gospel', /gospel|worship|christian|adoracao|louvor/],
+  ['Pop', /pop/],
+];
+const GEN_NEXT = {
+  'Rock': [['Post-rock', 'post-rock'], ['Stoner rock', 'stoner rock'], ['Rock BR anos 80', 'rock brasileiro anos 80'], ['Shoegaze', 'shoegaze']],
+  'Indie e alternativo': [['Dream pop', 'dream pop'], ['Math rock', 'math rock'], ['Indie brasileiro', 'indie brasileiro'], ['Art pop', 'art pop']],
+  'Pop': [['Synth-pop', 'synth-pop'], ['City pop', 'city pop'], ['Indie pop', 'indie pop'], ['Nova MPB', 'nova mpb']],
+  'MPB': [['Bossa nova', 'bossa nova'], ['Tropicália', 'tropicalia'], ['Clube da Esquina', 'clube da esquina'], ['Samba-jazz', 'samba jazz']],
+  'Rap e hip hop': [['Jazz rap', 'jazz rap'], ['Boom bap', 'boom bap'], ['Rap nacional anos 90', 'rap nacional anos 90'], ['Neo soul', 'neo soul']],
+  'Eletrônica': [['Ambient', 'ambient'], ['Drum and bass', 'drum and bass'], ['French house', 'french house'], ['Synthwave', 'synthwave']],
+  'Metal': [['Prog metal', 'progressive metal'], ['Post-metal', 'post-metal'], ['Folk metal', 'folk metal'], ['Doom', 'doom metal']],
+  'Punk e emo': [['Post-punk', 'post-punk'], ['Pop punk', 'pop punk'], ['Midwest emo', 'midwest emo'], ['Hardcore melódico', 'melodic hardcore']],
+  'R&B e soul': [['Neo soul', 'neo soul'], ['Funk dos anos 70', '70s funk'], ['Soul brasileiro', 'soul brasileiro'], ['Disco', 'disco']],
+  'Jazz e blues': [['Jazz fusion', 'jazz fusion'], ['Bossa nova', 'bossa nova'], ['Nu jazz', 'nu jazz'], ['Delta blues', 'delta blues']],
+  'Clássica e trilhas': [['Minimalismo', 'minimalism'], ['Neoclássica', 'neoclassical'], ['Trilhas de games', 'video game music'], ['Impressionismo', 'impressionism']],
+  'Sertanejo': [['Moda de viola', 'moda de viola'], ['Sertanejo raiz', 'sertanejo raiz'], ['Country', 'country'], ['Folk', 'folk']],
+  'Funk BR': [['Funk anos 2000', 'funk carioca antigo'], ['Miami bass', 'miami bass'], ['Phonk brasileiro', 'brazilian phonk'], ['Afrobeats', 'afrobeats']],
+  'Pagode e samba': [['Samba-rock', 'samba rock'], ['Samba de raiz', 'samba de raiz'], ['Choro', 'choro'], ['Partido alto', 'partido alto']],
+  'Forró e nordeste': [['Forró pé de serra', 'forro pe de serra'], ['Manguebeat', 'manguebeat'], ['Frevo', 'frevo'], ['Baião', 'baiao']],
+  'Reggae': [['Dub', 'dub'], ['Ska', 'ska'], ['Roots reggae', 'roots reggae'], ['Reggae nacional', 'reggae nacional']],
+  'Latina': [['Cumbia', 'cumbia'], ['Salsa', 'salsa'], ['Latin indie', 'latin indie'], ['Bolero', 'bolero']],
+  'K-pop e J-pop': [['City pop', 'city pop'], ['J-rock', 'j-rock'], ['K-indie', 'k-indie'], ['Shibuya-kei', 'shibuya-kei']],
+  'Folk e country': [['Indie folk', 'indie folk'], ['Americana', 'americana'], ['Bluegrass', 'bluegrass'], ['MPB', 'mpb']],
+  'Gospel': [['Soul', 'soul'], ['Black gospel', 'black gospel'], ['Gospel tradicional', 'southern gospel'], ['Worship acústico', 'acoustic worship']],
+};
+const deacc = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const genFam = g => { const s = deacc(g); for (const [f, re] of GEN_FAM) if (re.test(s)) return f; return 'Outros'; };
+let musRange = 'medium';
+const RANGES = { short: ['4 semanas', 28], medium: ['6 meses', 182], long: ['desde sempre', 1e5] };
+function genReport(range) {
+  const G = S.music.gen || {}, since = Date.now() - RANGES[range][1] * 864e5, w = {};
+  for (const p of S.music.plays) if (p.ts > since && p.aids) p.aids.forEach(id => w[id] = (w[id] || 0) + 1 / p.aids.length);
+  const top = ((S.music.top || {})[range] || '').split(',').filter(Boolean);
+  top.forEach((id, i) => w[id] = (w[id] || 0) + .5 + 3 * (1 - i / top.length));
+  let tot = 0, known = 0, pend = 0; const fam = {}, famA = {}, micro = {}, microA = {};
+  for (const [id, x] of Object.entries(w)) {
+    tot += x; const r = G[id], g = r && r.g || [];
+    if (!r || (!g.length && r.s === 'sp')) pend++;
+    if (!g.length) continue; known += x;
+    const fs = [...new Set(g.map(genFam))];
+    fs.forEach(f => { fam[f] = (fam[f] || 0) + x / fs.length; (famA[f] = famA[f] || []).push([r.n, x]); });
+    g.forEach(m => { const k = deacc(m); micro[k] = (micro[k] || 0) + x / g.length; (microA[k] = microA[k] || []).push(r.n); });
+  }
+  const fams = Object.entries(fam).map(([f, x]) => ({ f, p: x / known, arts: famA[f].sort((a, b) => b[1] - a[1]).map(a => a[0]) })).sort((a, b) => b.p - a.p);
+  const micros = Object.entries(micro).map(([m, x]) => ({ m, p: x / known, arts: [...new Set(microA[m])] })).sort((a, b) => b.p - a.p);
+  return { fams, micros, cov: tot ? known / tot : 0, n: Object.keys(w).length, pend };
+}
+function genIdeas(R) {
+  const have = new Set(R.micros.map(x => x.m)), share = Object.fromEntries(R.fams.map(x => [x.f, x.p])), out = [], seen = new Set();
+  for (const { f } of R.fams.filter(x => x.f !== 'Outros').slice(0, 3))
+    for (const [lab, q] of (GEN_NEXT[f] || [])) {
+      if (have.has(deacc(q)) || seen.has(q) || (genFam(q) !== f && (share[genFam(q)] || 0) > .12)) continue;
+      seen.add(q); out.push({ lab, q, why: `vizinho de ${f}` }); if (out.filter(o => o.why.endsWith(f)).length >= 2) break;
+    }
+  const edges = R.micros.filter(x => x.arts.length === 1 && x.p < .04).slice(0, 4).map(x => ({ lab: x.m, q: x.m, why: `você já provou com ${x.arts[0]}` }));
+  return { next: out.slice(0, 6), edges };
+}
+function genresHTML() {
+  if (!Object.keys(S.music.gen || {}).length && !S.music.top) return SP.access ? '<div class="sec">Gêneros</div><div class="sm">Puxando os gêneros dos artistas…</div>' : '';
+  const R = genReport(musRange), I = genIdeas(R), max = R.fams[0] ? R.fams[0].p : 1;
+  const tabs = Object.entries(RANGES).map(([k, [l]]) => `<a data-h="mrange" data-r="${k}" class="${k === musRange ? 'on' : ''}">${l}</a>`).join('');
+  const sq = q => 'https://open.spotify.com/search/' + encodeURIComponent(q);
+  return `<div class="sec">Gêneros que você mais ouviu</div><div class="rng">${tabs}</div>
+    ${R.fams.length ? `<div class="gbars">${R.fams.slice(0, 10).map(x => `<div class="gb"><div class="gl"><b>${esc(x.f)}</b><span>${Math.round(x.p * 100)}%</span></div><div class="gt"><i style="width:${Math.max(2, x.p / max * 100)}%"></i></div><div class="ga">${esc(x.arts.slice(0, 3).join(' · '))}</div></div>`).join('')}</div>
+    <div class="sm" style="margin-top:8px">Pesa mais quem você ouve mais (histórico + seus top artistas do Spotify). ${R.cov < .95 ? `${Math.round(R.cov * 100)}% do que você ouviu tem gênero conhecido${R.pend ? ` · buscando ${R.pend} artista${R.pend > 1 ? 's' : ''}…` : ''}.` : ''}</div>
+    ${R.micros.length ? `<div class="sec">Os subgêneros</div><div class="gchips">${R.micros.slice(0, 18).map(x => `<a href="${sq(x.m)}" target="_blank" rel="noopener" style="font-size:${(12 + Math.min(8, x.p * 60)).toFixed(1)}px">${esc(x.m)}</a>`).join('')}</div>` : ''}
+    ${I.next.length || I.edges.length ? `<div class="sec">Pra se aventurar</div>
+      ${I.next.map(x => `<a class="idea" href="${sq(x.q)}" target="_blank" rel="noopener"><b>${esc(x.lab)}</b><span>${esc(x.why)}</span><em>abrir no Spotify ↗</em></a>`).join('')}
+      ${I.edges.length ? `<div class="sm" style="margin:12px 0 4px">Beiradas: gêneros que você só experimentou</div>${I.edges.map(x => `<a class="idea" href="${sq(x.q)}" target="_blank" rel="noopener"><b>${esc(x.lab)}</b><span>${esc(x.why)}</span><em>ir mais fundo ↗</em></a>`).join('')}` : ''}` : ''}`
+    : `<div class="rng">${tabs}</div><div class="sm">Ainda sem gêneros nesse período.</div>`}`;
+}
+async function spTop() {
+  if (SP.noTop) return; const T = S.music.top = S.music.top || {}, G = S.music.gen = S.music.gen || {};
+  for (const r of Object.keys(RANGES)) {
+    let j; try { j = await spGet(`/me/top/artists?time_range=${r}_term&limit=50`); } catch (e) { if (/403/.test(e.message)) { SP.noTop = true; spSave(); } return; }
+    T[r] = (j.items || []).map(a => a.id).join(',');
+    for (const a of j.items || []) if (!G[a.id] || !G[a.id].g.length) G[a.id] = { n: a.name, g: a.genres || [], s: 'sp' };
+  }
+}
+async function mbTags(name) {
+  const r = await fetch('https://musicbrainz.org/ws/2/artist/?fmt=json&limit=1&query=' + encodeURIComponent(`artist:"${name}"`));
+  if (!r.ok) throw new Error('mb ' + r.status);
+  const a = ((await r.json()).artists || [])[0];
+  if (!a || a.score < 90) return [];
+  return (a.tags || []).filter(t => t.count > 0).sort((x, y) => y.count - x.count).slice(0, 4).map(t => t.name);
+}
+const nap = ms => new Promise(r => setTimeout(r, ms));
+async function spGenres() {
+  const G = S.music.gen = S.music.gen || {}, names = {};
+  S.music.plays.forEach(p => (p.aids || []).forEach((id, i) => names[id] = names[id] || p.a.split(', ')[i] || ''));
+  const miss = Object.keys(names).filter(id => !G[id]).slice(0, 30);
+  for (const id of miss) { try { const a = await spGet('/artists/' + id); G[id] = { n: a.name, g: a.genres || [], s: 'sp' }; } catch (e) { if (/expirou|desconectado/.test(e.message)) break; } await nap(150); }
+  if (miss.length) { save(); if (!sheet) homeRefresh(); }
+  const blank = Object.keys(G).filter(id => !G[id].g.length && G[id].s === 'sp').slice(0, 15);
+  for (const id of blank) { try { const g = await mbTags(G[id].n); G[id] = { ...G[id], g, s: g.length ? 'mb' : '-' }; } catch (e) { break; } await nap(1100); }
+  if (blank.length) { save(); if (!sheet) homeRefresh(); }
 }
 function musicHTML() {
   const m = musStats();
@@ -2536,6 +2662,7 @@ function musicHTML() {
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5);
   return conn + `<div class="sm">${m.pts.toLocaleString('pt-BR')} pontos (artista = 1 · música = 0,2 · salva = 0,05 · playlist = 0,5)${l.next ? ` · faltam ${l.next} pro nível ${Math.floor(l.lv) + 1}` : ''}</div>
     <div class="stats"><div><b>${m.tracks}</b><span class="sm">músicas</span></div><div><b>${m.artists}</b><span class="sm">artistas</span></div><div><b>${m.newA}</b><span class="sm">artistas novos no mês</span></div><div><b>${S.music.saved ?? '—'}</b><span class="sm">salvas</span></div></div>
+    ${genresHTML()}${SP.noTop && SP.access ? `<div class="sm" style="margin-top:6px">Pra usar seus top artistas nos gêneros, <a data-h="spconn" style="cursor:pointer;text-decoration:underline">reconecte o Spotify</a> (pede uma permissão nova).</div>` : ''}
     ${top.length ? `<div class="sec">Mais ouvidos em 30 dias</div><div class="sm" style="color:var(--ink);line-height:1.8">${top.map(([a, n]) => `${esc(a)} <span class="mut">${n}×</span>`).join(' · ')}</div>` : ''}
     <div class="sec">Tocou recentemente</div>
     ${[...P].reverse().slice(0, 25).map(p => `<div class="row" style="cursor:default">${p.img ? `<img class="poster" style="height:40px" src="${esc(p.img)}" alt="">` : '<span class="poster" style="height:40px">♪</span>'}<div class="nm"><b>${esc(p.t)}</b><i>${esc(p.a)} · ${new Date(p.ts).toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</i></div></div>`).join('')}`;
@@ -2588,6 +2715,7 @@ homeEl.addEventListener('click', e => {
     case 'review': return go({ v: 'review' });
     case 'theme': THEME = { auto: 'dark', dark: 'light', light: 'auto' }[THEME]; try { localStorage.setItem('rede-tema', THEME); } catch (e) {} applyTheme(); homeRefresh(); return toast('Tema: ' + themeLabel());
     case 'spconn': return spConnect();
+    case 'mrange': musRange = t.dataset.r; return homeRefresh();
     case 'sppull': spMsg = 'puxando…'; homeRefresh(); return spPull();
     case 'spoff': if (!confirm('Desconectar o Spotify neste aparelho? O histórico já guardado fica.')) return; SP = {}; spSave(); return homeRefresh();
     case 'anotar': sheet = { skill: S.review.focus && skillById(S.review.focus)[1] ? S.review.focus : null, text: '' }; return renderHome();
