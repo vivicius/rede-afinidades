@@ -2457,6 +2457,9 @@ function fixupSkills() {
     if (!a.color) { const sd = SKILL_SEED.find(x => x.name === a.name); a.color = sd ? sd.color : AREA_COLORS[i % AREA_COLORS.length]; }
     a.skills = a.skills || []; a.skills.forEach(k => { k.notes = k.notes || []; k.hist = k.hist || []; k.dos = k.dos || []; k.donts = k.donts || []; });
   });
+  // Relações e Comunicação viraram uma área só (fica no lugar da Comunicação)
+  { const ar = S.areas.find(x => x.kind === 'rede'), cm = S.areas.find(x => x.kind === 'skills' && x.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim() === 'comunicacao');
+    if (ar && cm) { ar.skills.push(...cm.skills); const i = S.areas.indexOf(cm); S.areas = S.areas.filter(x => x !== ar); S.areas[i] = ar; if (ar.name === 'Relações') ar.name = 'Relações e comunicação'; } }
   // Cultura e Música viraram uma área só
   const ac = S.areas.find(a => a.kind === 'cultura'), am = S.areas.find(a => a.kind === 'musica');
   if (ac && am) { ac.skills.push(...am.skills); S.areas = S.areas.filter(a => a !== am); if (ac.name === 'Cultura') ac.name = 'Cultura e música'; }
