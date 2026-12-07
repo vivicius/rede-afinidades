@@ -2445,8 +2445,7 @@ const SKILL_SEED = [
     ['Disciplina e rotina', ['Fazer a tarefa difícil primeiro', 'Dormir num horário parecido todo dia'], ['Esperar motivação pra começar', 'Rolar o feed antes de começar o dia']],
     ['Lidar com emoções', ['Dar nome ao que está sentindo', 'Respirar fundo antes de responder irritado'], ['Decidir coisa importante com raiva']],
     ['Resolver problemas', ['Quebrar o problema em pedaços pequenos', 'Escrever o problema antes de pedir ajuda'], ['Tentar a mesma coisa várias vezes esperando outro resultado']]] },
-  { name: 'Cultura', icon: '🎬', kind: 'cultura', color: '#c2702e', skills: [] },
-  { name: 'Música', icon: '🎧', kind: 'musica', color: '#b8901a', skills: [] }
+  { name: 'Cultura e música', icon: '🎬', kind: 'cultura', color: '#c2702e', skills: [] }
 ];
 function seedAreas() {
   return SKILL_SEED.map(a => ({ id: uid(), name: a.name, icon: a.icon, kind: a.kind, color: a.color, skills: a.skills.map(([name, dos, donts]) => ({
@@ -2458,6 +2457,10 @@ function fixupSkills() {
     if (!a.color) { const sd = SKILL_SEED.find(x => x.name === a.name); a.color = sd ? sd.color : AREA_COLORS[i % AREA_COLORS.length]; }
     a.skills = a.skills || []; a.skills.forEach(k => { k.notes = k.notes || []; k.hist = k.hist || []; k.dos = k.dos || []; k.donts = k.donts || []; });
   });
+  // Cultura e Música viraram uma área só
+  const ac = S.areas.find(a => a.kind === 'cultura'), am = S.areas.find(a => a.kind === 'musica');
+  if (ac && am) { ac.skills.push(...am.skills); S.areas = S.areas.filter(a => a !== am); if (ac.name === 'Cultura') ac.name = 'Cultura e música'; }
+  else if (am && !ac) { am.kind = 'cultura'; if (am.name === 'Música') am.name = 'Cultura e música'; }
   S.review = S.review || { last: 0, focus: null, log: [] };
   S.review.log = S.review.log || [];
   S.music = S.music || { plays: [] };
@@ -2494,8 +2497,7 @@ function redeScore() {
 }
 function areaLevel(a) {
   const rated = avg(a.skills.filter(k => k.level != null).map(k => k.level));
-  if (a.kind === 'cultura') { const p = cultPoints(); return p == null ? null : levelFromPoints(p).lv; }
-  if (a.kind === 'musica') { const m = musStats(); if (!m) return rated; const l = levelFromPoints(m.pts, MUS_T).lv; return rated == null ? l : (l + rated) / 2; }
+  if (a.kind === 'cultura') { const p = cultPoints(), m = musStats(); return avg([p == null ? null : levelFromPoints(p).lv, m ? levelFromPoints(m.pts, MUS_T).lv : null, rated].filter(x => x != null)); }
   if (a.kind === 'rede') { const r = redeScore(); return rated == null ? r : r == null ? rated : (rated + r) / 2; }
   return rated;
 }
@@ -2573,9 +2575,9 @@ function areaSub(a) {
   if (a.kind === 'cultura') {
     if (!CULT) return SY.token ? 'carregando o diário…' : 'ligue a ☁ pra puxar o diário';
     const l = CULT.lendo && CULT.lendo[0];
-    return l ? `lendo: ${esc(l.titulo)} · ${Math.round((l.percentual || 0) * 100)}%` : `${CULT.entradas.length} no diário`;
+    const last = S.music.plays[S.music.plays.length - 1];
+    return [l ? `lendo: ${esc(l.titulo)} · ${Math.round((l.percentual || 0) * 100)}%` : `${CULT.entradas.length} no diário`, last ? `tocou: ${esc(last.t)}` : ''].filter(Boolean).join(' · ');
   }
-  if (a.kind === 'musica') { const m = musStats(), last = S.music.plays[S.music.plays.length - 1]; if (!m) return SP.access ? 'Spotify conectado · puxando…' : 'toque pra conectar o Spotify'; return last ? `tocou: ${esc(last.t)} · ${esc(last.a)}` : `${m.tracks} músicas`; }
   const n = a.skills.length, sem = a.skills.filter(k => k.level == null).length, last = Math.max(0, ...a.skills.map(lastNote));
   return [`${n} habilidade${n === 1 ? '' : 's'}`, a.kind === 'rede' ? '+ sua rede' : '', sem ? `${sem} sem nota` : '', last ? `última anotação ${ago(last)}` : ''].filter(Boolean).join(' · ');
 }
@@ -2584,10 +2586,9 @@ function viewArea() {
   const lv = areaLevel(a);
   let top = '';
   if (a.kind === 'rede') { const r = redeScore(); top = `<div class="row" data-h="graph"><span class="dot" style="background:${a.color}"></span><div class="nm"><b>Sua rede de pessoas</b><i>média das 8 relações mais fortes · vale metade do nível</i></div>${lvCell(r)}</div>`; }
-  if (a.kind === 'cultura') top = cultHTML();
-  if (a.kind === 'musica') top = musicHTML();
+  if (a.kind === 'cultura') top = cultHTML() + `<div class="sec" style="margin-top:22px">🎧 Música</div>` + musicHTML();
   return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default"><span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a.color};margin-right:8px;vertical-align:middle"></span>${esc(a.name)}</span><span class="lv" style="color:${a.color}">${fmtLv(lv)}</span></div>${line(lv, a.color)}` + top +
-    (a.kind === 'cultura' ? '' : `<div class="sec">Habilidades</div>
+    (a.kind === 'cultura' && !a.skills.length ? '' : `<div class="sec">Habilidades</div>
     ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i${l && Date.now() - l > 14 * 864e5 ? ' style="color:#b45309"' : ''}>${l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div>${lvCell(k.level)}</div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
     <input class="add" id="hNewSkill" placeholder="+ nova habilidade (Enter)">`) + `
     <div class="sec">Área</div>
