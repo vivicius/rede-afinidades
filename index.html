@@ -2591,7 +2591,13 @@ function viewArea() {
   const lv = areaLevel(a);
   let top = '';
   if (a.kind === 'rede') { const r = redeScore(); top = `<div class="row" data-h="graph"><span class="dot" style="background:${a.color}"></span><div class="nm"><b>Sua rede de pessoas</b><i>média das 8 relações mais fortes · vale metade do nível</i></div>${lvCell(r)}</div>`; }
-  if (a.kind === 'cultura') top = musicHTML();
+  if (a.kind === 'cultura') {
+    const m = musStats(), ml = m ? levelFromPoints(m.pts, MUS_T).lv : null, cp = cultPoints(), cl = cp == null ? null : levelFromPoints(cp).lv;
+    const r = (ic, nm, sub, lv, h) => `<div class="row"${h ? ` data-h="${h}"` : ' style="cursor:default"'}><span class="dot" style="background:${a.color}"></span><div class="nm"><b>${ic} ${nm}</b><i>${sub}</i>${line(lv, a.color)}</div>${lvCell(lv)}</div>`;
+    top = r('🎧', 'Música', m ? `${m.tracks} músicas · ${m.artists} artistas` : 'conecte o Spotify', ml, '') +
+      r('📖', 'Diário', CULT ? `${CULT.entradas.length} filmes, séries e livros · abrir` : (SY.token ? 'carregando…' : 'ligue a ☁ pra puxar'), cl, 'diario') +
+      `<div style="height:8px"></div>` + musicHTML();
+  }
   return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default"><span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a.color};margin-right:8px;vertical-align:middle"></span>${esc(a.name)}</span><span class="lv" style="color:${a.color}">${fmtLv(lv)}</span></div>${line(lv, a.color)}` + top +
     (a.kind === 'cultura' && !a.skills.length ? '' : `<div class="sec">Habilidades</div>
     ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i${l && Date.now() - l > 14 * 864e5 ? ' style="color:#b45309"' : ''}>${l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div>${lvCell(k.level)}</div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
@@ -2986,6 +2992,7 @@ homeEl.addEventListener('click', e => {
     case 'graph': return go({ v: 'graph' });
     case 'sync': return $('#bSync').click();
     case 'review': return go({ v: 'review' });
+    case 'diario': return go({ v: 'diario' });
     case 'theme': THEME = { auto: 'dark', dark: 'light', light: 'auto' }[THEME]; try { localStorage.setItem('rede-tema', THEME); } catch (e) {} applyTheme(); homeRefresh(); return toast('Tema: ' + themeLabel());
     case 'spconn': return spConnect();
     case 'gskip': e.preventDefault(); S.music.skip = [...new Set([...(S.music.skip || []), t.dataset.q])]; save(); return homeRefresh();
