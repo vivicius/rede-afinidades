@@ -480,6 +480,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .nbf button[disabled]{opacity:.25;cursor:default}
 #home .pkh{display:flex;align-items:baseline;gap:8px;font-family:'Caveat',cursive;font-weight:700;font-size:23px;line-height:32px;height:32px;color:var(--ink)}
 #home .pkh [data-skill]{cursor:pointer}
+#home .pkh.pke{color:var(--mut);font-weight:500;cursor:pointer;opacity:.75}
 #home .pklv{font-size:18px;font-weight:500;color:var(--mut)}
 #home .pka{margin-left:auto;font-family:system-ui,sans-serif;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:9px;cursor:pointer;line-height:20px}
 #home .pka+.pka{margin-left:0}
@@ -2794,7 +2795,7 @@ function nbPageHTML(P, pg, chs) {
   const head = pg === cc.first ? `<div class="nbk">Capítulo ${ci + 1}${cc.area ? `<span class="nbgr" style="color:${cc.col}">${fmtLv(areaLevel(cc.area))}<small>/10</small></span>` : ''}</div><div class="nbt" style="--cc:${cc.col}">${esc(cc.title)}</div>`
     : pg === cc.notes && cc.skills ? `<div class="nbr"><span style="color:${cc.col}">●</span> Anotações</div>`
     : `<div class="nbr"><span style="color:${cc.col}">●</span> ${esc(cc.title)} <span>· ${P.dos ? 'Dos e Don\'ts' : 'continuação'}</span></div>`;
-  if (P.dos) return head + P.dos.map(k => `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}</span><span class="pklv">${fmtLv(k.level)}/10</span><a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w="dos">+ Do</a><a class="pka no" data-h="pitadd" data-k="${k.id}" data-w="donts">+ Don't</a></div>
+  if (P.dos) return head + P.dos.map(k => !k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}</div><div style="height:12px"></div>` : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}</span><span class="pklv">${fmtLv(k.level)}/10</span><a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w="dos">+ Do</a><a class="pka no" data-h="pitadd" data-k="${k.id}" data-w="donts">+ Don't</a></div>
     <div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`).join('');
   const note = x => `<div class="nbn${x.n.id === HV.jFocus ? ' fresh' : ''}"><div class="jt">${x.em ? `<span class="nbem">${x.em}</span>` : ''}${esc(x.n.text)}</div><div class="jm"><span class="sm">${dayStr(x.n.ts)} · ${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
     ${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}${x.loose ? `<i class="jx" data-h="jdel" data-id="${x.n.id}" title="Apagar">✕</i>` : ''}</div></div>`;
@@ -3369,6 +3370,7 @@ ${fams}`, artGen(r).join(', '));
       else { nn = { id: uid(), ts: Date.now(), text: txt }; S.journal.push(nn); save(); toast('✎ Anotado'); }
       HV.jTxt = ''; HV.jFocus = nn && nn.id; HV.nbDir = 'fr'; return homeRefresh();
     }
+    case 'pkopen': HV.pkOpen = t.dataset.k; return homeRefresh();
     case 'pitadd': case 'pitedit': {
       const [, sk] = skillById(t.dataset.k); if (!sk) return; const w = t.dataset.w, L = sk[w], it = L.find(x => x.id === t.dataset.i), kind = w === 'dos' ? 'Do (✓ fazer)' : "Don't (✕ evitar)";
       const v = prompt(it ? `Editar ${kind} de ${sk.name} (deixe vazio pra apagar):` : `Novo ${kind} pra ${sk.name}:`, it ? it.t : '');
