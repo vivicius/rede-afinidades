@@ -513,6 +513,10 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .pbar{height:3px;background:var(--ln);margin-top:5px;border-radius:2px;overflow:hidden}
 #home .pbar i{display:block;height:100%;background:#c2702e}
 #home .add{width:100%;margin-top:10px;border:0;border-bottom:1px dashed #cfc5b3;border-radius:0;background:transparent;padding:9px 2px}
+#home.gm{display:block;top:auto;height:0;overflow:visible;background:transparent}
+#home.gm .wrap,#home.gm .fab{display:none}
+body.gnav #legend{bottom:72px}body.gnav #toast{bottom:78px}
+body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--pp2);border-top:1px solid var(--ln);display:flex;justify-content:center}
 #home .tabs .in{display:flex;max-width:720px;width:100%;justify-content:space-around}
 #home .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 0 max(10px,env(safe-area-inset-bottom));font-size:11px;color:var(--mut);cursor:pointer;text-decoration:none}
@@ -2679,8 +2683,8 @@ let HV = { v: 'home' }, sheet = null;
 function go(v, push = true) {
   HV = v; sheet = null;
   if (push) history.pushState({ hv: v }, '');
-  if (v.v === 'graph') { homeEl.classList.remove('on'); reheat(.3); }
-  else { homeEl.classList.add('on'); select(null); closeMenu(); renderHome(); homeEl.scrollTop = 0; }
+  if (v.v === 'graph') { homeEl.classList.remove('on'); homeEl.classList.add('gm'); document.body.classList.add('gnav'); renderHome(); reheat(.3); }
+  else { homeEl.classList.remove('gm'); document.body.classList.remove('gnav'); homeEl.classList.add('on'); select(null); closeMenu(); renderHome(); homeEl.scrollTop = 0; }
 }
 addEventListener('popstate', e => go((e.state && e.state.hv) || { v: 'home' }, false));
 history.replaceState({ hv: HV }, '');
@@ -2701,7 +2705,7 @@ function renderHome() {
   const onDiario = v === 'diario';
   homeEl.innerHTML = `<div class="wrap">${v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : v === 'diario' ? viewDiario() : viewMain()}</div>
     ${v !== 'skill' && v !== 'review' && v !== 'diario' ? '<button class="fab" data-h="anotar">✎ Anotar</button>' : ''}
-    <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', false)}${ca ? tab('diario', '☰', 'Diário', onDiario) : ''}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
+    <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', v === 'graph')}${ca ? tab('diario', '☰', 'Diário', onDiario) : ''}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
     ${sheet ? sheetHTML() : ''}`;
   bindHome();
 }
