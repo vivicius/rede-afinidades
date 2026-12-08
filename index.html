@@ -903,8 +903,30 @@ function influenceHTML(p) {
 /* ================= modo anéis ================= */
 // Por padrão a minha ligação com cada pessoa vira anéis em volta dela, sem linhas até o Vini.
 const ringMode = () => S.view !== 'lines';
-const hiddenLink = l => ringMode() && (l.a === CENTER || l.b === CENTER);
-const hiddenNode = p => ringMode() && p.center;
+// grupos minimizados: os membros somem e o grupo vira uma bolha só (g.min, posição g.mx/g.my)
+let HIDE = new Set(), MINI = [], hoverMini = null;
+function calcMin() {
+  MINI = S.groups.filter(g => !g.off && g.min && g.members.some(id => id !== CENTER)); HIDE = new Set();
+  if (!MINI.length) return; const m = M();
+  for (const g of MINI) {
+    for (const id of g.members) if (id !== CENTER) HIDE.add(id);
+    if (g.mx == null) { const ps = g.members.map(id => m.get(id)).filter(p => p && !p.center); g.mx = ps.reduce((s, p) => s + p.x, 0) / ps.length; g.my = ps.reduce((s, p) => s + p.y, 0) / ps.length; }
+  }
+}
+const minOf = id => MINI.find(g => g.members.includes(id));
+const bubR = g => 38 + 6 * Math.sqrt(g.members.filter(id => id !== CENTER).length);
+function toggleMin(g, quiet) {
+  if (!g) return; const m = M();
+  if (!g.min) {
+    const ps = g.members.map(id => m.get(id)).filter(p => p && !p.center); if (!ps.length) return;
+    g.mx = ps.reduce((s, p) => s + p.x, 0) / ps.length; g.my = ps.reduce((s, p) => s + p.y, 0) / ps.length; g.min = true;
+    if (sel && ((sel.type === 'p' && g.members.includes(sel.id)) || (sel.type === 'g' && sel.id === g.id))) select(null);
+  } else g.min = false;
+  calcMin(); save(); reheat(.12); if (menuState) closeMenu();
+  if (!quiet) toast(g.min ? `➖ ${g.name} minimizado · toque duas vezes pra abrir` : `➕ ${g.name} aberto`);
+}
+const hiddenLink = l => (ringMode() && (l.a === CENTER || l.b === CENTER)) || HIDE.has(l.a) || HIDE.has(l.b);
+const hiddenNode = p => (ringMode() && p.center) || HIDE.has(p.id);
 // 0 preto · 1–2 vermelhos · 3 nada · 4–6 verdes · 7 azul · 8–9 azul + dourados · 10 rosa (namorados)
 function ringSpec(v) {
   v = Math.round(v);
@@ -979,6 +1001,7 @@ function clusterOf(P, LS) {
   return new Map(P.map(p => [p.id, f(p.id)]));
 }
 function step() {
+  calcMin();
   const P = S.people.filter(p => !hiddenNode(p)), LS = S.links.filter(l => !hiddenLink(l)), m = M();
   const RM = ringMode(), CL = RM ? clusterOf(P, LS) : null;
   for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
@@ -1044,9 +1067,11 @@ function step() {
       a.vx -= dx / d * f; a.vy -= dy / d * f; b.vx += dx / d * f; b.vy += dy / d * f;
     }
   }
+  // bolhas de grupos minimizados: ninguém fica por cima
+  for (const g of MINI) { const rr = bubR(g) + 38; for (const p of P) { if (p.center) continue; const dx = p.x - g.mx, dy = p.y - g.my, d = Math.hypot(dx, dy) || .1; if (d < rr) { const f = (rr - d) * .08; p.vx += dx / d * f; p.vy += dy / d * f; } } }
   // membros do mesmo grupo se puxam de leve, pra formar ilhas
   for (const g of liveGroups()) {
-    const ms = g.members.map(id => m.get(id)).filter(Boolean); if (ms.length < 2) continue;
+    if (g.min) continue; const ms = g.members.map(id => m.get(id)).filter(p => p && !HIDE.has(p.id)); if (ms.length < 2) continue;
     const gx = ms.reduce((s, p) => s + p.x, 0) / ms.length, gy = ms.reduce((s, p) => s + p.y, 0) / ms.length;
     for (const p of ms) { p.vx += (gx - p.x) * .006; p.vy += (gy - p.y) * .006; }
   }
@@ -1201,10 +1226,10 @@ const aura = document.createElement('canvas'), actx = aura.getContext('2d');
 const AQ = .6, AURA_R = 70;
 let groupLabels = [], hoverGroup = null, hoverLabel = false, dropGroup = null;
 function groupShapes(g, m, skip) {
-  const pts = g.members.filter(id => id !== skip).map(id => m.get(id)).filter(Boolean).map(p => [sx(p.x), sy(p.y)]);
+  const pts = g.members.filter(id => id !== skip && !HIDE.has(id)).map(id => m.get(id)).filter(Boolean).map(p => [sx(p.x), sy(p.y)]);
   const segs = [];
   for (const l of S.links) {
-    if (l.a === skip || l.b === skip || !g.members.includes(l.a) || !g.members.includes(l.b)) continue;
+    if (l.a === skip || l.b === skip || HIDE.has(l.a) || HIDE.has(l.b) || !g.members.includes(l.a) || !g.members.includes(l.b)) continue;
     const a = m.get(l.a), b = m.get(l.b); if (a && b) segs.push([sx(a.x), sy(a.y), sx(b.x), sy(b.y)]);
   }
   return { pts, segs, r: Math.max(AURA_R * cam.z, 46 * zs()) };
@@ -1268,11 +1293,11 @@ function inGroup(g, x, y, m, skip) {
   let pos = 0, neg = 0; for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length], c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); c > 0 ? pos++ : c < 0 && neg++; }
   return !pos || !neg;
 }
-const groupAt = (x, y, skip) => { const m = M(); return [...liveGroups()].reverse().find(g => (!skip || !g.members.includes(skip)) && inGroup(g, x, y, m, skip)) || null; };
+const groupAt = (x, y, skip) => { const m = M(); return [...liveGroups()].reverse().find(g => !g.min && (!skip || !g.members.includes(skip)) && inGroup(g, x, y, m, skip)) || null; };
 const hitLabel = (x, y) => (groupLabels.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) || {}).g || null;
 function drawAuras(t, m) {
   groupLabels = [];
-  const gs = liveGroups().filter(g => g.members.length); if (!gs.length) return;
+  const gs = liveGroups().filter(g => g.members.length && !g.min); if (!gs.length) return;
   for (const g of gs) {
     const { pts, r } = groupShapes(g, m); if (!pts.length) continue;
     const hot = g === hoverGroup || (sel && sel.type === 'g' && sel.id === g.id);
@@ -1299,7 +1324,45 @@ function drawAuras(t, m) {
   }
 }
 
+const hitMini = (x, y) => [...MINI].reverse().find(g => Math.hypot(sx(g.mx) - x, sy(g.my) - y) < bubR(g) * zs() + 4) || null;
+function drawMinis(m) {
+  if (!MINI.length) return;
+  // ligações de fora viram uma linha só até a bolha (mais grossa quanto mais ligações)
+  const agg = new Map();
+  for (const l of S.links) {
+    if (ringMode() && (l.a === CENTER || l.b === CENTER)) continue;
+    const ga = HIDE.has(l.a) ? minOf(l.a) : null, gb = HIDE.has(l.b) ? minOf(l.b) : null;
+    if ((!ga && !gb) || (ga && ga === gb)) continue;
+    const A = ga ? { x: ga.mx, y: ga.my, k: 'g' + ga.id } : m.get(l.a), B = gb ? { x: gb.mx, y: gb.my, k: 'g' + gb.id } : m.get(l.b); if (!A || !B) continue;
+    const ka = A.k || A.id, kb = B.k || B.id, key = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+    (agg.get(key) || agg.set(key, { A, B, n: 0 }).get(key)).n++;
+  }
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = PP.ink;
+  for (const { A, B, n } of agg.values()) {
+    const x1 = sx(A.x), y1 = sy(A.y), x2 = sx(B.x), y2 = sy(B.y), mx = (x1 + x2) / 2 + (y2 - y1) * .04, my = (y1 + y2) / 2 - (x2 - x1) * .04;
+    ctx.globalAlpha = .38; ctx.lineWidth = (1.2 + Math.min(4.5, n * .9)) * zs();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke();
+    if (n > 1) { ctx.globalAlpha = .75; ctx.fillStyle = PP.mut; ctx.font = `${Math.round(clamp(11 * zs(), 10, 14))}px ${TYPE}`; ctx.textAlign = 'center'; ctx.fillText('×' + n, mx, my - 6); }
+  }
+  ctx.restore();
+  for (const g of MINI) {
+    const x = sx(g.mx), y = sy(g.my), r = bubR(g) * zs(), sd = seedOf(g.id) % 97, n = g.members.filter(id => id !== CENTER).length, hot = g === hoverMini;
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (hot) { ctx.fillStyle = PP.hl; blob(x, y, r + 7 * zs(), sd + 2, .05); ctx.fill(); }
+    ctx.fillStyle = gcol(g, PP.lite ? 86 : 24, 1); blob(x, y, r, sd + 1, .035); ctx.fill();
+    // marca-texto em volta, como a borda dos grupos
+    ctx.strokeStyle = gcol(g, PP.lite ? 58 : 62, .55); ctx.lineWidth = 9 * zs(); penLoop(x, y, r + 1, sd + 3, .03, .5); ctx.stroke();
+    ctx.strokeStyle = PP.ink; ctx.lineWidth = 1.8 * zs(); penLoop(x, y, r, sd, .028, .55); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = gcol(g, PP.lite ? 32 : 78, 1); ctx.font = `700 ${Math.round(clamp(19 * zs(), 15, 26))}px ${HAND}`;
+    let nm = g.name; while (ctx.measureText(nm).width > r * 1.85 && nm.length > 3) nm = nm.slice(0, -2) + '…';
+    ctx.fillText(nm, x, y - 6 * zs());
+    ctx.fillStyle = PP.mut; ctx.font = `${Math.round(clamp(12 * zs(), 10, 15))}px ${TYPE}`; ctx.fillText(`${n} pessoa${n > 1 ? 's' : ''}`, x, y + 13 * zs());
+    ctx.restore();
+  }
+}
 function draw(t) {
+  calcMin();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // fundo
   ctx.fillStyle = PP.bg; ctx.fillRect(0, 0, W, H);
@@ -1374,6 +1437,7 @@ function draw(t) {
     ctx.beginPath(); ctx.moveTo(sx(linkFrom.x), sy(linkFrom.y)); ctx.lineTo(tx, ty); ctx.stroke(); ctx.restore();
   }
 
+  drawMinis(m);
   // pessoas
   const rank = p => (p.id === hoverId || (sel && sel.id === p.id)) ? 2 : p.center ? 1 : 0;
   const order = S.people.filter(p => !hiddenNode(p)).sort((a, b) => rank(a) - rank(b));
@@ -1605,7 +1669,9 @@ cv.addEventListener('pointerdown', e => {
   closeMenu();
   const n = hitNode(e.offsetX, e.offsetY);
   down = { x: e.clientX, y: e.clientY, moved: false, node: n, cx: cam.x, cy: cam.y };
-  if (!n && !linkFrom) { const lab = hitLabel(e.offsetX, e.offsetY); if (lab) { const m = M(); down.group = lab; down.gpos = lab.members.map(id => m.get(id)).filter(p => p && !p.center).map(p => [p, p.x, p.y]); } }
+  const mg = !n && !linkFrom ? hitMini(e.offsetX, e.offsetY) : null;
+  if (mg) { const m = M(); down.mini = mg; down.mpos = [mg.mx, mg.my]; down.gpos = mg.members.map(id => m.get(id)).filter(p => p && !p.center).map(p => [p, p.x, p.y]); }
+  else if (!n && !linkFrom) { const lab = hitLabel(e.offsetX, e.offsetY); if (lab) { const m = M(); down.group = lab; down.gpos = lab.members.map(id => m.get(id)).filter(p => p && !p.center).map(p => [p, p.x, p.y]); } }
   if (!linkFrom && n && e.shiftKey) { linkFrom = n; down.linking = true; $('#linkhint').style.display = 'block'; }
   else if (!linkFrom && n) n.fx = true;
   cv.setPointerCapture(e.pointerId);
@@ -1627,6 +1693,7 @@ cv.addEventListener('pointermove', e => {
         if (dropGroup) { h.innerHTML = `Solte pra colocar <b>${esc(down.node.name)}</b> em <b style="color:${gcol(dropGroup, 76)}">${esc(dropGroup.name)}</b>`; h.style.display = 'block'; }
         else h.style.display = 'none';
       }
+      else if (down.mini) { down.mini.mx = down.mpos[0] + dx / cam.z; down.mini.my = down.mpos[1] + dy / cam.z; for (const [p, x0, y0] of down.gpos) { p.x = x0 + dx / cam.z; p.y = y0 + dy / cam.z; } }
       else if (down.group) { for (const [p, x0, y0] of down.gpos) { p.x = x0 + dx / cam.z; p.y = y0 + dy / cam.z; p.fx = true; p._fvx = p._fvy = 0; } }
       else { cam.x = down.cx - dx / cam.z; cam.y = down.cy - dy / cam.z; }
       cv.style.cursor = 'grabbing'; tip.classList.remove('on');
@@ -1636,6 +1703,8 @@ cv.addEventListener('pointermove', e => {
   if (down && linkFrom && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) down.moved = true;
   const n = hitNode(e.offsetX, e.offsetY);
   hoverId = n ? n.id : null;
+  hoverMini = (n || linkFrom) ? null : hitMini(e.offsetX, e.offsetY);
+  if (hoverMini) { hoverEdge = null; hoverGroup = null; hoverLabel = false; cv.style.cursor = 'grab'; tip.classList.remove('on'); return; }
   const lab = (n || linkFrom) ? null : hitLabel(e.offsetX, e.offsetY);
   hoverLabel = !!lab;
   hoverEdge = (n || linkFrom || lab) ? null : hitEdge(e.offsetX, e.offsetY);
@@ -1656,6 +1725,7 @@ cv.addEventListener('pointerup', e => {
       if (down.moved && !dropGroup && performance.now() - (down.lt || 0) < 80) { const k = Math.min(1, 30 / (Math.hypot(down.tvx || 0, down.tvy || 0) || 1)); nd._fvx = (down.tvx || 0) * k; nd._fvy = (down.tvy || 0) * k; }
     } save(); }
     if (down.group) { down.gpos.forEach(([p]) => { p.fx = false; }); if (down.moved) save(); }
+    if (down.mini) { if (down.moved) save(); else { const g = down.mini; down = null; cv.style.cursor = 'default'; openMenu({ kind: 'g', id: g.id }, e.clientX, e.clientY); return; } }
     if (down.node && down.moved && dropGroup) joinGroup(dropGroup, down.node.id);
     dropGroup = null; $('#drophint').style.display = 'none';
     if (!down.moved) {
@@ -1668,11 +1738,12 @@ cv.addEventListener('pointerup', e => {
   down = null; cv.style.cursor = 'default';
 });
 cv.addEventListener('dblclick', e => {
+  const mg = hitMini(e.offsetX, e.offsetY); if (mg) { closeMenu(); return toggleMin(mg); }
   const n = hitNode(e.offsetX, e.offsetY);
   if (n) { select(null); startLink(n); toast(`🔗 Ligando ${n.name}… clique em outra pessoa`); }
   else if (!hitEdge(e.offsetX, e.offsetY)) { const z = clamp(cam.z * 1.8, .15, 4); camT = { x: wx(e.offsetX) + (cam.x - wx(e.offsetX)) * cam.z / z, y: wy(e.offsetY) + (cam.y - wy(e.offsetY)) * cam.z / z, z }; }
 });
-cv.addEventListener('pointerleave', () => { hoverId = null; hoverEdge = null; hoverGroup = null; hoverLabel = false; tip.classList.remove('on'); });
+cv.addEventListener('pointerleave', () => { hoverMini = null; hoverId = null; hoverEdge = null; hoverGroup = null; hoverLabel = false; tip.classList.remove('on'); });
 let wheelLock = null, wheelAcc = 0;
 cv.addEventListener('wheel', e => {
   e.preventDefault(); closeMenu();
@@ -1701,6 +1772,7 @@ cv.addEventListener('wheel', e => {
 }, { passive: false });
 cv.addEventListener('contextmenu', e => {
   e.preventDefault(); if (linkFrom) { endLink(); return; }
+  const mg = hitMini(e.offsetX, e.offsetY); if (mg) return openMenu({ kind: 'g', id: mg.id }, e.clientX, e.clientY);
   const n = hitNode(e.offsetX, e.offsetY), lab = n ? null : hitLabel(e.offsetX, e.offsetY);
   const l = (n || lab) ? null : hitEdge(e.offsetX, e.offsetY), g = lab || ((n || l) ? null : groupAt(e.offsetX, e.offsetY));
   openMenu(n ? { kind: 'p', id: n.id } : g ? { kind: 'g', id: g.id } : l ? { kind: 'l', id: l.id } : { kind: 'bg', wx: wx(e.offsetX), wy: wy(e.offsetY) }, e.clientX, e.clientY);
@@ -1759,6 +1831,7 @@ function personGroupChips(p, toggleMode) {
 /* ================= painel ================= */
 const panel = $('#panel'), drafts = {};
 function select(type, id, fly) {
+  if (type === 'p' && HIDE.has(id)) toggleMin(minOf(id), true);
   if (!sel || sel.id !== id) lookOpen = false;
   sel = type ? { type, id } : null;
   renderPanel();
@@ -1959,6 +2032,7 @@ function renderPanel0() {
         ${others.length ? `<div class="addlink" style="margin-top:8px">${pickBtn('gaddsel', '+ Adicionar pessoa…', others, v => joinGroup(g, v))}</div>` : ''}
         <div class="sub" style="margin-top:10px">Dica: no gráfico, arraste uma pessoa pra dentro da aura pra incluir.</div>
       </section>
+      <button data-act="g-min" data-g="${g.id}" style="margin-bottom:8px">${g.min ? '➕ Maximizar grupo' : '➖ Minimizar grupo'}</button>
       <button class="danger" data-act="g-del" data-g="${g.id}">Desfazer grupo</button>`;
   } else {
     const l = S.links.find(x => x.id === sel.id); if (!l) { sel = null; return renderPanel(); }
@@ -2058,6 +2132,7 @@ function renderMenu() {
     const g = S.groups.find(x => x.id === st.id); if (!g || g.off) return closeMenu();
     h = `<div class="mh"><span class="av" style="background:${gcol(g)}">${esc(initials(g.name) || '?')}</span><span>${g.members.length} pessoas</span></div>
       <div class="ms"><input id="mgname" value="${esc(g.name)}" placeholder="Nome do grupo (Enter)">${swatches(g)}</div>
+      <button class="mb" data-act="g-min" data-g="${g.id}">${g.min ? '➕ Maximizar grupo (mostrar as pessoas)' : '➖ Minimizar grupo (vira uma bolha só)'}</button>
       <button class="mb" data-act="g-open" data-g="${g.id}">📇 Ver / editar membros</button>
       <button class="mb dng" data-act="g-del" data-g="${g.id}">🗑 Desfazer grupo</button>`;
   } else if (st.kind === 'l') {
@@ -2189,6 +2264,7 @@ function onAct(e) {
     case 'gopen': case 'g-open': closeMenu(); select('g', grp.id); break;
     case 'g-new': createGroupWith(p.id); break;
     case 'g-del': deleteGroup(grp); break;
+    case 'g-min': toggleMin(grp); break;
     case 'todo-toggle': { const t = S.todos.find(x => x.id === el.dataset.t); if (t) { t.done = !t.done; t.doneTs = t.done ? Date.now() : null; save(); renderPanel(); if (t.done) toast('✓ Feito'); } break; }
     case 'todo-rm': S.todos = S.todos.filter(x => x.id !== el.dataset.t); save(); renderPanel(); break;
     case 'sug-add': { const x = SUGS.get(el.dataset.k); if (x && addTodo(x.todo, x.person)) { if (x.mine) S.sugMine = S.sugMine.filter(m => m.id !== x.mine); else S.sugHidden.push(x.key); save(); renderPanel(); toast('✓ Foi pro checklist'); } break; }
