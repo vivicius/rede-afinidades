@@ -2757,25 +2757,48 @@ async function spPull() {
 }
 /* ---------- gêneros (Spotify + MusicBrainz quando o Spotify não diz) ---------- */
 const GEN_FAM = [
+  ['', /^(singer-songwriter|cantautor|vocalist|singers?|bandleader|brazil|brazilian|brazilian music|portuguese|latin|aln-sh|gemaplys|jogandofodaci|yun li|pop\/rock|male vocalists|female vocalists|composer)$/],
+  ['Indie BR', /indie brasileiro|brazilian indie|nova mpb|indie br\b|indie paraense|lo-fi brasileiro|dream pop brasileiro/],
+  ['Rap BR', /rap nacional|rap brasileiro|brazilian hip hop|trap brasileiro|brazilian trap|boom bap brasileiro|drill brasileiro|rap nordestino/],
+  ['Soul e samba-rock BR', /samba-rock|samba rock|samba soul|black rio|brazilian soul|soul brasileiro|boogie brasileiro|disco brasileira/],
+  ['Tropicália e vanguarda', /tropicalia|vanguarda paulista|udigrudi|psicodelia nordestina|mpb experimental/],
+  ['Bossa nova', /bossa|samba-jazz|samba jazz|brazilian jazz|jazz brasileiro/],
+  ['Jovem Guarda', /jovem guarda|ie ie ie|ie-ie-ie/],
+  ['Post-rock', /post-rock|post rock|math rock|slowcore/],
+  ['Rock psicodélico e prog', /psych|progressive rock|prog rock|rock progressivo|krautrock|space rock|acid rock|art rock|zeuhl|canterbury|acid folk|zamrock|anatolian rock/],
+  ['Rock BR', /brazilian rock|rock brasileiro|rock nacional|rock rural|rock gaucho|brock|manguebeat|hardcore brasileiro/],
   ['Sertanejo', /sertanejo|arrocha|modao/], ['Funk BR', /funk (carioca|paulista|mtg|bh|ostentacao|consciente|melody|rj|brasileiro)|brazilian funk|baile funk|brazilian phonk/],
   ['Pagode e samba', /pagode|samba|axe|choro/], ['Forró e nordeste', /forro|piseiro|brega|xote|baiao|frevo|manguebeat/],
   ['MPB', /mpb|bossa|tropicalia|brazilian (singer|songwriter)|musica popular|clube da esquina/],
   ['Rap e hip hop', /rap|hip hop|hip-hop|trap|drill|grime|boom bap/], ['Metal', /metal|djent|deathcore|metalcore/],
-  ['Punk e emo', /punk|emo|hardcore|screamo/], ['Rock', /rock|grunge|shoegaze|britpop|psych|stoner/],
+  ['Punk e emo', /punk|\bemo\b|midwest emo|hardcore|screamo/], ['Rock', /rock|grunge|shoegaze|britpop|psych|stoner/],
   ['Indie e alternativo', /indie|alternative|alternativ|bedroom|dream pop|slowcore/],
-  ['Eletrônica', /house|techno|edm|electro|trance|dubstep|drum and bass|dnb|garage|synthwave|electronic|eletronic|phonk|hyperpop|ambient|downtempo|idm|lo-fi|lofi|breakbeat|jungle/],
+  ['Eletrônica', /new age|house|techno|edm|electro|trance|dubstep|drum and bass|dnb|garage|synthwave|electronic|eletronic|phonk|hyperpop|ambient|downtempo|idm|lo-fi|lofi|breakbeat|jungle/],
   ['R&B e soul', /r&b|rnb|soul|^funk$|motown|disco|quiet storm/], ['Jazz e blues', /jazz|blues|swing|bebop/],
-  ['Clássica e trilhas', /classical|classica|orchestra|soundtrack|score|piano|opera|baroque|video game|vgm|anime|neoclassical|minimalism|trilha/],
+  ['Clássica e trilhas', /library music|classical|classica|orchestra|soundtrack|score|piano|opera|baroque|video game|vgm|anime|neoclassical|minimalism|trilha/],
   ['Reggae', /reggae|dub|ska|dancehall/], ['Latina', /reggaeton|latin|cumbia|salsa|bachata|urbano|corrido|bolero/],
   ['K-pop e J-pop', /k-pop|kpop|j-pop|jpop|j-rock|city pop|vocaloid|korean|japanese/],
   ['Folk e country', /folk|country|americana|bluegrass|singer-songwriter|cantautor/], ['Gospel', /gospel|worship|christian|adoracao|louvor/],
-  ['Mundo', /afrobeat|highlife|fado|flamenco|arab|balkan|ethio|desert blues|qawwali|bollywood|mande|andean|klezmer|soukous|world/],
+  ['Mundo', /celtic|afrobeat|highlife|fado|flamenco|arab|balkan|ethio|desert blues|qawwali|bollywood|mande|andean|klezmer|soukous|world/],
   ['Experimental', /experimental|drone|noise|concrete|avant|hauntology|field recording|glitch|minimal wave/],
   ['Pop', /pop/],
 ];
 const deacc = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 // vizinhos de cada família: "Nome|busca" (sem |, a busca é o próprio nome)
+// gêneros escritos à mão: valem mais que os do Spotify/MusicBrainz (que erram muito artista BR)
+const AGEN_RAW = { 'di melo': 'samba soul;brazilian soul;mpb', 'sergio sampaio': 'mpb;rock brasileiro', 'hyldon': 'brazilian soul;mpb', "mart'nalia": 'samba;mpb', 'claudya': 'mpb;brazilian soul', 'los sebosos postizos': 'samba-rock;brazilian soul', 'trio ternura': 'brazilian soul;black rio', 'adoniran barbosa': 'samba', 'ze keti': 'samba', 'seu jorge': 'samba soul;mpb;samba', 'marisa monte': 'mpb', 'elis regina': 'mpb', 'belchior': 'mpb;folk', 'caetano veloso': 'mpb;tropicalia', 'gilberto gil': 'mpb;tropicalia', 'jorge mautner': 'tropicalia;mpb', 'tom ze': 'tropicalia;vanguarda paulista;experimental', 'itamar assumpcao': 'vanguarda paulista;mpb experimental', 'as orquideas do brasil': 'vanguarda paulista', 'catia de franca': 'psicodelia nordestina;mpb;forro', 'luiz gonzaga': 'baiao;forro', 'guilherme lamounier': 'brazilian soul;mpb', 'tim maia': 'brazilian soul;mpb', 'arthur verocai': 'mpb;brazilian soul;jazz', 'novos baianos': 'tropicalia;samba-rock;mpb', 'ney matogrosso': 'mpb;glam rock', 'evinha': 'mpb', 'ellen oleria': 'mpb;rap nacional', 'bebeto': 'samba-rock', 'marina sena': 'nova mpb;pop', 'egberto gismonti': 'brazilian jazz;mpb experimental', 'tom jobim': 'bossa nova;mpb', 'toquinho': 'bossa nova;mpb', 'joao gilberto': 'bossa nova', 'astrud gilberto': 'bossa nova', 'luiz bonfa': 'bossa nova', 'stan getz': 'jazz;bossa nova', 'garoto': 'choro', 'blossom dearie': 'vocal jazz', 'yusef lateef': 'jazz', 'nomade orquestra': 'brazilian jazz;afrobeat', 'piero umiliani': 'library music;jazz;soundtrack', 'baden powell': 'bossa nova;samba-jazz', 'casa das maquinas': 'progressive rock;rock brasileiro', 'o terco': 'progressive rock;rock brasileiro', 'moto perpetuo': 'progressive rock;rock brasileiro', 'os mutantes': 'psychedelic rock;tropicalia;rock brasileiro', 'ave sangria': 'psychedelic rock;rock brasileiro', 'lula cortes': 'psychedelic folk;udigrudi', 'som imaginario': 'progressive rock;mpb', 'secos & molhados': 'glam rock;rock brasileiro;mpb', 'raul seixas': 'rock brasileiro;mpb', 'rita lee': 'rock brasileiro;tropicalia', 'cazuza': 'rock brasileiro;mpb', 'cassia eller': 'rock brasileiro;mpb', 'legiao urbana': 'rock brasileiro;post-punk', 'titas': 'rock brasileiro;punk rock', 'charlie brown jr.': 'rock brasileiro;skate punk', 'chorao': 'rock brasileiro;skate punk', 'skank': 'rock brasileiro;pop rock', 'engenheiros do hawaii': 'rock brasileiro;rock gaucho', 'sa, rodrix & guarabyra': 'rock rural;folk rock', 'planet hemp': 'rap rock;rock brasileiro;rap nacional', 'roberto carlos': 'jovem guarda', 'erasmo carlos': 'jovem guarda;rock brasileiro', 'wanderlea': 'jovem guarda', 'renato e seus blue caps': 'jovem guarda', 'jerry adriani': 'jovem guarda', 'leno e lilian': 'jovem guarda', 'martinha': 'jovem guarda', 'wanderley cardoso': 'jovem guarda', 'golden boys': 'jovem guarda', 'deny e dino': 'jovem guarda', 'o terno': 'indie brasileiro;psychedelic rock', 'rubel': 'indie brasileiro;nova mpb', 'ale sater': 'indie brasileiro', 'daparte': 'indie brasileiro', 'sessa': 'indie brasileiro;tropicalia', 'seu pereira e coletivo 401': 'indie brasileiro;mpb', 'o grilo': 'indie brasileiro;rock brasileiro', 'ana frango eletrico': 'indie brasileiro;mpb;jazz pop', 'jupiter maca': 'psychedelic rock;indie brasileiro;rock gaucho', 'boogarins': 'psychedelic rock;indie brasileiro', 'terno rei': 'indie brasileiro;dream pop brasileiro', 'tim bernardes': 'indie brasileiro;nova mpb', 'bala desejo': 'nova mpb;indie brasileiro', 'los hermanos': 'indie brasileiro;rock brasileiro', 'liniker': 'brazilian soul;mpb', 'francisco, el hombre': 'indie brasileiro', 'vanguart': 'indie brasileiro;folk', 'supercombo': 'indie brasileiro;rock brasileiro', 'carne doce': 'indie brasileiro;psychedelic rock', 'maglore': 'indie brasileiro', 'tagore': 'psychedelic rock;indie brasileiro', 'cidadao instigado': 'psychedelic rock;indie brasileiro', 'apanhador so': 'indie brasileiro', 'ventre': 'indie brasileiro', 'zimbra': 'indie brasileiro', 'jovem dionisio': 'indie brasileiro', 'lagum': 'indie brasileiro;pop', 'silva': 'indie brasileiro;nova mpb', 'ana caetano': 'nova mpb', 'luedji luna': 'nova mpb;brazilian soul', 'e a terra nunca me pareceu tao distante': 'post-rock', 'ruido/mm': 'post-rock', 'macaco bong': 'post-rock;math rock', 'black alien': 'rap nacional', 'kamau': 'rap nacional', 'mano brown': 'rap nacional;brazilian soul', "racionais mc's": 'rap nacional', 'lino krizz': 'rap nacional;r&b', 'fbc': 'rap nacional;miami bass', 'rodrigo ogi': 'rap nacional', 'oreia': 'rap nacional', 'hot e oreia': 'rap nacional', 'dj cia': 'rap nacional', 'marcelo d2': 'rap nacional;samba', 'gabriel o pensador': 'rap nacional', 'fabio brazza': 'rap nacional', 'yago oproprio': 'rap nacional;indie brasileiro', 'kamaitachi': 'rap nacional', 'bk': 'rap nacional', 'sabotage': 'rap nacional', 'yung lixo': 'rap nacional;trap brasileiro', 'criolo': 'rap nacional;mpb', 'djonga': 'rap nacional;trap brasileiro', 'l7nnon': 'rap nacional;trap brasileiro', 'emicida': 'rap nacional;mpb', 'baco exu do blues': 'rap nacional', 'dede santaklaus': 'rap nacional', 'arctic monkeys': 'indie rock;garage rock', 'mother mother': 'indie rock', 'radiohead': 'alternative rock;art rock', 'slint': 'post-rock;math rock', 'explosions in the sky': 'post-rock', 'rakim': 'hip hop;boom bap', 'ja rule': 'hip hop', 'juelz santana': 'hip hop', 'diddy': 'hip hop', 'r. kelly': 'r&b', 'ashanti': 'r&b', 'chris brown': 'r&b', 'mario winans': 'r&b', 'sean paul': 'dancehall', 'enya': 'new age;celtic', 'roxette': 'pop rock', 'toby fox': 'video game;soundtrack', 'steven universe': 'soundtrack', 'yuki chiba': 'japanese hip hop', 'gorillaz': 'alternative rock;trip hop;hip hop', 'doris day': 'traditional pop;vocal jazz' };
+const AGEN = Object.fromEntries(Object.entries(AGEN_RAW).map(([k, v]) => [k, v.split(';')]));
+const artGen = r => (r && AGEN[deacc(r.n || '').trim()]) || (r && r.g) || [];
 const GEN_NEXT_RAW = {
+  'Rock psicodélico e prog': 'Krautrock;Space rock;Psicodelia turca|anatolian rock;Zeuhl;Canterbury|canterbury scene;Prog italiano|rock progressivo italiano;Neo-psicodelia|neo-psychedelia;Zamrock;Acid folk;Heavy psych;Jazz fusion;Psicodelia japonesa|japanese psychedelic rock',
+  'Rock BR': 'Rock gaúcho|rock gaucho;Rock BR anos 80|rock brasileiro anos 80;Manguebeat;Rock rural;Hardcore BR|hardcore brasileiro;Guitarrada paraense|guitarrada;Grunge brasileiro|grunge brasileiro',
+  'Indie BR': 'Nova MPB;Neo-psicodelia brasileira|psicodelia brasileira;Dream pop brasileiro;Emo brasileiro|emo brasileiro;Lo-fi brasileiro;Indie paraense;Post-rock brasileiro|post-rock brasileiro',
+  'Rap BR': 'Boom bap brasileiro;Rap nordestino;Drill brasileiro;Rap nacional anos 90|rap nacional anos 90;Trap BR|trap brasileiro;Hip hop tuga|hip hop portugues;Miami bass',
+  'Soul e samba-rock BR': 'Black Rio|black rio;Samba soul;Samba-rock;Soul brasileiro anos 70|soul brasileiro;Boogie brasileiro;Disco brasileira',
+  'Tropicália e vanguarda': 'Vanguarda paulista;Tropicália|tropicalia;Psicodelia nordestina;Udigrudi;Clube da Esquina;MPB experimental',
+  'Bossa nova': 'Samba-jazz;Bossa nova japonesa|japanese bossa nova;Jazz brasileiro|brazilian jazz;Library music italiana|library music;Choro;Easy listening',
+  'Jovem Guarda': 'Iê-iê-iê|ie ie ie;Surf rock;Beat italiano|italian beat;Yé-yé francês|ye-ye;Merseybeat;Doo-wop;Rockabilly',
+  'Post-rock': 'Math rock;Slowcore;Post-metal;Midwest emo;Post-rock japonês|japanese post-rock;Chamber rock|chamber rock',
   'Rock': 'Post-rock;Stoner rock;Rock BR anos 80|rock brasileiro anos 80;Shoegaze;Krautrock;Rock progressivo|progressive rock;Garage rock;Psicodelia dos anos 60|60s psychedelic rock;Rock argentino|rock nacional argentino;Blues rock;Space rock;Rock japonês|japanese rock;Noise rock;Southern rock',
   'Indie e alternativo': 'Dream pop;Math rock;Indie brasileiro;Art pop;Slowcore;Chamber pop;Lo-fi indie|lo-fi indie;Indie folk;Bedroom pop;Jangle pop;Post-punk revival;Indie latino|latin indie;Sad rock brasileiro|indie triste brasileiro;Twee pop',
   'Pop': 'Synth-pop;City pop;Indie pop;Nova MPB;Hyperpop;Baroque pop;Sophisti-pop;Europop;Dance pop anos 80|80s dance pop;Art pop;French pop|chanson pop;Pop brasileiro anos 80|pop rock brasileiro anos 80;Dream pop;Electropop',
@@ -2810,7 +2833,7 @@ function genReport(range) {
   top.forEach((id, i) => w[id] = (w[id] || 0) + .5 + 3 * (1 - i / top.length));
   let tot = 0, known = 0, pend = 0; const fam = {}, famA = {}, micro = {}, microA = {};
   for (const [id, x] of Object.entries(w)) {
-    tot += x; const r = G[id], g = r && r.g || [];
+    tot += x; const r = G[id], g = artGen(r).filter(t => genFam(t) !== '');
     if (!r || (!g.length && r.s === 'sp')) pend++;
     if (!g.length) continue; known += x;
     const fs = [...new Set(g.map(genFam))];
@@ -2864,6 +2887,7 @@ async function mbTags(name) {
   if (!r.ok) throw new Error('mb ' + r.status);
   const a = ((await r.json()).artists || [])[0];
   if (!a || a.score < 90) return [];
+  try { await nap(1100); const d = await (await fetch(`https://musicbrainz.org/ws/2/artist/${a.id}?fmt=json&inc=genres`)).json(); const gs = (d.genres || []).filter(t => t.count > 0).sort((x, y) => y.count - x.count).slice(0, 4).map(t => t.name); if (gs.length) return gs; } catch (e) {}
   return (a.tags || []).filter(t => t.count > 0).sort((x, y) => y.count - x.count).slice(0, 4).map(t => t.name);
 }
 const nap = ms => new Promise(r => setTimeout(r, ms));
@@ -2873,8 +2897,8 @@ async function spGenres() {
   const miss = Object.keys(names).filter(id => !G[id]).slice(0, 30);
   for (const id of miss) { try { const a = await spGet('/artists/' + id); G[id] = { n: a.name, g: a.genres || [], s: 'sp' }; } catch (e) { if (/expirou|desconectado/.test(e.message)) break; } await nap(150); }
   if (miss.length) { save(); if (!sheet) homeRefresh(); }
-  const blank = Object.keys(G).filter(id => !G[id].g.length && G[id].s === 'sp').slice(0, 15);
-  for (const id of blank) { try { const g = await mbTags(G[id].n); G[id] = { ...G[id], g, s: g.length ? 'mb' : '-' }; } catch (e) { break; } await nap(1100); }
+  const blank = Object.keys(G).filter(id => !G[id].g.length && !AGEN[deacc(G[id].n || '').trim()] && (G[id].s === 'sp' || (G[id].s === '-' && !G[id].r))).slice(0, 15);
+  for (const id of blank) { try { const g = await mbTags(G[id].n); G[id] = { ...G[id], g, s: g.length ? 'mb' : '-', r: G[id].s === '-' ? 1 : 0 }; } catch (e) { break; } await nap(1100); }
   if (blank.length) { save(); if (!sheet) homeRefresh(); }
 }
 function musicHTML() {
