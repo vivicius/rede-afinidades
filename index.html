@@ -500,6 +500,9 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .pit:nth-child(3n){transform:rotate(.8deg)}#home .pit:nth-child(4n){transform:rotate(-.6deg)}
 #home .pit:hover{transform:scale(1.03)}
 #home .jbox{margin:8px 0 6px}
+#home .jfab{position:fixed;right:24px;bottom:84px;z-index:7;padding:12px 20px;border-radius:26px;border:0;background:var(--ink);color:var(--pp);font-weight:700;font-size:15px;box-shadow:0 8px 22px rgba(0,0,0,.28);opacity:0;pointer-events:none;transform:translate(var(--fx,0),var(--fy,-60vh)) scale(.55) rotate(-8deg);transition:transform .65s cubic-bezier(.2,.9,.25,1.12),opacity .3s}
+#home .jfab.show{opacity:1;pointer-events:auto;transform:none}
+#home .jfab:hover{transform:scale(1.05)}
 #home .jbox textarea{width:100%;min-height:70px;box-sizing:border-box}
 #home .jrow{display:flex;gap:8px;margin-top:6px}
 #home .jrow select{flex:1;min-width:0;padding:8px}
@@ -2852,13 +2855,21 @@ function viewDiario() {
     <div class="nb${wide ? ' wide' : ''}">
       <div class="bms"><div class="bmsin">${chs.map((c, i) => `<a class="bm" data-h="nbjump" data-i="${i}" style="--bc:${c.col}">${esc(c.title)}</a>`).join('')}</div></div>
       ${toc}${chs.map(sec).join('')}
-    </div>`;
+    </div><button class="jfab" data-h="jfab">✎ Anotar</button>`;
   if (HV.jFocus) { const id = HV.jFocus; HV.jFocus = null; setTimeout(() => { const el = homeEl.querySelector('.nbn.fresh'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60); }
   return out;
 }
 // marca-página do capítulo que está na tela fica destacado
 homeEl.addEventListener('scroll', () => {
-  if (HV.v !== 'diario') return; const bs = homeEl.querySelectorAll('.bm'); if (!bs.length) return;
+  if (HV.v !== 'diario') return;
+  // caixa de escrever saiu da tela: o botão sai de lá e voa pro canto
+  const fab = homeEl.querySelector('.jfab'), box = homeEl.querySelector('.jbox');
+  if (fab && box) {
+    const br = box.getBoundingClientRect(), show = br.bottom < 40;
+    if (show && !fab.classList.contains('show')) { const fr = fab.getBoundingClientRect(), sb = homeEl.querySelector('[data-h="jsave"]').getBoundingClientRect(); fab.style.setProperty('--fx', (sb.left - fr.left) + 'px'); fab.style.setProperty('--fy', (Math.max(sb.top, -40) - fr.top) + 'px'); fab.getBoundingClientRect(); }
+    fab.classList.toggle('show', show);
+  }
+  const bs = homeEl.querySelectorAll('.bm'); if (!bs.length) return;
   let cur = -1; homeEl.querySelectorAll('.nbch[data-ci]').forEach(s => { if (s.getBoundingClientRect().top < 160) cur = +s.dataset.ci; });
   bs.forEach((b, i) => b.classList.toggle('on', i === cur));
 }, { passive: true });
@@ -3417,6 +3428,7 @@ ${fams}`, artGen(r).join(', '));
       else if (s) L.push({ id: uid(), t: s }); else return;
       save(); return homeRefresh();
     }
+    case 'jfab': { const box = homeEl.querySelector('.jbox'); if (!box) return; const top = box.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - 20; homeEl.scrollTo({ top, behavior: 'smooth' }); setTimeout(() => { if (box.getBoundingClientRect().bottom < 40) homeEl.scrollTop = top; homeEl.dispatchEvent(new Event('scroll')); const ta = $('#hJTxt'); if (ta) ta.focus({ preventScroll: true }); }, 500); return; }
     case 'nbjump': { const el = $('#nbch-' + t.dataset.i); if (el) { const top = el.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - (HV.nbWide ? 10 : 50); homeEl.scrollTo({ top, behavior: 'smooth' }); } return; }
     case 'nbgo': { const p = +t.dataset.p; HV.nbDir = p > (HV.pg || 0) ? 'fr' : 'fl'; HV.pg = p; HV.jTo = undefined; homeRefresh(); return homeEl.querySelector('.nb').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     case 'nbprev': { const p = HV.pg || 0; HV.nbDir = 'fl'; HV.pg = HV.nbWide ? (p <= 1 ? 0 : p - 2) : p - 1; HV.jTo = undefined; return homeRefresh(); }
