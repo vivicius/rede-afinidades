@@ -2788,7 +2788,7 @@ const deacc = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 // gêneros escritos à mão: valem mais que os do Spotify/MusicBrainz (que erram muito artista BR)
 const AGEN_RAW = { 'di melo': 'samba soul;brazilian soul;mpb', 'sergio sampaio': 'mpb;rock brasileiro', 'hyldon': 'brazilian soul;mpb', "mart'nalia": 'samba;mpb', 'claudya': 'mpb;brazilian soul', 'los sebosos postizos': 'samba-rock;brazilian soul', 'trio ternura': 'brazilian soul;black rio', 'adoniran barbosa': 'samba', 'ze keti': 'samba', 'seu jorge': 'samba soul;mpb;samba', 'marisa monte': 'mpb', 'elis regina': 'mpb', 'belchior': 'mpb;folk', 'caetano veloso': 'mpb;tropicalia', 'gilberto gil': 'mpb;tropicalia', 'jorge mautner': 'tropicalia;mpb', 'tom ze': 'tropicalia;vanguarda paulista;experimental', 'itamar assumpcao': 'vanguarda paulista;mpb experimental', 'as orquideas do brasil': 'vanguarda paulista', 'catia de franca': 'psicodelia nordestina;mpb;forro', 'luiz gonzaga': 'baiao;forro', 'guilherme lamounier': 'brazilian soul;mpb', 'tim maia': 'brazilian soul;mpb', 'arthur verocai': 'mpb;brazilian soul;jazz', 'novos baianos': 'tropicalia;samba-rock;mpb', 'ney matogrosso': 'mpb;glam rock', 'evinha': 'mpb', 'ellen oleria': 'mpb;rap nacional', 'bebeto': 'samba-rock', 'marina sena': 'nova mpb;pop', 'egberto gismonti': 'brazilian jazz;mpb experimental', 'tom jobim': 'bossa nova;mpb', 'toquinho': 'bossa nova;mpb', 'joao gilberto': 'bossa nova', 'astrud gilberto': 'bossa nova', 'luiz bonfa': 'bossa nova', 'stan getz': 'jazz;bossa nova', 'garoto': 'choro', 'blossom dearie': 'vocal jazz', 'yusef lateef': 'jazz', 'nomade orquestra': 'brazilian jazz;afrobeat', 'piero umiliani': 'library music;jazz;soundtrack', 'baden powell': 'bossa nova;samba-jazz', 'casa das maquinas': 'progressive rock;rock brasileiro', 'o terco': 'progressive rock;rock brasileiro', 'moto perpetuo': 'progressive rock;rock brasileiro', 'os mutantes': 'psychedelic rock;tropicalia;rock brasileiro', 'ave sangria': 'psychedelic rock;rock brasileiro', 'lula cortes': 'psychedelic folk;udigrudi', 'som imaginario': 'progressive rock;mpb', 'secos & molhados': 'glam rock;rock brasileiro;mpb', 'raul seixas': 'rock brasileiro;mpb', 'rita lee': 'rock brasileiro;tropicalia', 'cazuza': 'rock brasileiro;mpb', 'cassia eller': 'rock brasileiro;mpb', 'legiao urbana': 'rock brasileiro;post-punk', 'titas': 'rock brasileiro;punk rock', 'charlie brown jr.': 'rock brasileiro;skate punk', 'chorao': 'rock brasileiro;skate punk', 'skank': 'rock brasileiro;pop rock', 'engenheiros do hawaii': 'rock brasileiro;rock gaucho', 'sa, rodrix & guarabyra': 'rock rural;folk rock', 'planet hemp': 'rap rock;rock brasileiro;rap nacional', 'roberto carlos': 'jovem guarda', 'erasmo carlos': 'jovem guarda;rock brasileiro', 'wanderlea': 'jovem guarda', 'renato e seus blue caps': 'jovem guarda', 'jerry adriani': 'jovem guarda', 'leno e lilian': 'jovem guarda', 'martinha': 'jovem guarda', 'wanderley cardoso': 'jovem guarda', 'golden boys': 'jovem guarda', 'deny e dino': 'jovem guarda', 'o terno': 'indie brasileiro;psychedelic rock', 'rubel': 'indie brasileiro;nova mpb', 'ale sater': 'indie brasileiro', 'daparte': 'indie brasileiro', 'sessa': 'indie brasileiro;tropicalia', 'seu pereira e coletivo 401': 'indie brasileiro;mpb', 'o grilo': 'indie brasileiro;rock brasileiro', 'ana frango eletrico': 'indie brasileiro;mpb;jazz pop', 'jupiter maca': 'psychedelic rock;indie brasileiro;rock gaucho', 'boogarins': 'psychedelic rock;indie brasileiro', 'terno rei': 'indie brasileiro;dream pop brasileiro', 'tim bernardes': 'indie brasileiro;nova mpb', 'bala desejo': 'nova mpb;indie brasileiro', 'los hermanos': 'indie brasileiro;rock brasileiro', 'liniker': 'brazilian soul;mpb', 'francisco, el hombre': 'indie brasileiro', 'vanguart': 'indie brasileiro;folk', 'supercombo': 'indie brasileiro;rock brasileiro', 'carne doce': 'indie brasileiro;psychedelic rock', 'maglore': 'indie brasileiro', 'tagore': 'psychedelic rock;indie brasileiro', 'cidadao instigado': 'psychedelic rock;indie brasileiro', 'apanhador so': 'indie brasileiro', 'ventre': 'indie brasileiro', 'zimbra': 'indie brasileiro', 'jovem dionisio': 'indie brasileiro', 'lagum': 'indie brasileiro;pop', 'silva': 'indie brasileiro;nova mpb', 'ana caetano': 'nova mpb', 'luedji luna': 'nova mpb;brazilian soul', 'e a terra nunca me pareceu tao distante': 'post-rock', 'ruido/mm': 'post-rock', 'macaco bong': 'post-rock;math rock', 'black alien': 'rap nacional', 'kamau': 'rap nacional', 'mano brown': 'rap nacional;brazilian soul', "racionais mc's": 'rap nacional', 'lino krizz': 'rap nacional;r&b', 'fbc': 'rap nacional;miami bass', 'rodrigo ogi': 'rap nacional', 'oreia': 'rap nacional', 'hot e oreia': 'rap nacional', 'dj cia': 'rap nacional', 'marcelo d2': 'rap nacional;samba', 'gabriel o pensador': 'rap nacional', 'fabio brazza': 'rap nacional', 'yago oproprio': 'rap nacional;indie brasileiro', 'kamaitachi': 'rap nacional', 'bk': 'rap nacional', 'sabotage': 'rap nacional', 'yung lixo': 'rap nacional;trap brasileiro', 'criolo': 'rap nacional;mpb', 'djonga': 'rap nacional;trap brasileiro', 'l7nnon': 'rap nacional;trap brasileiro', 'emicida': 'rap nacional;mpb', 'baco exu do blues': 'rap nacional', 'dede santaklaus': 'rap nacional', 'arctic monkeys': 'indie rock;garage rock', 'mother mother': 'indie rock', 'radiohead': 'alternative rock;art rock', 'slint': 'post-rock;math rock', 'explosions in the sky': 'post-rock', 'rakim': 'hip hop;boom bap', 'ja rule': 'hip hop', 'juelz santana': 'hip hop', 'diddy': 'hip hop', 'r. kelly': 'r&b', 'ashanti': 'r&b', 'chris brown': 'r&b', 'mario winans': 'r&b', 'sean paul': 'dancehall', 'enya': 'new age;celtic', 'roxette': 'pop rock', 'toby fox': 'video game;soundtrack', 'steven universe': 'soundtrack', 'yuki chiba': 'japanese hip hop', 'gorillaz': 'alternative rock;trip hop;hip hop', 'doris day': 'traditional pop;vocal jazz' };
 const AGEN = Object.fromEntries(Object.entries(AGEN_RAW).map(([k, v]) => [k, v.split(';')]));
-const artGen = r => (r && AGEN[deacc(r.n || '').trim()]) || (r && r.g) || [];
+const artGen = r => !r ? [] : (r.s === 'eu' && r.g.length ? r.g : AGEN[deacc(r.n || '').trim()] || r.g || []);
 const GEN_NEXT_RAW = {
   'Rock psicodélico e prog': 'Krautrock;Space rock;Psicodelia turca|anatolian rock;Zeuhl;Canterbury|canterbury scene;Prog italiano|rock progressivo italiano;Neo-psicodelia|neo-psychedelia;Zamrock;Acid folk;Heavy psych;Jazz fusion;Psicodelia japonesa|japanese psychedelic rock',
   'Rock BR': 'Rock gaúcho|rock gaucho;Rock BR anos 80|rock brasileiro anos 80;Manguebeat;Rock rural;Hardcore BR|hardcore brasileiro;Guitarrada paraense|guitarrada;Grunge brasileiro|grunge brasileiro',
@@ -2823,7 +2823,7 @@ const GEN_NEXT_RAW = {
   'Experimental': 'Ambient drone|drone;Noise;Musique concrète|musique concrete;Avant-garde jazz|avant-garde jazz;Minimal wave;Hauntology;Field recordings;Glitch;Post-minimalism|post-minimalism;Free improvisation',
 };
 const GEN_NEXT = Object.fromEntries(Object.entries(GEN_NEXT_RAW).map(([f, s]) => [f, s.split(';').map(x => { const [l, q] = x.split('|'); return [l, q || deacc(l)]; })]));
-const genFam = g => { const s = deacc(g); for (const [f, re] of GEN_FAM) if (re.test(s)) return f; return 'Outros'; };
+const genFam = g => { const s = deacc(g).trim(); const fx = GEN_FAM.find(([f]) => f && deacc(f) === s); if (fx) return fx[0]; for (const [f, re] of GEN_FAM) if (re.test(s)) return f; return 'Outros'; };
 let musRange = 'medium';
 const RANGES = { short: ['4 semanas', 28], medium: ['6 meses', 182], long: ['desde sempre', 1e5] };
 function genReport(range) {
@@ -2831,18 +2831,18 @@ function genReport(range) {
   for (const p of S.music.plays) if (p.ts > since && p.aids) p.aids.forEach(id => w[id] = (w[id] || 0) + 1 / p.aids.length);
   const top = ((S.music.top || {})[range] || '').split(',').filter(Boolean);
   top.forEach((id, i) => w[id] = (w[id] || 0) + .5 + 3 * (1 - i / top.length));
-  let tot = 0, known = 0, pend = 0; const fam = {}, famA = {}, micro = {}, microA = {};
+  let tot = 0, known = 0, pend = 0; const none = [], fam = {}, famA = {}, micro = {}, microA = {};
   for (const [id, x] of Object.entries(w)) {
     tot += x; const r = G[id], g = artGen(r).filter(t => genFam(t) !== '');
     if (!r || (!g.length && r.s === 'sp')) pend++;
-    if (!g.length) continue; known += x;
+    if (!g.length) { if (r && r.s !== 'sp') none.push([r.n, id, x]); continue; } known += x;
     const fs = [...new Set(g.map(genFam))];
     fs.forEach(f => { fam[f] = (fam[f] || 0) + x / fs.length; (famA[f] = famA[f] || []).push([r.n, x]); });
     g.forEach(m => { const k = deacc(m); micro[k] = (micro[k] || 0) + x / g.length; (microA[k] = microA[k] || []).push(r.n); });
   }
   const fams = Object.entries(fam).map(([f, x]) => ({ f, p: x / known, arts: famA[f].sort((a, b) => b[1] - a[1]).map(a => a[0]) })).sort((a, b) => b.p - a.p);
   const micros = Object.entries(micro).map(([m, x]) => ({ m, p: x / known, arts: [...new Set(microA[m])] })).sort((a, b) => b.p - a.p);
-  return { fams, micros, cov: tot ? known / tot : 0, n: Object.keys(w).length, pend };
+  return { fams, micros, cov: tot ? known / tot : 0, n: Object.keys(w).length, pend, none: none.sort((a, b) => b[2] - a[2]) };
 }
 function genIdeas(R) {
   const have = new Set(R.micros.map(x => x.m)), share = Object.fromEntries(R.fams.map(x => [x.f, x.p])), skip = new Set(S.music.skip || []), seen = new Set();
@@ -2866,6 +2866,8 @@ function genresHTML() {
   return `<div class="sec">Gêneros que você mais ouviu</div><div class="rng">${tabs}</div>
     ${R.fams.length ? `<div class="gbars">${R.fams.slice(0, 10).map(x => `<div class="gb"><div class="gl"><b>${esc(x.f)}</b><span>${Math.round(x.p * 100)}%</span></div><div class="gt"><i style="width:${Math.max(2, x.p / max * 100)}%"></i></div><div class="ga">${esc(x.arts.slice(0, 3).join(' · '))}</div></div>`).join('')}</div>
     <div class="sm" style="margin-top:8px">Pesa mais quem você ouve mais (histórico + seus top artistas do Spotify). ${R.cov < .95 ? `${Math.round(R.cov * 100)}% do que você ouviu tem gênero conhecido${R.pend ? ` · buscando ${R.pend} artista${R.pend > 1 ? 's' : ''}…` : ''}.` : ''}</div>
+    ${R.none.length ? `<div class="sm" style="margin-top:6px">Sem gênero (toque pra definir): ${R.none.slice(0, 12).map(([n, id]) => `<a data-h="gfix" data-id="${id}" style="cursor:pointer;text-decoration:underline">${esc(n)}</a>`).join(' · ')}</div>` : ''}
+    <div class="sm" style="margin-top:4px"><a data-h="gfix" style="cursor:pointer;text-decoration:underline">corrigir o gênero de um artista</a></div>
     ${R.micros.length ? `<div class="sec">Os subgêneros</div><div class="gchips">${R.micros.slice(0, 18).map(x => `<a href="${sq(x.m)}" target="_blank" rel="noopener" style="font-size:${(12 + Math.min(8, x.p * 60)).toFixed(1)}px">${esc(x.m)}</a>`).join('')}</div>` : ''}
     ${I.next.length || I.jump.length || I.edges.length ? `<div class="sec">Pra se aventurar</div>
       ${I.next.map(x => idea(x, 'abrir no Spotify ↗')).join('')}
@@ -2886,9 +2888,30 @@ async function mbTags(name) {
   const r = await fetch('https://musicbrainz.org/ws/2/artist/?fmt=json&limit=1&query=' + encodeURIComponent(`artist:"${name}"`));
   if (!r.ok) throw new Error('mb ' + r.status);
   const a = ((await r.json()).artists || [])[0];
-  if (!a || a.score < 90) return [];
-  try { await nap(1100); const d = await (await fetch(`https://musicbrainz.org/ws/2/artist/${a.id}?fmt=json&inc=genres`)).json(); const gs = (d.genres || []).filter(t => t.count > 0).sort((x, y) => y.count - x.count).slice(0, 4).map(t => t.name); if (gs.length) return gs; } catch (e) {}
-  return (a.tags || []).filter(t => t.count > 0).sort((x, y) => y.count - x.count).slice(0, 4).map(t => t.name);
+  if (!a || a.score < 90) return { g: [], br: false };
+  const br = a.country === 'BR' || /brazil|brasil/i.test((a.area && a.area.name) || '') || /brazil|brasil/i.test((a['begin-area'] && a['begin-area'].name) || '');
+  try { await nap(1100); const d = await (await fetch(`https://musicbrainz.org/ws/2/artist/${a.id}?fmt=json&inc=genres`)).json(); const gs = (d.genres || []).filter(t => t.count > 0).sort((x, y) => y.count - x.count).slice(0, 4).map(t => t.name); if (gs.length) return { g: gs, br }; } catch (e) {}
+  return { g: (a.tags || []).filter(t => t.count > 0).sort((x, y) => y.count - x.count).slice(0, 4).map(t => t.name), br };
+}
+// Wikidata: grátis, sem chave; conhece bastante artista BR que o MusicBrainz não conhece
+async function wdGenres(name) {
+  const L = JSON.stringify(name);
+  const q = `SELECT ?gl ?br WHERE { { ?a rdfs:label ${L}@pt } UNION { ?a rdfs:label ${L}@en } VALUES ?t { wd:Q5 wd:Q215380 wd:Q5741069 wd:Q2088357 } ?a wdt:P31 ?t . OPTIONAL { ?a wdt:P136 ?g . ?g rdfs:label ?gl FILTER(lang(?gl) = "en") } OPTIONAL { ?a wdt:P27|wdt:P495|wdt:P740/wdt:P17 wd:Q155 . BIND(1 AS ?br) } } LIMIT 20`;
+  const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } });
+  if (!r.ok) throw new Error('wd ' + r.status);
+  const B = (await r.json()).results.bindings;
+  return { g: [...new Set(B.filter(b => b.gl).map(b => b.gl.value.replace(/ music$/, '')))].slice(0, 5), br: B.some(b => b.br) };
+}
+// artista brasileiro: o gênero genérico vira a versão BR
+function brazilize(g) {
+  const out = new Set(g);
+  for (const t of g) { const s = deacc(t);
+    if (/hip.?hop|rap|trap|ragga/.test(s)) out.add('rap nacional');
+    else if (/indie/.test(s)) out.add('indie brasileiro');
+    else if (/^soul$|^funk$|r&b|disco/.test(s)) out.add('brazilian soul');
+    else if (/rock/.test(s) && !/psych|progressive/.test(s)) out.add('rock brasileiro');
+    if (/musica popular brasileira|music of brazil/.test(s)) out.add('mpb'); }
+  return [...out];
 }
 const nap = ms => new Promise(r => setTimeout(r, ms));
 async function spGenres() {
@@ -2897,8 +2920,14 @@ async function spGenres() {
   const miss = Object.keys(names).filter(id => !G[id]).slice(0, 30);
   for (const id of miss) { try { const a = await spGet('/artists/' + id); G[id] = { n: a.name, g: a.genres || [], s: 'sp' }; } catch (e) { if (/expirou|desconectado/.test(e.message)) break; } await nap(150); }
   if (miss.length) { save(); if (!sheet) homeRefresh(); }
-  const blank = Object.keys(G).filter(id => !G[id].g.length && !AGEN[deacc(G[id].n || '').trim()] && (G[id].s === 'sp' || (G[id].s === '-' && !G[id].r))).slice(0, 15);
-  for (const id of blank) { try { const g = await mbTags(G[id].n); G[id] = { ...G[id], g, s: g.length ? 'mb' : '-', r: G[id].s === '-' ? 1 : 0 }; } catch (e) { break; } await nap(1100); }
+  const blank = Object.keys(G).filter(id => !G[id].g.length && !AGEN[deacc(G[id].n || '').trim()] && (G[id].s === 'sp' || (G[id].s === '-' && (G[id].r || 0) < 2))).slice(0, 15);
+  for (const id of blank) {
+    let x = { g: [], br: false }, src = '-';
+    try { x = await mbTags(G[id].n); if (x.g.length) src = 'mb'; } catch (e) {}
+    if (!x.g.length || !x.br) { try { const w = await wdGenres(G[id].n); if (!x.g.length && w.g.length) { x.g = w.g; src = 'wd'; } x.br = x.br || w.br; } catch (e) {} }
+    G[id] = { ...G[id], g: x.br ? brazilize(x.g) : x.g, s: src, r: 2 };
+    await nap(1100);
+  }
   if (blank.length) { save(); if (!sheet) homeRefresh(); }
 }
 function musicHTML() {
@@ -3020,6 +3049,16 @@ homeEl.addEventListener('click', e => {
     case 'theme': THEME = { auto: 'dark', dark: 'light', light: 'auto' }[THEME]; try { localStorage.setItem('rede-tema', THEME); } catch (e) {} applyTheme(); homeRefresh(); return toast('Tema: ' + themeLabel());
     case 'spconn': return spConnect();
     case 'gskip': e.preventDefault(); S.music.skip = [...new Set([...(S.music.skip || []), t.dataset.q])]; save(); return homeRefresh();
+    case 'gfix': {
+      const G = S.music.gen || {}; let id = t.dataset.id;
+      if (!id) { const n = prompt('Qual artista?'); if (!n) return; const k = deacc(n).trim(); id = Object.keys(G).find(i => deacc(G[i].n || '').trim() === k) || Object.keys(G).find(i => deacc(G[i].n || '').includes(k)); if (!id) return toast('Não achei esse artista no que você ouviu'); }
+      const r = G[id], fams = GEN_FAM.map(([f]) => f).filter(Boolean).join(', ');
+      const v = prompt(`Gênero de ${r.n}? Pode ser um destes grupos ou um gênero mais específico, separados por vírgula.
+
+${fams}`, artGen(r).join(', '));
+      if (v == null) return; const g = v.split(',').map(s => s.trim()).filter(Boolean);
+      G[id] = { ...r, g, s: g.length ? 'eu' : '-' , r: 2 }; save(); homeRefresh(); return toast(g.length ? `${r.n}: ${g.map(genFam).filter((x, i, a) => a.indexOf(x) === i).join(', ')}` : `${r.n} sem gênero`);
+    }
     case 'gunskip': S.music.skip = []; save(); return homeRefresh();
     case 'tnew': HV.trick = 'new'; HV.tstars = 0; homeRefresh(); return $('#tT').focus();
     case 'tcancel': HV.trick = null; HV.tstars = undefined; return homeRefresh();
