@@ -438,6 +438,36 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .stp button{width:32px;height:32px;padding:0;font-size:17px;border-radius:50%}
 #home .stp b{min-width:30px;text-align:center;font-family:Georgia,serif;font-size:22px;font-weight:400}
 #home .stp b.ch{color:#2f7a4c}
+#home .nb{position:relative;margin:16px 24px 0 0;background-color:var(--card);border-radius:4px 12px 12px 4px;box-shadow:0 1px 0 var(--ln),0 10px 28px rgba(0,0,0,.10),inset 0 0 0 1px var(--ln);
+  background-image:linear-gradient(90deg,transparent 46px,rgba(214,88,88,.38) 46px,rgba(214,88,88,.38) 47.5px,transparent 47.5px),repeating-linear-gradient(180deg,transparent 0 31px,var(--ln) 31px 32px);background-position:0 0,0 14px}
+#home .nb::before{content:'';position:absolute;left:12px;top:10px;bottom:10px;width:12px;background:radial-gradient(circle at 6px 6px,var(--pp) 4.2px,rgba(0,0,0,.12) 4.8px,transparent 5.4px) 0 0/12px 32px repeat-y}
+#home .nbpage{padding:22px 18px 10px 62px;min-height:60vh;animation:nbIn .28s ease both}
+#home .nbpage.fr{animation-name:nbR}#home .nbpage.fl{animation-name:nbL}
+@keyframes nbIn{from{opacity:0}to{opacity:1}}
+@keyframes nbR{from{opacity:0;transform:translateX(26px) rotateY(-6deg)}to{opacity:1;transform:none}}
+@keyframes nbL{from{opacity:0;transform:translateX(-26px) rotateY(6deg)}to{opacity:1;transform:none}}
+#home .nbt{font-family:'Caveat',cursive;font-weight:700;font-size:36px;line-height:1.1;margin:0 0 14px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--cc,#d65858);text-decoration-thickness:3px;text-underline-offset:6px}
+#home .nbk{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+#home .nbr{font-family:'Caveat',cursive;font-size:20px;color:var(--mut);margin-bottom:8px}#home .nbr span:last-child{font-size:16px;opacity:.75}
+#home .nbg{font-family:'Caveat',cursive;font-weight:700;font-size:24px;margin:14px 0 2px;color:var(--gc);display:inline-block;padding:0 8px;margin-left:-8px;background:linear-gradient(transparent 55%,color-mix(in srgb,var(--gc) 22%,transparent) 55% 90%,transparent 90%)}
+#home .nbg span{font-size:16px;font-weight:500;opacity:.7}
+#home .nbn{padding:8px 0 9px;border-bottom:1px dashed var(--ln)}
+#home .nbn.fresh{animation:nbFresh 1.6s ease}
+@keyframes nbFresh{0%,40%{background:color-mix(in srgb,#ffd84d 35%,transparent)}100%{background:transparent}}
+#home .nbn .jt{white-space:pre-wrap;line-height:1.5;font-size:15px}
+#home .nbe{font-family:'Caveat',cursive;font-size:24px;color:var(--mut);text-align:center;padding:60px 0}
+#home .toc{display:flex;align-items:baseline;gap:8px;padding:7px 0;cursor:pointer;font-family:'Caveat',cursive;font-size:25px;color:var(--ink)}
+#home .toc .tn{font-weight:700;min-width:24px}#home .toc small{font-family:system-ui,sans-serif;font-size:11px;color:var(--mut)}
+#home .toc i{flex:1;border-bottom:2px dotted var(--ln);transform:translateY(-6px)}
+#home .toc b{font-weight:500;font-size:20px;color:var(--mut)}
+#home .toc:hover .tt{text-decoration:underline}
+#home .bms{position:absolute;right:-24px;top:18px;display:flex;flex-direction:column;gap:6px;z-index:1}
+#home .bm{display:block;width:24px;height:62px;border-radius:0 7px 7px 0;background:var(--bc);opacity:.55;cursor:pointer;position:relative;transition:opacity .15s,width .15s,transform .15s;box-shadow:1px 1px 3px rgba(0,0,0,.15)}
+#home .bm span{position:absolute;left:4px;top:6px;bottom:6px;writing-mode:vertical-rl;font-size:10.5px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+#home .bm:hover{opacity:.85}#home .bm.on{opacity:1;width:30px}
+#home .nbf{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 0 14px 46px;color:var(--mut);font-family:'Caveat',cursive;font-size:21px}
+#home .nbf button{width:38px;height:38px;border-radius:50%;padding:0;font-size:22px;line-height:1}
+#home .nbf button[disabled]{opacity:.25;cursor:default}
 #home .jbox{margin:8px 0 6px}
 #home .jbox textarea{width:100%;min-height:70px;box-sizing:border-box}
 #home .jrow{display:flex;gap:8px;margin-top:6px}
@@ -2669,20 +2699,70 @@ function allNotes() {
   for (const n of S.journal) out.push({ n, tag: 'solto', col: '#9a9288', loose: true });
   return out.sort((a, b) => b.n.ts - a.n.ts);
 }
+/* ---------- diário em forma de caderno: capítulos, páginas, sumário e marca-páginas ---------- */
+const NB_CAP = 9; // quanto cabe numa página (anotação curta = 1, longa conta mais)
+const nbU = n => 1 + Math.floor((n.text || '').length / 130);
+const byTs = (a, b) => b.n.ts - a.n.ts;
+function nbChapters() {
+  const chs = [];
+  chs.push({ id: 'solto', title: 'Soltas', col: '#8f8577', to: '', items: S.journal.map(n => ({ n, loose: true })).sort(byTs) });
+  for (const a of S.areas) if (a.skills.length) chs.push({ id: 'a:' + a.id, title: a.name, col: a.color, to: 'k:' + a.skills[0].id, items: a.skills.flatMap(k => k.notes.map(n => ({ n, tag: k.name, skill: k.id }))).sort(byTs) });
+  // pessoas: um bloco por grupo; quem não tem grupo vai pro final
+  const seen = new Set(), items = [];
+  const sect = (title, col, ps) => { const ns = ps.flatMap(p => (p.notes || []).map(n => ({ n, tag: (p.emoji || '👤') + ' ' + p.name, person: p.id }))).sort(byTs); if (ns.length) items.push({ h: title, col }, ...ns); };
+  for (const g of liveGroups().filter(g => g.members.length).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))) {
+    const ps = g.members.map(byId).filter(p => p && !p.center && !seen.has(p.id)); ps.forEach(p => seen.add(p.id)); sect(g.name, gcol(g, 45), ps);
+  }
+  sect('Sem grupo', '#8f8577', S.people.filter(p => !seen.has(p.id)));
+  chs.push({ id: 'pessoas', title: 'Pessoas', col: '#d4537e', to: '', items });
+  chs.push({ id: 'cult', title: 'Filmes, séries e livros', col: '#c2702e', to: '', cult: true });
+  return chs;
+}
+function nbPages() {
+  const chs = nbChapters(), pages = [{ toc: true }];
+  for (const c of chs) {
+    c.first = pages.length; c.count = c.cult ? null : c.items.filter(x => x.n).length;
+    if (c.cult || !c.items.length) { pages.push({ c, items: [] }); c.last = c.first; continue; }
+    let cur = [], u = 0, lastH = null;
+    for (const it of c.items) {
+      const w = it.h ? 1.5 : nbU(it.n);
+      // página cheia (ou título de grupo sozinho no pé da página): vira a página
+      if (cur.length && (u + w > NB_CAP || (it.h && u + w + 1 > NB_CAP))) { pages.push({ c, items: cur }); cur = []; u = 0; if (!it.h && lastH) { cur.push({ ...lastH, cont: true }); u = 1.5; } }
+      if (it.h) lastH = it;
+      cur.push(it); u += w;
+    }
+    pages.push({ c, items: cur }); c.last = pages.length - 1;
+  }
+  return { chs, pages };
+}
 function viewDiario() {
-  const to = HV.jTo || '', all = allNotes(), lim = HV.jLim || 25;
-  const opt = (v, l) => `<option value="${v}" ${to === v ? 'selected' : ''}>${esc(l)}</option>`;
+  const { chs, pages } = nbPages();
+  if (HV.jFocus) { const k = pages.findIndex(p => p.items && p.items.some(x => x.n && x.n.id === HV.jFocus)); if (k >= 0) HV.pg = k; }
+  const pg = HV.pg = clamp(HV.pg || 0, 0, pages.length - 1), P = pages[pg], cc = P.c || null;
+  const to = HV.jTo ?? (cc ? cc.to : ''), opt = (v, l) => `<option value="${v}" ${to === v ? 'selected' : ''}>${esc(l)}</option>`;
   const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const note = x => `<div class="nbn${x.n.id === HV.jFocus ? ' fresh' : ''}"><div class="jt">${esc(x.n.text)}</div><div class="jm"><span class="sm">${dayStr(x.n.ts)} · ${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+    ${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}${x.loose ? `<i class="jx" data-h="jdel" data-id="${x.n.id}" title="Apagar">✕</i>` : ''}</div></div>`;
+  let body;
+  if (P.toc) body = `<div class="nbt">Sumário</div>` + chs.map((c, i) => `<a class="toc" data-h="nbgo" data-p="${c.first}"><span class="tn" style="color:${c.col}">${i + 1}.</span><span class="tt">${esc(c.title)}${c.count ? ` <small>${c.count}</small>` : ''}</span><i></i><b>${c.first}</b></a>`).join('')
+    + `<div class="sm" style="margin-top:18px">${chs.reduce((s, c) => s + (c.count || 0), 0)} anotações · ${pages.length - 1} páginas</div>`;
+  else {
+    const ci = chs.indexOf(cc);
+    body = (pg === cc.first ? `<div class="nbk">Capítulo ${ci + 1}</div><div class="nbt" style="--cc:${cc.col}">${esc(cc.title)}</div>` : `<div class="nbr"><span style="color:${cc.col}">●</span> ${esc(cc.title)} <span>· continuação</span></div>`)
+      + (cc.cult ? cultHTML() : P.items.length ? P.items.map(x => x.h ? `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}${x.cont ? ' <span>(continuação)</span>' : ''}</div>` : note(x)).join('') : `<div class="nbe">página em branco<br><span class="sm">escreva lá em cima pra começar este capítulo</span></div>`);
+  }
+  HV.jFocus = null;
+  const dir = HV.nbDir || ''; HV.nbDir = '';
   return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
     <div class="jbox"><textarea id="hJTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(HV.jTxt || '')}</textarea>
       <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
         ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
         <button class="save" data-h="jsave">Anotar</button></div></div>
-    <div class="sec">Anotações <span class="sm">${all.length}</span></div>
-    ${all.slice(0, lim).map(x => `<div class="jn"><div class="jt">${esc(x.n.text)}</div><div class="jm"><span class="sm">${dayStr(x.n.ts)} · ${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
-      <span class="jtag" style="--tc:${x.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>${x.loose ? `<i class="jx" data-h="jdel" data-id="${x.n.id}" title="Apagar">✕</i>` : ''}</div></div>`).join('') || '<div class="sm" style="padding:8px 0">nenhuma anotação ainda</div>'}
-    ${all.length > lim ? `<div style="text-align:center;margin:8px 0"><button data-h="jmore">ver mais ${Math.min(25, all.length - lim)}</button></div>` : ''}
-    <div class="sec" style="margin-top:26px">Filmes, séries e livros</div>` + cultHTML();
+    <div class="nb">
+      <div class="bms">${chs.map(c => `<a class="bm${cc === c ? ' on' : ''}" data-h="nbgo" data-p="${c.first}" style="--bc:${c.col}" title="${esc(c.title)}"><span>${esc(c.title)}</span></a>`).join('')}</div>
+      <div class="nbpage ${dir}" id="nbPage">${body}</div>
+      <div class="nbf"><button data-h="nbprev" ${pg ? '' : 'disabled'} title="Página anterior (←)">‹</button><span>${pg === 0 ? 'sumário' : `p. ${pg} de ${pages.length - 1}`}</span><button data-h="nbnext" ${pg < pages.length - 1 ? '' : 'disabled'} title="Próxima página (→)">›</button></div>
+    </div>`;
 }
 function areaSub(a) {
   if (a.kind === 'cultura') {
@@ -3125,6 +3205,16 @@ const holdEnd = () => {
 homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointercancel', holdEnd);
 homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; });
 homeEl.addEventListener('change', e => { if (e.target.id === 'hJTo') HV.jTo = e.target.value; });
+addEventListener('keydown', e => {
+  if (!homeEl.classList.contains('on') || HV.v !== 'diario' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const b = e.key === 'ArrowLeft' ? 'nbprev' : e.key === 'ArrowRight' ? 'nbnext' : null; const el = b && homeEl.querySelector(`[data-h="${b}"]:not([disabled])`); if (el) { e.preventDefault(); el.click(); }
+});
+let nbSw = null;
+homeEl.addEventListener('touchstart', e => { nbSw = e.target.closest('#nbPage') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+homeEl.addEventListener('touchend', e => {
+  if (!nbSw) return; const t = e.changedTouches[0], dx = t.clientX - nbSw.x, dy = t.clientY - nbSw.y; nbSw = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) { const el = homeEl.querySelector(`[data-h="${dx < 0 ? 'nbnext' : 'nbprev'}"]:not([disabled])`); if (el) el.click(); }
+});
 homeEl.addEventListener('contextmenu', e => { if (e.target.closest('#hSeg,[data-rv]')) e.preventDefault(); });
 homeEl.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 homeEl.addEventListener('click', e => {
@@ -3203,12 +3293,15 @@ ${fams}`, artGen(r).join(', '));
     case 'jsave': {
       const ta = $('#hJTxt'), txt = (ta ? ta.value : '').trim(), to = ($('#hJTo') || {}).value || '';
       if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); }
-      if (to.startsWith('k:')) { const [, sk] = skillById(to.slice(2)); if (!sk) return; addSkillNote(sk, txt); toast(`✎ Anotado em ${sk.name}`); }
-      else if (to.startsWith('p:')) { const p = byId(to.slice(2)); if (!p) return; p.notes.push({ id: uid(), ts: Date.now(), text: txt }); save(); toast(`✎ Anotado em ${p.name}`); }
-      else { S.journal.push({ id: uid(), ts: Date.now(), text: txt }); save(); toast('✎ Anotado'); }
-      HV.jTxt = ''; return homeRefresh();
+      let nn;
+      if (to.startsWith('k:')) { const [, sk] = skillById(to.slice(2)); if (!sk) return; addSkillNote(sk, txt); nn = sk.notes[sk.notes.length - 1]; toast(`✎ Anotado em ${sk.name}`); }
+      else if (to.startsWith('p:')) { const p = byId(to.slice(2)); if (!p) return; nn = { id: uid(), ts: Date.now(), text: txt }; p.notes.push(nn); save(); toast(`✎ Anotado em ${p.name}`); }
+      else { nn = { id: uid(), ts: Date.now(), text: txt }; S.journal.push(nn); save(); toast('✎ Anotado'); }
+      HV.jTxt = ''; HV.jFocus = nn && nn.id; HV.nbDir = 'fr'; return homeRefresh();
     }
-    case 'jmore': HV.jLim = (HV.jLim || 25) + 25; return homeRefresh();
+    case 'nbgo': { const p = +t.dataset.p; HV.nbDir = p > (HV.pg || 0) ? 'fr' : 'fl'; HV.pg = p; HV.jTo = undefined; homeRefresh(); return homeEl.querySelector('.nb').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    case 'nbprev': HV.nbDir = 'fl'; HV.pg = (HV.pg || 0) - 1; HV.jTo = undefined; return homeRefresh();
+    case 'nbnext': HV.nbDir = 'fr'; HV.pg = (HV.pg || 0) + 1; HV.jTo = undefined; return homeRefresh();
     case 'jdel': if (!confirm('Apagar esta anotação?')) return; S.journal = S.journal.filter(n => n.id !== t.dataset.id); save(); return homeRefresh();
     case 'donereview': {
       const changes = [];
