@@ -469,8 +469,13 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .toc i{flex:1;border-bottom:2px dotted var(--ln);transform:translateY(-8px)}
 #home .toc b{font-weight:500;font-size:20px;color:var(--mut)}
 #home .toc:hover .tt{text-decoration:underline}
-#home .bms{display:flex;gap:4px;overflow-x:auto;padding:0 6px 0 50px;margin:0 0 -1px;scrollbar-width:none}
-#home .nb.wide .bms{position:absolute;left:100%;top:22px;flex-direction:column;overflow:visible;padding:0;margin:0;gap:6px;z-index:1}
+#home .bms{position:sticky;top:0;z-index:2;background:var(--pp)}
+#home .bmsin{display:flex;gap:4px;overflow-x:auto;padding:6px 6px 0 50px;scrollbar-width:none}
+#home .nb.wide .bms{position:absolute;left:100%;top:0;bottom:0;background:none}
+#home .nb.wide .bmsin{position:sticky;top:16px;flex-direction:column;overflow:visible;padding:22px 0 0;gap:6px}
+#home .nbch{display:grid;border-top:2px dashed var(--ln)}#home .nbch:first-of-type{border-top:0}
+#home .nb.wide .nbch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#home .nb.wide .nbpage.full{grid-column:1/-1}
+#home .nbch .nbpage{min-height:0}
 #home .bm{flex:none;display:block;padding:6px 11px 5px;border-radius:8px 8px 0 0;background:var(--bc);opacity:.55;cursor:pointer;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.3);transition:opacity .15s,transform .15s}
 #home .nb.wide .bm{border-radius:0 8px 8px 0;padding:7px 14px 7px 10px;box-shadow:1px 1px 3px rgba(0,0,0,.15)}
 #home .nb.wide .bm.on{transform:translateX(6px)}
@@ -479,7 +484,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .nbf button{width:38px;height:38px;border-radius:50%;padding:0;font-size:22px;line-height:1}
 #home .nbf button[disabled]{opacity:.25;cursor:default}
 #home .pkh{display:flex;align-items:baseline;gap:8px;font-family:'Caveat',cursive;font-weight:700;font-size:23px;line-height:32px;height:32px;color:var(--ink)}
-#home .pkh [data-skill]{cursor:pointer}
+#home .pkh [data-skill]{cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#home .pkh .pka,#home .pkh .pklv{flex:none}
 #home .pkh.pke{color:var(--mut);font-weight:500;cursor:pointer;opacity:.75}
 #home .pklv{font-size:18px;font-weight:500;color:var(--mut)}
 #home .pka{margin-left:auto;font-family:system-ui,sans-serif;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:9px;cursor:pointer;line-height:20px}
@@ -2802,28 +2807,43 @@ function nbPageHTML(P, pg, chs) {
   return head + (cc.cult ? cultHTML() : P.items.length ? P.items.map(x => x.h ? `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}${x.cont ? ' <span>(continuação)</span>' : ''}</div>` : note(x)).join('') : `<div class="nbe">página em branco<br><span class="sm">escreva lá em cima pra começar</span></div>`);
 }
 function viewDiario() {
-  const wide = HV.nbWide = nbWide(), { chs, pages } = nbPages(wide); HV.nbN = pages.length - 1;
-  if (HV.jFocus) { const k = pages.findIndex(p => p.items && p.items.some(x => x.n && x.n.id === HV.jFocus)); if (k >= 0) HV.pg = k; }
-  let pg = clamp(HV.pg || 0, 0, pages.length - 1); if (wide && pg > 0 && pg % 2 === 0) pg--; HV.pg = pg;
-  const L = pages[pg], R = wide && pg > 0 ? pages[pg + 1] : null, cc = (L && L.c) || (R && R.c) || null;
-  const to = HV.jTo ?? (cc ? cc.to : ''), opt = (v, l) => `<option value="${v}" ${to === v ? 'selected' : ''}>${esc(l)}</option>`;
+  // caderno contínuo: todos os capítulos um embaixo do outro (é só rolar)
+  const wide = HV.nbWide = nbWide(), chs = nbChapters(), to = HV.jTo ?? '';
+  const opt = (v, l) => `<option value="${v}" ${to === v ? 'selected' : ''}>${esc(l)}</option>`;
   const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-  const dir = HV.nbDir || ''; HV.nbDir = '';
-  const left = nbPageHTML(L, pg, chs), right = wide ? (pg === 0 ? `<div class="nbcover">Diário<br><span>${esc((byId(CENTER) || {}).name || '')}</span></div>` : nbPageHTML(R, pg + 1, chs)) : '';
-  HV.jFocus = null;
-  const last = pages.length - 1, hasNext = wide ? (pg === 0 ? last >= 1 : pg + 2 <= last) : pg < last;
-  const lab = pg === 0 ? 'sumário' : wide ? `p. ${pg}${pg + 1 <= last ? '–' + (pg + 1) : ''} de ${last}` : `p. ${pg} de ${last}`;
-  return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
+  const note = (x, cc) => `<div class="nbn${x.n.id === HV.jFocus ? ' fresh' : ''}"><div class="jt">${x.em ? `<span class="nbem">${x.em}</span>` : ''}${esc(x.n.text)}</div><div class="jm"><span class="sm">${dayStr(x.n.ts)} · ${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+    ${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}${x.loose ? `<i class="jx" data-h="jdel" data-id="${x.n.id}" title="Apagar">✕</i>` : ''}</div></div>`;
+  const items = c => c.items.length ? c.items.map(x => x.h ? `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}</div>` : note(x, c)).join('') : `<div class="nbe">nada anotado ainda</div>`;
+  const dos = c => c.skills.map(k => !k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}</div><div style="height:12px"></div>` : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}</span><span class="pklv">${fmtLv(k.level)}/10</span><a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w="dos">+ Do</a><a class="pka no" data-h="pitadd" data-k="${k.id}" data-w="donts">+ Don't</a></div>
+    <div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`).join('');
+  const head = (c, i) => `<div class="nbk">Capítulo ${i + 1}${c.area ? `<span class="nbgr" style="color:${c.col}">${fmtLv(areaLevel(c.area))}<small>/10</small></span>` : ''}</div><div class="nbt" style="--cc:${c.col}">${esc(c.title)}</div>`;
+  const nb = c => c.items.filter(x => x.n).length;
+  const toc = `<div class="nbch" id="nbch-toc"><div class="nbpage"><div class="nbt">Sumário</div>${chs.map((c, i) => `<a class="toc" data-h="nbjump" data-i="${i}"><span class="tn" style="color:${c.col}">${i + 1}.</span><span class="tt">${esc(c.title)}${!c.cult && nb(c) ? ` <small>${nb(c)}</small>` : ''}</span>${c.area ? `<span class="tgr">${fmtLv(areaLevel(c.area))}/10</span>` : ''}<i></i></a>`).join('')}</div>${wide ? `<div class="nbpage r"><div class="nbcover">Diário<br><span>${esc((byId(CENTER) || {}).name || '')}</span></div></div>` : ''}</div>`;
+  const sec = (c, i) => {
+    let body;
+    if (c.skills) body = wide ? `<div class="nbpage">${head(c, i)}${dos(c)}</div><div class="nbpage r"><div class="nbk">&nbsp;</div><div class="nbr" style="margin-bottom:0"><span style="color:${c.col}">●</span> Anotações</div>${items(c)}</div>`
+      : `<div class="nbpage">${head(c, i)}${dos(c)}<div class="nbr" style="margin:32px 0 0"><span style="color:${c.col}">●</span> Anotações</div>${items(c)}</div>`;
+    else body = `<div class="nbpage${wide ? ' full' : ''}">${head(c, i)}${c.cult ? cultHTML() : items(c)}</div>`;
+    return `<div class="nbch" id="nbch-${i}" data-ci="${i}">${body}</div>`;
+  };
+  const out = back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
     <div class="jbox"><textarea id="hJTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(HV.jTxt || '')}</textarea>
       <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
         ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
         <button class="save" data-h="jsave">Anotar</button></div></div>
     <div class="nb${wide ? ' wide' : ''}">
-      <div class="bms">${chs.map(c => `<a class="bm${cc === c ? ' on' : ''}" data-h="nbgo" data-p="${c.first}" style="--bc:${c.col}">${esc(c.title)}</a>`).join('')}</div>
-      <div class="nbpages ${dir}" id="nbPage"><div class="nbpage">${left}</div>${wide ? `<div class="nbpage r">${right}</div>` : ''}</div>
-      <div class="nbf"><button data-h="nbprev" ${pg ? '' : 'disabled'} title="Voltar (←)">‹</button><span>${lab}</span><button data-h="nbnext" ${hasNext ? '' : 'disabled'} title="Avançar (→)">›</button></div>
+      <div class="bms"><div class="bmsin">${chs.map((c, i) => `<a class="bm" data-h="nbjump" data-i="${i}" style="--bc:${c.col}">${esc(c.title)}</a>`).join('')}</div></div>
+      ${toc}${chs.map(sec).join('')}
     </div>`;
+  if (HV.jFocus) { const id = HV.jFocus; HV.jFocus = null; setTimeout(() => { const el = homeEl.querySelector('.nbn.fresh'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60); }
+  return out;
 }
+// marca-página do capítulo que está na tela fica destacado
+homeEl.addEventListener('scroll', () => {
+  if (HV.v !== 'diario') return; const bs = homeEl.querySelectorAll('.bm'); if (!bs.length) return;
+  let cur = -1; homeEl.querySelectorAll('.nbch[data-ci]').forEach(s => { if (s.getBoundingClientRect().top < 160) cur = +s.dataset.ci; });
+  bs.forEach((b, i) => b.classList.toggle('on', i === cur));
+}, { passive: true });
 addEventListener('resize', () => { if (homeEl.classList.contains('on') && HV.v === 'diario' && HV.nbWide !== nbWide()) homeRefresh(); });
 function areaSub(a) {
   if (a.kind === 'cultura') {
@@ -3379,6 +3399,7 @@ ${fams}`, artGen(r).join(', '));
       else if (s) L.push({ id: uid(), t: s }); else return;
       save(); return homeRefresh();
     }
+    case 'nbjump': { const el = $('#nbch-' + t.dataset.i); if (el) { const top = el.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - (HV.nbWide ? 10 : 50); homeEl.scrollTo({ top, behavior: 'smooth' }); } return; }
     case 'nbgo': { const p = +t.dataset.p; HV.nbDir = p > (HV.pg || 0) ? 'fr' : 'fl'; HV.pg = p; HV.jTo = undefined; homeRefresh(); return homeEl.querySelector('.nb').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     case 'nbprev': { const p = HV.pg || 0; HV.nbDir = 'fl'; HV.pg = HV.nbWide ? (p <= 1 ? 0 : p - 2) : p - 1; HV.jTo = undefined; return homeRefresh(); }
     case 'nbnext': { const p = HV.pg || 0; HV.nbDir = 'fr'; HV.pg = HV.nbWide ? (p === 0 ? 1 : p + 2) : p + 1; HV.jTo = undefined; return homeRefresh(); }
