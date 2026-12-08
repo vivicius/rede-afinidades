@@ -438,6 +438,16 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .stp button{width:32px;height:32px;padding:0;font-size:17px;border-radius:50%}
 #home .stp b{min-width:30px;text-align:center;font-family:Georgia,serif;font-size:22px;font-weight:400}
 #home .stp b.ch{color:#2f7a4c}
+#home .jbox{margin:8px 0 6px}
+#home .jbox textarea{width:100%;min-height:70px;box-sizing:border-box}
+#home .jrow{display:flex;gap:8px;margin-top:6px}
+#home .jrow select{flex:1;min-width:0;padding:8px}
+#home .jn{padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
+#home .jt{white-space:pre-wrap;line-height:1.45}
+#home .jm{display:flex;align-items:center;gap:8px;margin-top:4px}
+#home .jtag{margin-left:auto;font-size:11.5px;padding:2px 9px;border-radius:10px;color:var(--tc);border:1.5px solid var(--tc);white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+#home .jtag[data-skill]{cursor:pointer}
+#home .jx{font-style:normal;cursor:pointer;opacity:.4;font-size:12px}
 #home .rvpen{font-size:12px;opacity:.35;font-weight:400}
 #home .rvbox{padding:4px 0 12px}
 #home .rvbox textarea{width:100%;min-height:64px;box-sizing:border-box}
@@ -2542,6 +2552,7 @@ function fixupSkills() {
   else if (am && !ac) { am.kind = 'cultura'; if (am.name === 'Música') am.name = 'Cultura e música'; }
   S.review = S.review || { last: 0, focus: null, log: [] };
   S.review.log = S.review.log || [];
+  S.journal = S.journal || [];
   S.music = S.music || { plays: [] };
   S.music.plays = S.music.plays || [];
   S.music.gen = S.music.gen || {};
@@ -2634,7 +2645,7 @@ function renderHome() {
   const tab = (id, ic, lb, on) => `<a data-tab="${id}" class="${on ? 'on' : ''}"><b>${ic}</b>${lb}</a>`;
   const onDiario = v === 'diario';
   homeEl.innerHTML = `<div class="wrap">${v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : v === 'diario' ? viewDiario() : viewMain()}</div>
-    ${v !== 'skill' && v !== 'review' ? '<button class="fab" data-h="anotar">✎ Anotar</button>' : ''}
+    ${v !== 'skill' && v !== 'review' && v !== 'diario' ? '<button class="fab" data-h="anotar">✎ Anotar</button>' : ''}
     <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', false)}${ca ? tab('diario', '☰', 'Diário', onDiario) : ''}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
     ${sheet ? sheetHTML() : ''}`;
   bindHome();
@@ -2650,8 +2661,28 @@ function viewMain() {
       <div class="nm"><b>${esc(a.name)}</b><i>${areaSub(a)}</i>${line(lv, a.color)}</div>${lvCell(lv)}</div>`; }).join('')}
     <div style="margin-top:16px"><button data-h="addarea" style="border-style:dashed;color:var(--mut)">+ Nova área</button></div>`;
 }
+// todas as anotações: das habilidades, das pessoas e as soltas
+function allNotes() {
+  const out = [];
+  for (const a of S.areas) for (const k of a.skills) for (const n of k.notes) out.push({ n, tag: k.name, col: a.color, skill: k.id });
+  for (const p of S.people) for (const n of p.notes || []) out.push({ n, tag: (p.emoji ? p.emoji + ' ' : '👤 ') + p.name, col: '#8a7d6b', person: p.id });
+  for (const n of S.journal) out.push({ n, tag: 'solto', col: '#9a9288', loose: true });
+  return out.sort((a, b) => b.n.ts - a.n.ts);
+}
 function viewDiario() {
-  return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div><div class="sm">filmes, séries e livros</div>` + cultHTML();
+  const to = HV.jTo || '', all = allNotes(), lim = HV.jLim || 25;
+  const opt = (v, l) => `<option value="${v}" ${to === v ? 'selected' : ''}>${esc(l)}</option>`;
+  const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
+    <div class="jbox"><textarea id="hJTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(HV.jTxt || '')}</textarea>
+      <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
+        ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
+        <button class="save" data-h="jsave">Anotar</button></div></div>
+    <div class="sec">Anotações <span class="sm">${all.length}</span></div>
+    ${all.slice(0, lim).map(x => `<div class="jn"><div class="jt">${esc(x.n.text)}</div><div class="jm"><span class="sm">${dayStr(x.n.ts)} · ${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+      <span class="jtag" style="--tc:${x.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>${x.loose ? `<i class="jx" data-h="jdel" data-id="${x.n.id}" title="Apagar">✕</i>` : ''}</div></div>`).join('') || '<div class="sm" style="padding:8px 0">nenhuma anotação ainda</div>'}
+    ${all.length > lim ? `<div style="text-align:center;margin:8px 0"><button data-h="jmore">ver mais ${Math.min(25, all.length - lim)}</button></div>` : ''}
+    <div class="sec" style="margin-top:26px">Filmes, séries e livros</div>` + cultHTML();
 }
 function areaSub(a) {
   if (a.kind === 'cultura') {
@@ -3092,7 +3123,8 @@ const holdEnd = () => {
   }
 };
 homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointercancel', holdEnd);
-homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; });
+homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; });
+homeEl.addEventListener('change', e => { if (e.target.id === 'hJTo') HV.jTo = e.target.value; });
 homeEl.addEventListener('contextmenu', e => { if (e.target.closest('#hSeg,[data-rv]')) e.preventDefault(); });
 homeEl.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 homeEl.addEventListener('click', e => {
@@ -3168,6 +3200,16 @@ ${fams}`, artGen(r).join(', '));
     case 'rvnote': { const id = t.dataset.id; if (HV.rvNote !== id) { HV.rvNote = id; HV.rvTxt = ''; } else HV.rvNote = null; homeRefresh(); const ta = $('#hRvTxt'); if (ta) ta.focus(); return; }
     case 'rvnoteclose': HV.rvNote = null; HV.rvTxt = ''; return homeRefresh();
     case 'rvnotesave': { const ta = $('#hRvTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } const [, sk] = skillById(t.dataset.id); if (!sk) return; addSkillNote(sk, txt); HV.rvNote = null; HV.rvTxt = ''; homeRefresh(); return toast(`✎ Anotado em ${sk.name}`); }
+    case 'jsave': {
+      const ta = $('#hJTxt'), txt = (ta ? ta.value : '').trim(), to = ($('#hJTo') || {}).value || '';
+      if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); }
+      if (to.startsWith('k:')) { const [, sk] = skillById(to.slice(2)); if (!sk) return; addSkillNote(sk, txt); toast(`✎ Anotado em ${sk.name}`); }
+      else if (to.startsWith('p:')) { const p = byId(to.slice(2)); if (!p) return; p.notes.push({ id: uid(), ts: Date.now(), text: txt }); save(); toast(`✎ Anotado em ${p.name}`); }
+      else { S.journal.push({ id: uid(), ts: Date.now(), text: txt }); save(); toast('✎ Anotado'); }
+      HV.jTxt = ''; return homeRefresh();
+    }
+    case 'jmore': HV.jLim = (HV.jLim || 25) + 25; return homeRefresh();
+    case 'jdel': if (!confirm('Apagar esta anotação?')) return; S.journal = S.journal.filter(n => n.id !== t.dataset.id); save(); return homeRefresh();
     case 'donereview': {
       const changes = [];
       for (const [id, v] of Object.entries(HV.draft || {})) { const [, sk] = skillById(id); if (sk && v !== sk.level) { changes.push({ id: uid(), skill: id, name: sk.name, from: sk.level, to: v }); setLevel(sk, v); } }
