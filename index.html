@@ -501,6 +501,8 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .pit:hover{transform:scale(1.03)}
 #home .jbox{margin:8px 0 6px}
 #home .jfab{position:fixed;right:24px;bottom:84px;z-index:7;padding:12px 20px;border-radius:26px;border:0;background:var(--ink);color:var(--pp);font-weight:700;font-size:15px;box-shadow:0 8px 22px rgba(0,0,0,.28);opacity:0;pointer-events:none;transform:translate(var(--fx,0),var(--fy,-60vh)) scale(.55) rotate(-8deg);transition:transform .65s cubic-bezier(.2,.9,.25,1.12),opacity .3s}
+#home #hJTo.pick{animation:jpick 1.4s ease .4s}
+@keyframes jpick{0%,60%{box-shadow:0 0 0 3px #f2c94c}100%{box-shadow:0 0 0 0 transparent}}
 #home .jfab.show{opacity:1;pointer-events:auto;transform:none}
 #home .jfab:hover{transform:scale(1.05)}
 #home .jbox textarea{width:100%;min-height:70px;box-sizing:border-box}
@@ -3428,7 +3430,17 @@ ${fams}`, artGen(r).join(', '));
       else if (s) L.push({ id: uid(), t: s }); else return;
       save(); return homeRefresh();
     }
-    case 'jfab': { const box = homeEl.querySelector('.jbox'); if (!box) return; const top = box.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - 20; homeEl.scrollTo({ top, behavior: 'smooth' }); setTimeout(() => { if (box.getBoundingClientRect().bottom < 40) homeEl.scrollTop = top; homeEl.dispatchEvent(new Event('scroll')); const ta = $('#hJTxt'); if (ta) ta.focus({ preventScroll: true }); }, 500); return; }
+    case 'jfab': {
+      const box = homeEl.querySelector('.jbox'); if (!box) return;
+      // já escolhe a categoria do capítulo que está na tela (e a habilidade que você tava vendo)
+      let sec = null; homeEl.querySelectorAll('.nbch[data-ci]').forEach(s => { if (s.getBoundingClientRect().top < 160) sec = s; });
+      const c = sec && nbChapters()[+sec.dataset.ci], sel = $('#hJTo');
+      if (c && sel && c.id !== 'pessoas' && !c.cult) {
+        let to = c.to;
+        if (c.skills) { let k = null; sec.querySelectorAll('.pkh').forEach(h => { if (!k || h.getBoundingClientRect().top < 220) k = h.dataset.k || (h.querySelector('[data-skill]') || {}).dataset?.skill || k; }); if (k) to = 'k:' + k; }
+        sel.value = to; HV.jTo = sel.value; sel.classList.remove('pick'); void sel.offsetWidth; sel.classList.add('pick');
+      }
+      const top = box.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - 20; homeEl.scrollTo({ top, behavior: 'smooth' }); setTimeout(() => { if (box.getBoundingClientRect().bottom < 40) homeEl.scrollTop = top; homeEl.dispatchEvent(new Event('scroll')); const ta = $('#hJTxt'); if (ta) ta.focus({ preventScroll: true }); }, 500); return; }
     case 'nbjump': { const el = $('#nbch-' + t.dataset.i); if (el) { const top = el.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - (HV.nbWide ? 10 : 50); homeEl.scrollTo({ top, behavior: 'smooth' }); } return; }
     case 'nbgo': { const p = +t.dataset.p; HV.nbDir = p > (HV.pg || 0) ? 'fr' : 'fl'; HV.pg = p; HV.jTo = undefined; homeRefresh(); return homeEl.querySelector('.nb').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     case 'nbprev': { const p = HV.pg || 0; HV.nbDir = 'fl'; HV.pg = HV.nbWide ? (p <= 1 ? 0 : p - 2) : p - 1; HV.jTo = undefined; return homeRefresh(); }
