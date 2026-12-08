@@ -2596,6 +2596,13 @@ $('#syncBox').addEventListener('click', e => {
 $('#syncBox').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'syTok') $('#syncBox [data-sy="save"]').click(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); else if (SY.token && ser() !== SY.synced) syncNow(); });
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000);
+// aberto como arquivo do PC: guarda tudo separado e não sincroniza; avisa e aponta pro site
+if (/^(file|data):/.test(location.protocol) && !SY.token) {
+  const b = document.createElement('div');
+  b.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99;background:#c0392b;color:#fff;padding:10px 16px;border-radius:12px;font:600 14px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.3);text-align:center;max-width:92vw';
+  b.innerHTML = '⚠ Este é o arquivo do PC: o que você muda aqui <u>não sincroniza</u>. <a href="https://vivicius.github.io/rede-afinidades/" style="color:#fff;font-weight:800">Abrir o site →</a>';
+  document.body.appendChild(b);
+}
 
 /* ================= ficha de habilidades (tela inicial, estilo caderno) ================= */
 const AREA_COLORS = ['#3b82c4', '#d4537e', '#2f8f6a', '#8b6cc7', '#c2702e', '#b8901a', '#4f7a8a', '#a0522d', '#5b6bd4', '#6b8e23'];
