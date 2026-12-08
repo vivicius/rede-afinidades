@@ -1017,7 +1017,10 @@ function ringSpec(v) {
 // valor que define os anéis: o que a pessoa sente pelo Vini (já com a influência dos amigos)
 const ringVal = p => { const l = linkBetween(CENTER, p.id); return l ? effOf(l, keyFrom(l, p.id)) : N; };
 const ringGap = () => 4.6 * zs();
-function ringsExtent(p) { const n = ringSpec(ringVal(p)).length; return n ? (3 + n * 4.6) * zs() + 2 : 0; }
+// ligação com o Vini sem reciprocidade: anéis de cima = o que a pessoa sente por mim, de baixo = o que eu sinto por ela
+const ringSplit = p => { const l = linkBetween(CENTER, p.id); if (!l || !l.directed) return null; const t = Math.round(effOf(l, keyFrom(l, p.id))), b = Math.round(effOf(l, keyFrom(l, CENTER))); return t === b ? null : [t, b]; };
+const ringCount = p => { const s = ringSplit(p); return s ? Math.max(ringSpec(s[0]).length, ringSpec(s[1]).length) : ringSpec(ringVal(p)).length; };
+function ringsExtent(p) { const n = ringCount(p); return n ? (3 + n * 4.6) * zs() + 2 : 0; }
 // contorno feito à mão: um círculo meio torto que passa um pouco do ponto de partida, como caneta
 function penLoop(x, y, r, seed, wob, over) {
   const n = Math.max(16, Math.min(36, r * .9 | 0)), a0 = seed * 3.7, span = 6.283 + over;
@@ -1034,14 +1037,21 @@ function blob(x, y, r, seed, wob) {
   for (let i = 0; i < n; i++) { const th = 6.283 * i / n, rr = r * (1 + wob * Math.sin(2 * th + seed) + wob * .6 * Math.sin(3 * th + seed * 1.7)); i ? ctx.lineTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr) : ctx.moveTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr); }
   ctx.closePath();
 }
-function drawRings(x, y, r, spec, t, vis, seed = 0) {
+// meio anel feito à mão (half = -1 metade de cima, 1 metade de baixo)
+function penArc(x, y, r, seed, wob, half) {
+  const a0 = half < 0 ? Math.PI + .1 : .1, a1 = half < 0 ? 2 * Math.PI - .1 : Math.PI - .1, n = Math.max(10, Math.min(24, r * .5 | 0));
+  ctx.beginPath();
+  for (let i = 0; i <= n; i++) { const th = a0 + (a1 - a0) * i / n, rr = r * (1 + wob * Math.sin(2 * th + seed) + wob * .6 * Math.sin(3 * th + seed * 1.7)); i ? ctx.lineTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr) : ctx.moveTo(x + Math.cos(th) * rr, y + Math.sin(th) * rr); }
+}
+function drawRings(x, y, r, spec, t, vis, seed = 0, half = 0) {
   spec.forEach((rg, i) => {
     const rr = r + (4 + i * 4.6) * zs(), lw = 1.9 * zs() * (rg.w || 1);
+    const path = () => half ? penArc(x, y, rr, seed + i * 2.1, .012, half) : penLoop(x, y, rr, seed + i * 2.1, .012, .5);
     ctx.save(); ctx.globalAlpha = vis; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    if (rg.black && !PP.lite) { ctx.strokeStyle = 'rgba(236,229,216,.4)'; ctx.lineWidth = lw + 2.2; penLoop(x, y, rr, seed + i * 2.1, .012, .5); ctx.stroke(); }
+    if (rg.black && !PP.lite) { ctx.strokeStyle = 'rgba(236,229,216,.4)'; ctx.lineWidth = lw + 2.2; path(); ctx.stroke(); }
     ctx.strokeStyle = PP[rg.c]; ctx.lineWidth = lw;
-    penLoop(x, y, rr, seed + i * 2.1, .012, .5); ctx.stroke();
-    if (rg.love) heart(x, y - rr, 4.8 * zs() * (1 + Math.sin(t / 260) * .1), PP.love);
+    path(); ctx.stroke();
+    if (rg.love) heart(x, half > 0 ? y + rr : y - rr, 4.8 * zs() * (1 + Math.sin(t / 260) * .1), PP.love);
     ctx.restore();
   });
 }
@@ -1134,7 +1144,7 @@ function step() {
   }
   // colisão: as bolinhas (com os anéis) não se encostam
   if (ringMode()) {
-    const rad = p => baseR(p) + ringSpec(ringVal(p)).length * 4.6 + 3 + 7;
+    const rad = p => baseR(p) + ringCount(p) * 4.6 + 3 + 7;
     for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
       const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .1, min = rad(a) + rad(b);
       if (d >= min) continue;
@@ -1526,8 +1536,9 @@ function draw(t) {
     const ext = ringMode() && !p.center ? ringsExtent(p) : 0;
     // tamanho arredondado: no zoom a mesma imagem serve pra vários tamanhos parecidos (só escala um pouquinho)
     const z = Math.round(zs() * 10) / 10, sq = Math.round((p._s || 1) * 10) / 10, rq = Math.round(baseR(p) * z * sq * 2) / 2, f = r / rq, extq = rv0 => rv0 >= 0 && ringSpec(rv0).length ? (3 + ringSpec(rv0).length * 4.6) * z + 2 : 0;
-    const rv = ringMode() && !p.center ? Math.round(ringVal(p)) : -1, hs = Math.ceil(rq + extq(rv) + 7 * z);
-    const spr = sprite(`p|${p.id}|${rq}|${z.toFixed(2)}|${DPR}|${PP.lite}|${pfill(p)}|${p.emoji || initials(p.name)}|${rv}|${!!p.center}`, hs * 2, hs * 2, () => {
+    const rv = ringMode() && !p.center ? Math.round(ringVal(p)) : -1, rsp = rv >= 0 ? ringSplit(p) : null;
+    const hs = Math.ceil(rq + (rsp ? Math.max(extq(rsp[0]), extq(rsp[1])) : extq(rv)) + 7 * z);
+    const spr = sprite(`p|${p.id}|${rq}|${z.toFixed(2)}|${DPR}|${PP.lite}|${pfill(p)}|${p.emoji || initials(p.name)}|${rv}|${rsp ? rsp.join('/') : ''}|${!!p.center}`, hs * 2, hs * 2, () => {
       const x = hs, y = hs, r = rq;
       // lápis de cor por dentro (um pouco fora do traço, como pintado à mão)
       ctx.fillStyle = pfill(p); blob(x + r * .035, y + r * .05, r * .97, sd + 1, .03); ctx.fill();
@@ -1536,7 +1547,14 @@ function draw(t) {
       ctx.strokeStyle = PP.ink; ctx.lineWidth = (p.center ? 2.2 : 1.6) * z; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       penLoop(x, y, r, sd, .028, .55); ctx.stroke();
       if (p.center) { ctx.lineWidth = 1.1 * z; penLoop(x, y, r + 4 * z, sd + 1.4, .03, .8); ctx.stroke(); }
-      if (rv >= 0) drawRings(x, y, r, ringSpec(rv), 0, 1, sd + .7);
+      if (rsp) {
+        drawRings(x, y, r, ringSpec(rsp[0]), 0, 1, sd + .7, -1); drawRings(x, y, r, ringSpec(rsp[1]), 0, 1, sd + .7, 1);
+        // lado neutro: meio anel tracejado bem clarinho, pra não parecer que falta
+        [-1, 1].forEach((hf, k) => { if (ringSpec(rsp[k]).length) return; ctx.save(); ctx.strokeStyle = PP.mut; ctx.globalAlpha = .7; ctx.lineWidth = 1.3 * z; ctx.setLineDash([3 * z, 3.5 * z]); penArc(x, y, r + 4 * z, sd + 3, .012, hf); ctx.stroke(); ctx.restore(); });
+        // risquinho dividindo os dois lados
+        const e = r + (3 + Math.max(ringSpec(rsp[0]).length, ringSpec(rsp[1]).length, 1) * 4.6) * z + 2;
+        ctx.strokeStyle = PP.ink; ctx.lineWidth = 1.4 * z; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - e, y); ctx.lineTo(x - r - 1.5 * z, y); ctx.moveTo(x + r + 1.5 * z, y); ctx.lineTo(x + e, y); ctx.stroke();
+      } else if (rv >= 0) drawRings(x, y, r, ringSpec(rv), 0, 1, sd + .7);
       ctx.textAlign = 'center';
       if (p.emoji) {
         ctx.fillStyle = '#000'; ctx.font = `${Math.round(r * 1.25)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; ctx.textBaseline = 'middle';
