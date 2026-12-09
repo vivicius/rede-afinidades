@@ -473,7 +473,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .bmsin{display:flex;gap:4px;overflow-x:auto;padding:6px 6px 0 50px;scrollbar-width:none}
 #home .nb.wide .bms{position:absolute;left:100%;top:0;bottom:0;background:none}
 #home .nb.wide .bmsin{position:sticky;top:16px;flex-direction:column;overflow:visible;padding:22px 0 0;gap:6px}
-#home .nbch{display:grid;border-top:2px dashed var(--ln)}#home .nbch:first-of-type{border-top:0}
+#home .nbch{display:grid;grid-template-columns:minmax(0,1fr);border-top:2px dashed var(--ln)}#home .nbch:first-of-type{border-top:0}
 #home .nb.wide .nbch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#home .nb.wide .nbpage.full{grid-column:1/-1}
 #home .nbch .nbpage{min-height:0}
 #home .bm{flex:none;display:block;padding:6px 11px 5px;border-radius:8px 8px 0 0;background:var(--bc);opacity:.55;cursor:pointer;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.3);transition:opacity .15s,transform .15s}
@@ -483,7 +483,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .nbf{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 0 14px 46px;color:var(--mut);font-family:'Caveat',cursive;font-size:21px}
 #home .nbf button{width:38px;height:38px;border-radius:50%;padding:0;font-size:22px;line-height:1}
 #home .nbf button[disabled]{opacity:.25;cursor:default}
-#home .pkh{display:flex;align-items:baseline;gap:8px;font-family:'Caveat',cursive;font-weight:700;font-size:23px;line-height:32px;height:32px;color:var(--ink)}
+#home .pkh{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;font-family:'Caveat',cursive;font-weight:700;font-size:23px;line-height:32px;min-height:32px;color:var(--ink)}
 #home .pkh [data-skill]{cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#home .pkh .pka,#home .pkh .pklv{flex:none}
 #home .pkh.pke{color:var(--mut);font-weight:500;cursor:pointer;opacity:.75}
 #home .pklv{font-size:18px;font-weight:500;color:var(--mut)}
@@ -491,7 +491,8 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .pka+.pka{margin-left:0}
 #home .pka.ok{background:#a9e26f;color:#123600}#home .pka.no{background:#e0453c;color:#fff}
 #home .nbk{display:flex;align-items:baseline}#home .nbgr{margin-left:auto;font-family:'Caveat',cursive;font-weight:700;font-size:30px;letter-spacing:0;text-transform:none}#home .nbgr small{font-size:19px;opacity:.7}
-#home .toc .tgr{font-family:system-ui,sans-serif;font-size:12px;color:var(--mut);margin-left:4px}
+#home .toc .tgr{font-family:system-ui,sans-serif;font-size:12px;color:var(--mut);margin-left:4px;flex:none}
+#home .toc .tt{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#home .toc small{margin-left:3px}#home .toc i{min-width:8px}
 #home .pits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:6px 0 20px}
 #home .pit{display:block;padding:8px 10px 11px;font-size:13.5px;line-height:1.35;border-radius:2px 2px 8px 2px;box-shadow:0 3px 6px rgba(0,0,0,.18);cursor:pointer}
 #home .pit b{font-size:15px;margin-right:2px}
@@ -2848,7 +2849,7 @@ function viewDiario() {
     <div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`).join('');
   const head = (c, i) => `<div class="nbk">Capítulo ${i + 1}${c.area ? `<span class="nbgr" style="color:${c.col}">${fmtLv(areaLevel(c.area))}<small>/10</small></span>` : ''}</div><div class="nbt" style="--cc:${c.col}">${esc(c.title)}</div>`;
   const nb = c => c.items.filter(x => x.n).length;
-  const toc = `<div class="nbch" id="nbch-toc"><div class="nbpage"><div class="nbt">Sumário</div>${chs.map((c, i) => `<a class="toc" data-h="nbjump" data-i="${i}"><span class="tn" style="color:${c.col}">${i + 1}.</span><span class="tt">${esc(c.title)}${!c.cult && nb(c) ? ` <small>${nb(c)}</small>` : ''}</span>${c.area ? `<span class="tgr">${fmtLv(areaLevel(c.area))}/10</span>` : ''}<i></i></a>`).join('')}</div>${wide ? `<div class="nbpage r"><div class="nbcover">Diário<br><span>${esc((byId(CENTER) || {}).name || '')}</span></div></div>` : ''}</div>`;
+  const toc = `<div class="nbch" id="nbch-toc"><div class="nbpage"><div class="nbt">Sumário</div>${chs.map((c, i) => `<a class="toc" data-h="nbjump" data-i="${i}"><span class="tn" style="color:${c.col}">${i + 1}.</span><span class="tt">${esc(c.title)}${!c.cult && nb(c) ? ` <small>${nb(c)}</small>` : ''}</span><i></i>${c.area ? `<span class="tgr">${fmtLv(areaLevel(c.area))}/10</span>` : ''}</a>`).join('')}</div>${wide ? `<div class="nbpage r"><div class="nbcover">Diário<br><span>${esc((byId(CENTER) || {}).name || '')}</span></div></div>` : ''}</div>`;
   const sec = (c, i) => {
     let body;
     if (c.skills) body = wide ? `<div class="nbpage">${head(c, i)}${dos(c)}</div><div class="nbpage r"><div class="nbk">&nbsp;</div><div class="nbr" style="margin-bottom:0"><span style="color:${c.col}">●</span> Anotações</div>${items(c)}</div>`
