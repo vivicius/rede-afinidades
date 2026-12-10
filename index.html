@@ -2866,7 +2866,7 @@ function viewSkill() {
     <div class="pkbar"><span class="sec" style="margin:0">Dos e Don'ts</span>${pitBtns(k)}</div>${k.dos.length || k.donts.length ? pitsHTML(k) : '<div class="sm" style="margin:6px 0 18px">nenhum post-it ainda</div>'}
     ${hasTricks(k) ? tricksHTML(k) + (notes.length ? '<div class="sec">Anotações</div>' : '') : ''}${notes.map(n => `<div class="hnote"><div class="w"><span>${new Date(n.ts).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="x" data-h="nedit" data-id="${n.id}" title="Editar">✎</button><button class="x" data-h="ndel" data-id="${n.id}" title="Apagar">✕</button></div>${esc(n.text)}</div>`).join('')}
     <div class="sec">Habilidade</div>
-    <div class="acts"><button data-h="setfocus">${S.review.focus === k.id ? '★ Tirar do foco' : '☆ Virar foco da semana'}</button><button data-h="rename">Renomear</button><button class="danger" data-h="delskill">Apagar</button></div>`;
+    <div class="acts"><button data-h="setfocus">${S.review.focus === k.id ? '★ Tirar do foco' : '☆ Virar foco da semana'}</button><button data-h="rename">Renomear</button><button data-h="moveskill">Mover de área</button><button class="danger" data-h="delskill">Apagar</button></div>`;
 }
 const starRow = (n, key) => `<span class="stars">${[1, 2, 3, 4, 5].map(i => `<i data-star="${key}:${i}" class="${i <= n ? 'on' : ''}" title="${i} estrela${i > 1 ? 's' : ''}">★</i>`).join('')}</span>`;
 // truques só na habilidade Mágica (ou em uma que já tenha truques)
@@ -3362,6 +3362,12 @@ ${fams}`, artGen(r).join(', '));
     case 'savelong': { if (addEntry('k:' + k.id, $('#hLong').value)) homeRefresh(); return; }
     case 'rename': { const v = prompt('Nome da habilidade:', k.name); if (v && v.trim()) { k.name = v.trim(); save(); homeRefresh(); } return; }
     case 'setfocus': S.review.focus = S.review.focus === k.id ? null : k.id; save(); homeRefresh(); return toast(S.review.focus ? `★ Foco da semana: ${k.name}` : 'Sem foco agora');
+    case 'moveskill': {
+      const [ar] = skillById(k.id), outras = S.areas.filter(x => x !== ar && x.kind !== 'cultura'); if (!outras.length) return toast('Não tem outra área pra mover');
+      const v = prompt(`Mover "${k.name}" pra qual área?\n\n${outras.map((x, i) => `${i + 1}. ${x.name}`).join('\n')}`, '1'); if (v == null) return;
+      const to = outras[+v - 1] || outras.find(x => deacc(x.name).trim() === deacc(v).trim()); if (!to) return toast('Não achei essa área');
+      ar.skills = ar.skills.filter(x => x.id !== k.id); to.skills.push(k); save(); homeRefresh(); return toast(`↪ ${k.name} agora está em ${to.name}`);
+    }
     case 'delskill': { const [ar] = skillById(k.id); if (!confirm(`Apagar "${k.name}" com todas as anotações?`)) return; ar.skills = ar.skills.filter(x => x.id !== k.id); if (S.review.focus === k.id) S.review.focus = null; save(); return history.back(); }
     case 'renarea': { const v = prompt('Nome da área:', a.name); if (v && v.trim()) { a.name = v.trim(); save(); homeRefresh(); } return; }
     case 'colorarea': HV.colors = !HV.colors; return homeRefresh();
