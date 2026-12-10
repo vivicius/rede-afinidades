@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ficha do Vini</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23efe3b0'/%3E%3Cpath stroke='%232b2a33' stroke-linecap='round' stroke-linejoin='round' fill='none' stroke-width='6' d='M48 13C70 12 88 25 89 48C90 71 74 88 51 88C29 89 11 75 10 51C9 31 23 17 45 15'/%3E%3Cpath stroke='%232b2a33' stroke-linecap='round' stroke-linejoin='round' fill='none' stroke-width='6' d='M47 27C42 39 38 53 36 77C32 70 29 66 26 63C22 60 18 59 19 61C20 63 24 65 28 65C35 66 40 64 46 62C58 59 68 56 80 53'/%3E%3Cpath stroke='%232b2a33' stroke-linecap='round' stroke-linejoin='round' fill='none' stroke-width='5' d='M46 56L47 50M52 55L53 49L58 55L60 48M68 53L70 46'/%3E%3Ccircle cx='49' cy='40' r='2.6' fill='%232b2a33'/%3E%3Ccircle cx='72' cy='40' r='2.6' fill='%232b2a33'/%3E%3Cpath transform='translate(62 76) rotate(14)' d='M0.0 -9.0 L2.5 -3.4 L8.6 -2.8 L4.0 1.3 L5.3 7.3 L0.0 4.2 L-5.3 7.3 L-4.0 1.3 L-8.6 -2.8 L-2.5 -3.4Z' fill='%232b2a33' stroke='%232b2a33' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
   --bg:#1b1916;--glass:rgba(36,33,29,.94);--glass2:rgba(44,40,35,.95);--line:rgba(236,229,216,.08);--line2:rgba(236,229,216,.16);
@@ -135,6 +135,8 @@ textarea{width:100%;min-height:78px;resize:vertical}
 .note time{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
 .note .del{position:absolute;top:5px;right:5px;border:0;background:transparent;color:var(--muted);padding:1px 6px;opacity:0}
 .note:hover .del{opacity:1}
+.note .del.ed{right:30px}
+@media (hover:none){.note .del{opacity:.55}}
 .note .del:hover{color:var(--bad);background:rgba(248,113,113,.12)}
 .note.up{border-left-color:var(--good);background:rgba(74,222,128,.05)}
 .note.down{border-left-color:var(--bad);background:rgba(248,113,113,.05)}
@@ -346,6 +348,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
 /* ---- caderno: bolinhas desenhadas, títulos serifados ---- */
 .av{box-shadow:none;border:1.5px solid rgba(var(--fg),.75);color:#2b2722}
 .av.big{box-shadow:none;border-width:2px}
+body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #top h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:17px}
 .hn input,.hn .title{font-family:Georgia,"Times New Roman",serif;font-weight:400}
 #side .shead b{font-family:Georgia,serif;font-weight:400;font-size:17px}
@@ -391,29 +394,11 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .h{display:flex;align-items:flex-end;gap:12px;margin-bottom:6px}
 #home .h .t{flex:1;font-size:26px;line-height:1.15;cursor:pointer}
 #home .h .lv{font-family:Georgia,serif;font-size:44px;line-height:.9}
-#home .seg{display:flex;gap:4px;margin:10px 0 4px;align-items:center}
-#home .seg button{flex:1;height:30px;padding:0;border:0;border-radius:4px;background:var(--ln);font-size:11px;color:transparent}
-#home .seg button:hover{color:var(--mut)}
-#home .seg button.f{background:var(--c)}
-#home .seg{position:relative;touch-action:pan-y;-webkit-touch-callout:none}
-#home .seg.fining{touch-action:none}
-#home .seg .fine{position:absolute;bottom:38px;transform:translateX(-50%);background:var(--ink);color:var(--pp);font-family:Georgia,serif;font-size:20px;padding:3px 12px;border-radius:8px;pointer-events:none;display:none;white-space:nowrap}
-#home .seg .fine:after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--ink)}
-#home .seg.fining .fine{display:block}
 #home .stp b{min-width:42px!important}
-#home .seg button.z{flex:none;width:26px;background:none;border:1px solid var(--ln);color:var(--mut)}
 #home .write{display:flex;gap:10px;align-items:center;margin:18px 0 6px}
 #home .write input{flex:1;min-width:0;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;padding:9px 2px;font-size:16px}
 #home .write button{border:0;color:var(--mut);font-size:13px;padding:6px 4px;background:none}
 #home textarea{width:100%;min-height:120px;resize:vertical;margin-top:8px;line-height:1.55;padding:10px 12px;font-size:15px}
-#home .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-#home .two>div{padding:11px 12px;border-radius:6px;font-size:13.5px}
-#home .two .do{background:#e9f3ea;color:#24563a}
-#home .two .dont{background:#f7e7e4;color:#7a2e22}
-#home .two b{display:block;margin-bottom:4px}
-#home .two .li{display:flex;gap:6px;padding:4px 0;user-select:text}
-#home .two .li span{flex:1}
-#home .two input{width:100%;margin-top:6px;background:rgba(255,255,255,.6);border:1px dashed rgba(0,0,0,.15);font-size:13px;padding:6px 8px}
 #home .x{border:0!important;background:none!important;color:inherit;opacity:.35;padding:0 3px;font-size:12px;cursor:pointer}
 #home .x:hover{opacity:1}
 #home .trick{background:var(--card);border:1px solid var(--ln);border-left:3px solid var(--c,#b8901a);border-radius:6px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
@@ -442,14 +427,10 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .wrap:has(.nb.wide){max-width:1240px}
 #home .nb.wide{margin-right:200px}
 #home .nb::before{content:'';position:absolute;left:12px;top:10px;bottom:10px;width:12px;background:radial-gradient(circle at 6px 6px,var(--pp) 4.2px,rgba(0,0,0,.12) 4.8px,transparent 5.4px) 0 0/12px 32px repeat-y}
-#home .nbpages{animation:nbIn .28s ease both}#home .nbpages.fr{animation-name:nbR}#home .nbpages.fl{animation-name:nbL}
 #home .nb.wide .nbpages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #home .nbpage{--L:32px;padding:32px 18px 32px 62px;min-height:60vh;line-height:var(--L);background:linear-gradient(90deg,transparent 46px,rgba(214,88,88,.38) 46px,rgba(214,88,88,.38) 47.5px,transparent 47.5px),repeating-linear-gradient(180deg,transparent 0 31px,var(--ln) 31px 32px) 0 -6px}
 #home .nbpage.r{box-shadow:inset 14px 0 18px -14px rgba(0,0,0,.22);border-left:1px solid var(--ln)}
 #home .nbcover{font-family:'Caveat',cursive;font-size:56px;font-weight:700;text-align:center;line-height:64px;padding-top:30%;color:var(--ink)}#home .nbcover span{font-size:30px;color:var(--mut);font-weight:500}
-@keyframes nbIn{from{opacity:0}to{opacity:1}}
-@keyframes nbR{from{opacity:0;transform:translateX(26px) rotateY(-6deg)}to{opacity:1;transform:none}}
-@keyframes nbL{from{opacity:0;transform:translateX(-26px) rotateY(6deg)}to{opacity:1;transform:none}}
 #home .nbt{font-family:'Caveat',cursive;font-weight:700;font-size:36px;line-height:64px;min-height:64px;margin:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--cc,#d65858);text-decoration-thickness:3px;text-underline-offset:4px}
 #home .nbk{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);line-height:32px;height:32px}
 #home .nbr{font-family:'Caveat',cursive;font-size:20px;color:var(--mut);line-height:32px;height:32px;margin:0 0 32px}#home .nbr span:last-child{font-size:16px;opacity:.75}
@@ -457,7 +438,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .nbt+.nbg,#home .nbr+.nbg{margin-top:0}
 #home .nbg span{font-size:16px;font-weight:500;opacity:.7}
 #home .nbn{padding:0;margin:0}
-#home .nbn .jm{height:32px;margin:0}
+#home .nbn .jm{height:32px;margin:0;flex-wrap:nowrap;gap:6px}#home .nbn .jm .sm{white-space:nowrap;flex:none}#home .nbn .jm .jtag{min-width:0;flex:0 1 auto}#home .nbn .jx{flex:none}
 #home .nbn .jm .jtag{line-height:18px;transform:translateY(-7px)}
 #home .nbem{margin-right:6px}
 #home .nbn.fresh{animation:nbFresh 1.6s ease}
@@ -500,6 +481,13 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .nbtkt{display:flex;align-items:baseline;gap:8px;font-family:'Caveat',cursive;font-weight:700;font-size:23px;line-height:32px;color:var(--ink)}
 #home .nbst{margin-left:auto;font-family:system-ui,sans-serif;font-size:13px;color:#e0a800;letter-spacing:1px;flex:none}#home .nbst i{font-style:normal;color:var(--ln)}
 #home .nbtkd{font-size:14px;line-height:32px;color:var(--mut);white-space:pre-wrap}
+#home .stp.mini{gap:6px;flex:none;align-self:center}#home .stp.mini button{width:24px;height:24px;font-size:14px;line-height:1}#home .stp.mini b{font-family:inherit;font-size:20px;min-width:30px!important;color:var(--mut)}
+#home .stpbar{margin:10px 0 4px}#home .stp.big button{width:44px;height:44px;font-size:22px}#home .stp.big b{font-size:26px;min-width:56px!important}
+#home .pkbar{display:flex;align-items:center;gap:8px;margin:22px 0 4px}#home .pkbar .pka:first-of-type{margin-left:auto}
+#home .fstar{color:#d99a1e}
+#home .nvote{display:inline-flex;gap:4px}#home .nvote i{font-style:normal;cursor:pointer;font-size:12px;opacity:.28;filter:grayscale(1)}#home .nvote i.on{opacity:1;filter:none}
+#home .tdo{display:flex;align-items:baseline;gap:8px;line-height:32px;cursor:pointer;font-size:15px}#home .tdo b{font-weight:400;color:#d4537e}#home .tdo span{flex:1;min-width:0}#home .tdo i{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}#home .tdo.done span{text-decoration:line-through;opacity:.55}
+#home .rdelta{font-family:Georgia,serif;font-size:18px;white-space:nowrap}#home .rdelta.up{color:#2f9a5c}#home .rdelta.dn{color:#d1453b}
 #home .pits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:6px 0 20px}
 #home .pit{display:block;padding:8px 10px 11px;font-size:13.5px;line-height:1.35;border-radius:2px 2px 8px 2px;box-shadow:0 3px 6px rgba(0,0,0,.18);cursor:pointer}
 #home .pit b{font-size:15px;margin-right:2px}
@@ -593,7 +581,6 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .idea:hover{border-color:var(--c,#c9a227)}
 @media (max-width:700px){
   #home .wrap{padding:16px 16px 150px}
-  #home .two{grid-template-columns:1fr}
   #home .top .who{font-size:23px}
   #home .fab{right:16px}
   #home .sheet{border-radius:16px 16px 0 0}
@@ -936,7 +923,7 @@ function createGroupWith(id) {
 function addNote(p, text) {
   text = (text || '').trim(); if (!p || !text) return false;
   p.notes.push({ id: uid(), ts: Date.now(), text }); p._s = 1.6;
-  save(); toast('📝 Anotação salva · ' + hm(Date.now())); return true;
+  save(); toast(`✎ Anotado em ${p.name}`); return true;
 }
 
 /* ================= influência negativa ================= */
@@ -1614,9 +1601,9 @@ function draw(t) {
 
 // regra dura: nenhuma bolinha (com anéis e nome) fica em cima de outra, em nenhum modo
 const nameW = new Map();
-const TYPE = '"Special Elite","Courier New",Courier,monospace';
+const TYPE = 'Georgia,"Times New Roman",serif'; // mesma letra da Ficha
 const HAND = 'Caveat,"Segoe Print","Ink Free","Comic Sans MS",cursive';
-try { document.fonts.ready.then(() => { nameW.clear(); SPR.clear(); }); document.fonts.load('700 19px Caveat').then(() => nameW.clear()); document.fonts.load('13.5px "Special Elite"').then(() => { nameW.clear(); SPR.clear(); }); } catch (e) {}
+try { document.fonts.ready.then(() => { nameW.clear(); SPR.clear(); }); document.fonts.load('700 19px Caveat').then(() => { nameW.clear(); SPR.clear(); }); } catch (e) {}
 function labelW(p) {
   let w = nameW.get(p.name);
   if (w == null) { ctx.save(); ctx.font = `13.5px ${TYPE}`; w = ctx.measureText(p.name).width + 10; ctx.restore(); nameW.set(p.name, w); }
@@ -2195,7 +2182,7 @@ function lookHTML(p) {
 function noteHTML(p, n) {
   const v = n.vote || 0;
   return `<div class="note ${v > 0 ? 'up' : v < 0 ? 'down' : ''}"><div class="nh"><time>${hm(n.ts)}</time>${v ? `<span class="eff">${v > 0 ? '▲ aproximou' : '▼ afastou'}</span>` : ''}
-    ${p.center ? '' : `<span class="vote"><button class="u ${v > 0 ? 'on' : ''}" data-act="vote" data-n="${n.id}" data-v="1" title="Isso aumentou a relação com o Vini (+1)">👍</button><button class="d ${v < 0 ? 'on' : ''}" data-act="vote" data-n="${n.id}" data-v="-1" title="Isso diminuiu a relação com o Vini (−1)">👎</button></span>`}</div>${esc(n.text)}<button class="del" data-act="noterm" data-n="${n.id}" title="Apagar">✕</button></div>`;
+    ${p.center ? '' : `<span class="vote"><button class="u ${v > 0 ? 'on' : ''}" data-act="vote" data-n="${n.id}" data-v="1" title="Isso aumentou a relação com o Vini (+1)">👍</button><button class="d ${v < 0 ? 'on' : ''}" data-act="vote" data-n="${n.id}" data-v="-1" title="Isso diminuiu a relação com o Vini (−1)">👎</button></span>`}</div>${esc(n.text)}<button class="del ed" data-act="noteed" data-n="${n.id}" title="Editar">✎</button><button class="del" data-act="noterm" data-n="${n.id}" title="Apagar">✕</button></div>`;
 }
 function noteFilterHTML(p) {
   if (p.center) return '';
@@ -2353,7 +2340,8 @@ function onAct(e) {
     case 'goto': select('p', el.dataset.id, true); break;
     case 'pick-open': pickState && pickState.id === el.dataset.pick ? closePicker() : openPicker(el); break;
     case 'note': saveNote(); break;
-    case 'noterm': if (confirm('Apagar esta anotação?')) { p.notes = p.notes.filter(n => n.id !== el.dataset.n); save(); renderPanel(); } break;
+    case 'noterm': if (delNote(el.dataset.n)) renderPanel(); break;
+    case 'noteed': if (editNote(el.dataset.n)) renderPanel(); break;
     case 'tagrm': e.stopPropagation(); p.tags.splice(+el.dataset.i, 1); save(); renderPanel(); break;
     case 'tagsearch': $('#search').value = el.dataset.t; toast(`Destacando quem tem “${el.dataset.t}”`); break;
     case 'delp': deletePerson(p); break;
@@ -2371,7 +2359,7 @@ function onAct(e) {
     case 'g-new': createGroupWith(p.id); break;
     case 'g-del': deleteGroup(grp); break;
     case 'g-min': toggleMin(grp); break;
-    case 'todo-toggle': { const t = S.todos.find(x => x.id === el.dataset.t); if (t) { t.done = !t.done; t.doneTs = t.done ? Date.now() : null; save(); renderPanel(); if (t.done) toast('✓ Feito'); } break; }
+    case 'todo-toggle': toggleTodo(el.dataset.t); renderPanel(); break;
     case 'todo-rm': S.todos = S.todos.filter(x => x.id !== el.dataset.t); save(); renderPanel(); break;
     case 'sug-add': { const x = SUGS.get(el.dataset.k); if (x && addTodo(x.todo, x.person)) { if (x.mine) S.sugMine = S.sugMine.filter(m => m.id !== x.mine); else S.sugHidden.push(x.key); save(); renderPanel(); toast('✓ Foi pro checklist'); } break; }
     case 'sug-edit': sugEditing = el.dataset.k; renderSide(true); break;
@@ -2696,8 +2684,6 @@ function areaLevel(a) {
 }
 const totalLevel = () => S.areas.reduce((s, a) => s + (areaLevel(a) || 0), 0);
 const fmtLv = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('pt-BR');
-const segFill = (v, i) => v == null ? 0 : clamp(v - i, 0, 1);
-const segBtns = v => Array.from({ length: 10 }, (_, i) => { const f = segFill(v, i); return `<button data-lv="${i + 1}" class="${f >= 1 ? 'f' : ''}" style="${f > 0 && f < 1 ? `background:linear-gradient(90deg,var(--c) ${f * 100}%,var(--ln) ${f * 100}%)` : ''}" title="${i + 1}">${i + 1}</button>`; }).join('');
 const lvCell = v => `<span class="lv${v == null ? ' none' : ''}">${fmtLv(v)}</span>`;
 const line = (v, c) => `<div class="line"><i style="width:${v == null ? 0 : Math.max(2, v * 10)}%;background:${c}"></i></div>`;
 const dayStr = ts => new Date(ts).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
@@ -2738,18 +2724,17 @@ $('#top h1').title = 'Voltar pra ficha';
 $('#top h1').onclick = () => go({ v: 'home' });
 const areaById = id => S.areas.find(a => a.id === id);
 const skillById = id => { for (const a of S.areas) { const k = a.skills.find(x => x.id === id); if (k) return [a, k]; } return [null, null]; };
-const cultArea = () => S.areas.find(a => a.kind === 'cultura');
 const syncBtn = () => `<button class="sync ${$('#bSync').className}" data-h="sync" id="hSync" title="${esc($('#bSync').title)}"><i></i>☁</button>`;
 const back = label => `<div class="back" data-h="back">‹ ${esc(label)}</div>`;
 
 /* ---------- telas ---------- */
 function renderHome() {
-  const v = HV.v, ca = cultArea();
+  const v = HV.v;
   const tab = (id, ic, lb, on) => `<a data-tab="${id}" class="${on ? 'on' : ''}"><b>${ic}</b>${lb}</a>`;
   const onDiario = v === 'diario';
   homeEl.innerHTML = `<div class="wrap">${v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : v === 'diario' ? viewDiario() : viewMain()}</div>
     ${v !== 'skill' && v !== 'review' && v !== 'diario' ? '<button class="fab" data-h="anotar">✎ Anotar</button>' : ''}
-    <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', v === 'graph')}${ca ? tab('diario', '☰', 'Diário', onDiario) : ''}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
+    <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', v === 'graph')}${tab('diario', '☰', 'Diário', onDiario)}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
     ${sheet ? sheetHTML() : ''}`;
   bindHome();
 }
@@ -2764,17 +2749,7 @@ function viewMain() {
       <div class="nm"><b>${esc(a.name)}</b><i>${areaSub(a)}</i>${line(lv, a.color)}</div>${lvCell(lv)}</div>`; }).join('')}
     <div style="margin-top:16px"><button data-h="addarea" style="border-style:dashed;color:var(--mut)">+ Nova área</button></div>`;
 }
-// todas as anotações: das habilidades, das pessoas e as soltas
-function allNotes() {
-  const out = [];
-  for (const a of S.areas) for (const k of a.skills) for (const n of k.notes) out.push({ n, tag: k.name, col: a.color, skill: k.id });
-  for (const p of S.people) for (const n of p.notes || []) out.push({ n, tag: (p.emoji ? p.emoji + ' ' : '👤 ') + p.name, col: '#8a7d6b', person: p.id });
-  for (const n of S.journal) out.push({ n, tag: 'solto', col: '#9a9288', loose: true });
-  return out.sort((a, b) => b.n.ts - a.n.ts);
-}
-/* ---------- diário em forma de caderno: capítulos, páginas, sumário e marca-páginas ---------- */
-const NB_CAP = 9; // quanto cabe numa página (anotação curta = 1, longa conta mais)
-const nbU = n => 1 + Math.floor((n.text || '').length / 130);
+/* ---------- diário em forma de caderno: capítulos, sumário e marca-páginas ---------- */
 const byTs = (a, b) => b.n.ts - a.n.ts;
 function nbChapters() {
   const chs = [];
@@ -2792,62 +2767,17 @@ function nbChapters() {
   return chs;
 }
 const nbWide = () => innerWidth >= 1000; // no PC o caderno abre em duas páginas
-function nbPages(wide) {
-  const chs = nbChapters(), pages = [{ toc: true }];
-  for (const c of chs) {
-    if (wide && pages.length % 2 === 0) pages.push({ blank: true }); // capítulo sempre começa na página da esquerda
-    c.first = pages.length; c.count = c.cult ? null : c.items.filter(x => x.n).length;
-    const dosP = [], noteP = [];
-    if (c.skills) {
-      // Dos e Don'ts em post-its; se não couber, continua noutra página
-      let cur = [], u = 0;
-      for (const k of c.skills) {
-        const n = k.dos.length + k.donts.length;
-        const w = .9 + Math.ceil(n / 2) * 1.05;
-        if (cur.length && u + w > NB_CAP) { dosP.push({ c, dos: cur }); cur = []; u = 0; }
-        cur.push(k); u += w;
-      }
-      dosP.push({ c, dos: cur });
-    }
-    if (c.cult || !c.items.length) noteP.push({ c, items: [] });
-    else {
-      let cur = [], u = 0, lastH = null;
-      for (const it of c.items) {
-        const w = it.h ? 1.5 : nbU(it.n);
-        if (cur.length && (u + w > NB_CAP || (it.h && u + w + 1 > NB_CAP))) { noteP.push({ c, items: cur }); cur = []; u = 0; if (!it.h && lastH) { cur.push({ ...lastH, cont: true }); u = 1.5; } }
-        if (it.h) lastH = it;
-        cur.push(it); u += w;
-      }
-      noteP.push({ c, items: cur });
-    }
-    if (wide && dosP.length) {
-      // no PC: post-its sempre na esquerda, anotações na direita
-      c.notes = c.first + 1;
-      for (let k = 0; k < Math.max(dosP.length, noteP.length); k++) pages.push(dosP[k] || { c, blank: true }, noteP[k] || { c, blank: true });
-    } else { pages.push(...dosP); c.notes = pages.length; pages.push(...noteP); }
-    c.last = pages.length - 1;
-  }
-  return { chs, pages };
-}
-function nbPageHTML(P, pg, chs) {
-  if (!P) return '';
-  if (P.blank) return '';
-  if (P.toc) return `<div class="nbt">Sumário</div>` + chs.map((c, i) => `<a class="toc" data-h="nbgo" data-p="${c.first}"><span class="tn" style="color:${c.col}">${i + 1}.</span><span class="tt">${esc(c.title)}${c.count ? ` <small>${c.count}</small>` : ''}</span>${c.area ? `<span class="tgr">${fmtLv(areaLevel(c.area))}/10</span>` : ''}<i></i><b>${c.first}</b></a>`).join('')
-    + `<div class="sm" style="margin-top:32px;line-height:32px">${chs.reduce((s, c) => s + (c.count || 0), 0)} anotações · ${HV.nbN} páginas</div>`;
-  const cc = P.c, ci = chs.indexOf(cc);
-  const head = pg === cc.first ? `<div class="nbk">Capítulo ${ci + 1}${cc.area ? `<span class="nbgr" style="color:${cc.col}">${fmtLv(areaLevel(cc.area))}<small>/10</small></span>` : ''}</div><div class="nbt" style="--cc:${cc.col}">${esc(cc.title)}</div>`
-    : pg === cc.notes && cc.skills ? `<div class="nbr"><span style="color:${cc.col}">●</span> Anotações</div>`
-    : `<div class="nbr"><span style="color:${cc.col}">●</span> ${esc(cc.title)} <span>· ${P.dos ? 'Dos e Don\'ts' : 'continuação'}</span></div>`;
-  if (P.dos) return head + P.dos.map(k => !k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}</div><div style="height:12px"></div>` : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}</span><span class="pklv">${fmtLv(k.level)}/10</span><a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w="dos">+ Do</a><a class="pka no" data-h="pitadd" data-k="${k.id}" data-w="donts">+ Don't</a></div>
-    <div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`).join('');
-  const note = x => `<div class="nbn${x.n.id === HV.jFocus ? ' fresh' : ''}"><div class="jt">${x.em ? `<span class="nbem">${x.em}</span>` : ''}${esc(x.n.text)}</div><div class="jm"><span class="sm">${dayStr(x.n.ts)} · ${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
-    ${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}${x.loose ? `<i class="jx" data-h="jdel" data-id="${x.n.id}" title="Apagar">✕</i>` : ''}</div></div>`;
-  return head + (cc.cult ? cultHTML() : P.items.length ? P.items.map(x => x.h ? `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}${x.cont ? ' <span>(continuação)</span>' : ''}</div>` : note(x)).join('') : `<div class="nbe">página em branco<br><span class="sm">escreva lá em cima pra começar</span></div>`);
-}
 // truques conhecidos da Mágica, escritos na pauta do caderno (tocar abre a habilidade)
 function nbTricks(k) {
   const T = [...(k.tricks || [])].sort((a, b) => b.stars - a.stars || b.ts - a.ts); if (!T.length) return '';
   return `<div class="nbtr"><div class="nbtrh">🪄 Truques conhecidos <span>· ${T.length}</span></div>${T.map(tr => `<div class="nbtk" data-skill="${k.id}" title="Abrir a Mágica"><div class="nbtkt">${esc(tr.title)}<span class="nbst">${'★'.repeat(tr.stars || 0)}<i>${'★'.repeat(5 - (tr.stars || 0))}</i></span></div>${tr.desc ? `<div class="nbtkd">${esc(tr.desc)}</div>` : ''}</div>`).join('')}</div>`;
+}
+// checklist da Rede (o que fazer com/por alguém) também mora no caderno
+function nbTodos() {
+  const open = S.todos.filter(t => !t.done).sort((a, b) => b.ts - a.ts), done = S.todos.filter(t => t.done).length;
+  return `<div class="nbr" style="display:flex;align-items:baseline;margin-bottom:0"><span style="color:#d4537e">●</span>&nbsp;Checklist <a class="pka ok" data-h="todoadd" style="margin-left:auto">+ pendência</a></div>
+    ${open.map(todoHome).join('') || '<div class="nbe" style="text-align:left">nada pendente</div>'}${done ? `<div class="sm" style="line-height:32px">${done} feita${done > 1 ? 's' : ''} · veja na Rede</div>` : ''}
+    <div class="nbr" style="margin:32px 0 0"><span style="color:#d4537e">●</span> Anotações</div>`;
 }
 function viewDiario() {
   // caderno contínuo: todos os capítulos um embaixo do outro (é só rolar)
@@ -2855,10 +2785,10 @@ function viewDiario() {
   const opt = (v, l) => `<option value="${v}" ${to === v ? 'selected' : ''}>${esc(l)}</option>`;
   const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const note = (x, cc) => `<div class="nbn${x.n.id === HV.jFocus ? ' fresh' : ''}"><div class="jt">${x.em ? `<span class="nbem">${x.em}</span>` : ''}${esc(x.n.text)}</div><div class="jm"><span class="sm">${dayStr(x.n.ts)} · ${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
-    ${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}${x.loose ? `<i class="jx" data-h="jdel" data-id="${x.n.id}" title="Apagar">✕</i>` : ''}</div></div>`;
+    ${x.person ? nbVote(x) : ''}${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}<i class="jx" data-h="nedit" data-id="${x.n.id}" title="Editar">✎</i><i class="jx" data-h="ndel" data-id="${x.n.id}" title="Apagar">✕</i></div></div>`;
   const items = c => c.items.length ? c.items.map(x => x.h ? `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}</div>` : note(x, c)).join('') : `<div class="nbe">nada anotado ainda</div>`;
-  const dos = c => c.skills.map(k => (!k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}</div><div style="height:12px"></div>` : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}</span><span class="pklv">${fmtLv(k.level)}/10</span><a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w="dos">+ Do</a><a class="pka no" data-h="pitadd" data-k="${k.id}" data-w="donts">+ Don't</a></div>
-    <div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`) + nbTricks(k)).join('');
+  const dos = c => c.skills.map(k => (!k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}${fstar(k)}</div><div style="height:12px"></div>`
+    : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}${fstar(k)}</span>${stepper(k, c.col, 'mini')}${pitBtns(k)}</div>${pitsHTML(k)}`) + nbTricks(k)).join('');
   const head = (c, i) => `<div class="nbk">Capítulo ${i + 1}${c.area ? `<span class="nbgr" style="color:${c.col}">${fmtLv(areaLevel(c.area))}<small>/10</small></span>` : ''}</div><div class="nbt" style="--cc:${c.col}">${esc(c.title)}</div>`;
   const nb = c => c.items.filter(x => x.n).length;
   const toc = `<div class="nbch" id="nbch-toc"><div class="nbpage"><div class="nbt">Sumário</div>${chs.map((c, i) => `<a class="toc" data-h="nbjump" data-i="${i}"><span class="tn" style="color:${c.col}">${i + 1}.</span><span class="tt">${esc(c.title)}${!c.cult && nb(c) ? ` <small>${nb(c)}</small>` : ''}</span><i></i>${c.area ? `<span class="tgr">${fmtLv(areaLevel(c.area))}/10</span>` : ''}</a>`).join('')}</div>${wide ? `<div class="nbpage r"><div class="nbcover">Diário<br><span>${esc((byId(CENTER) || {}).name || '')}</span></div></div>` : ''}</div>`;
@@ -2866,7 +2796,7 @@ function viewDiario() {
     let body;
     if (c.skills) body = wide ? `<div class="nbpage">${head(c, i)}${dos(c)}</div><div class="nbpage r"><div class="nbk">&nbsp;</div><div class="nbr" style="margin-bottom:0"><span style="color:${c.col}">●</span> Anotações</div>${items(c)}</div>`
       : `<div class="nbpage">${head(c, i)}${dos(c)}<div class="nbr" style="margin:32px 0 0"><span style="color:${c.col}">●</span> Anotações</div>${items(c)}</div>`;
-    else body = `<div class="nbpage${wide ? ' full' : ''}">${head(c, i)}${c.cult ? cultHTML() : items(c)}</div>`;
+    else body = `<div class="nbpage${wide ? ' full' : ''}">${head(c, i)}${c.cult ? cultHTML() : (c.id === 'pessoas' ? nbTodos() : '') + items(c)}</div>`;
     return `<div class="nbch" id="nbch-${i}" data-ci="${i}">${body}</div>`;
   };
   const out = back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
@@ -2919,7 +2849,7 @@ function viewArea() {
   }
   return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default"><span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a.color};margin-right:8px;vertical-align:middle"></span>${esc(a.name)}</span><span class="lv" style="color:${a.color}">${fmtLv(lv)}</span></div>${line(lv, a.color)}` + top +
     (a.kind === 'cultura' && !a.skills.length ? '' : `<div class="sec">Habilidades</div>
-    ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i${l && Date.now() - l > 14 * 864e5 ? ' style="color:#b45309"' : ''}>${l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div><div class="stp" style="--c:${a.color}"><button data-rv="${k.id}:-.1" title="−0,1 (segure pra ir rápido)">−</button><b>${fmtLv(k.level)}</b><button data-rv="${k.id}:.1" title="+0,1 (segure pra ir rápido)">+</button></div></div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
+    ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i${l && Date.now() - l > 14 * 864e5 ? ' style="color:#b45309"' : ''}>${l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div>${stepper(k, a.color)}</div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
     <input class="add" id="hNewSkill" placeholder="+ nova habilidade (Enter)">`) + `
     <div class="sec">Área</div>
     <div class="acts"><button data-h="renarea">Renomear</button><button data-h="colorarea">Cor</button><button class="danger" data-h="delarea">Apagar área</button></div>
@@ -2928,14 +2858,13 @@ function viewArea() {
 function viewSkill() {
   const [a, k] = skillById(HV.skill); if (!k) { HV = { v: 'home' }; return viewMain(); }
   const notes = [...k.notes].reverse(), lastH = k.hist[k.hist.length - 1];
-  return back(a.name) + `<div class="h" style="--c:${a.color}"><span class="t serif" data-h="rename" title="Renomear">${esc(k.name)}</span><span class="lv" id="hLv" style="color:${a.color}">${fmtLv(k.level)}</span></div>
-    <div class="seg" id="hSeg" style="--c:${a.color}"><button class="z" data-lv="0" title="0">0</button>${segBtns(k.level)}<span class="fine" id="hFine"></span></div>
-    <div class="sm">${lastH ? `${lastH.from == null ? 'primeira nota' : `era ${fmtLv(lastH.from)}`} · mudou ${dayStr(lastH.ts)} · ` : ''}toque pra nota cheia · <b style="font-weight:600">segure e arraste</b> pra 6,2, 6,3…</div>
+  return back(a.name) + `<div class="h" style="--c:${a.color}"><span class="t serif" data-h="rename" title="Renomear">${esc(k.name)}${fstar(k)}</span></div>
+    <div class="stpbar">${stepper(k, a.color, 'big')}</div>
+    <div class="sm">${lastH ? `${lastH.from == null ? 'primeira nota' : `era ${fmtLv(lastH.from)}`} · mudou ${dayStr(lastH.ts)} · ` : ''}toque no − ou + pra mudar 0,1 · segure pra ir rápido</div>
     <div class="write"><input id="hNote" placeholder="O que você fez? (Enter salva)"><button data-h="long">texto maior</button></div>
     <div id="hLongBox" style="display:none"><textarea id="hLong" placeholder="Conte como você desenvolveu essa habilidade…"></textarea><div style="text-align:right;margin-top:6px"><button class="save" data-h="savelong">Salvar</button></div></div>
-    <div class="two"><div class="do"><b>✓ Fazer</b>${k.dos.map(d => `<div class="li"><span>${esc(d.t)}</span><button class="x" data-deldd="dos:${d.id}" title="Tirar">✕</button></div>`).join('')}<input data-adddd="dos" placeholder="+ adicionar (Enter)"></div>
-      <div class="dont"><b>✗ Evitar</b>${k.donts.map(d => `<div class="li"><span>${esc(d.t)}</span><button class="x" data-deldd="donts:${d.id}" title="Tirar">✕</button></div>`).join('')}<input data-adddd="donts" placeholder="+ adicionar (Enter)"></div></div>
-    ${hasTricks(k) ? tricksHTML(k) + (notes.length ? '<div class="sec">Anotações</div>' : '') : ''}${notes.map(n => `<div class="hnote"><div class="w"><span>${new Date(n.ts).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="x" data-delnote="${n.id}" title="Apagar">✕</button></div>${esc(n.text)}</div>`).join('')}
+    <div class="pkbar"><span class="sec" style="margin:0">Dos e Don'ts</span>${pitBtns(k)}</div>${k.dos.length || k.donts.length ? pitsHTML(k) : '<div class="sm" style="margin:6px 0 18px">nenhum post-it ainda</div>'}
+    ${hasTricks(k) ? tricksHTML(k) + (notes.length ? '<div class="sec">Anotações</div>' : '') : ''}${notes.map(n => `<div class="hnote"><div class="w"><span>${new Date(n.ts).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="x" data-h="nedit" data-id="${n.id}" title="Editar">✎</button><button class="x" data-h="ndel" data-id="${n.id}" title="Apagar">✕</button></div>${esc(n.text)}</div>`).join('')}
     <div class="sec">Habilidade</div>
     <div class="acts"><button data-h="setfocus">${S.review.focus === k.id ? '★ Tirar do foco' : '☆ Virar foco da semana'}</button><button data-h="rename">Renomear</button><button class="danger" data-h="delskill">Apagar</button></div>`;
 }
@@ -2954,6 +2883,18 @@ function tricksHTML(k) {
     ${sorted.map(tr => ed === tr.id ? form(tr, 'edit') : `<div class="trick" data-trick="${tr.id}"><div class="tt"><b class="serif">${esc(tr.title)}</b>${starRow(tr.stars, tr.id)}</div>${tr.desc ? `<div class="td">${esc(tr.desc)}</div>` : ''}</div>`).join('')}
     ${ed === 'new' ? form(null, 'edit') : `<button class="add" data-h="tnew">+ novo truque</button>`}`;
 }
+// a Rede na semana: quem subiu ou caiu, o que você anotou de cada um e o checklist
+function redeWeekHTML() {
+  const wk = Date.now() - 7 * 864e5, P = new Map(), get = id => P.get(id) || P.set(id, { d: 0, notes: [] }).get(id);
+  for (const h of S.history) if (h.ts > wk && h.kind === 'val' && (h.a === CENTER || h.b === CENTER) && h.from != null && h.to != null) get(h.a === CENTER ? h.b : h.a).d += h.to - h.from;
+  for (const p of S.people) if (!p.center) for (const n of p.notes || []) if (n.ts > wk) get(p.id).notes.push(n);
+  const rows = [...P].map(([id, x]) => [byId(id), x]).filter(([p, x]) => p && (Math.abs(x.d) >= .05 || x.notes.length)).sort((a, b) => Math.abs(b[1].d) - Math.abs(a[1].d) || b[1].notes.length - a[1].notes.length);
+  const open = S.todos.filter(t => !t.done);
+  return `<div class="sec" style="color:#d4537e">Rede na semana</div>
+    ${rows.slice(0, 8).map(([p, x]) => { const ln = x.notes[x.notes.length - 1]; return `<div class="row" style="cursor:default"><div class="nm"><b>${p.emoji || '👤'} ${esc(p.name)}</b><i>${x.notes.length ? `${x.notes.length} anotaç${x.notes.length > 1 ? 'ões' : 'ão'} · “${esc(ln.text.slice(0, 60))}”` : 'sem anotações'}</i></div>${Math.abs(x.d) >= .05 ? `<span class="rdelta ${x.d > 0 ? 'up' : 'dn'}">${x.d > 0 ? '▲ +' : '▼ '}${fmtLv(x.d)}</span>` : ''}</div>`; }).join('') || '<div class="sm" style="padding:6px 0">nada mudou na rede essa semana</div>'}${rows.length > 8 ? `<div class="sm" style="padding:6px 0">e mais ${rows.length - 8} pessoa${rows.length - 8 > 1 ? 's' : ''} com mudança</div>` : ''}
+    ${open.length ? `<div class="sm" style="margin:10px 0 4px">Checklist · ${open.length} pendente${open.length > 1 ? 's' : ''}</div>${open.map(todoHome).join('')}` : ''}
+    <div style="margin-top:6px"><a data-h="graph" class="sm" style="cursor:pointer;text-decoration:underline">abrir a Rede →</a></div>`;
+}
 function viewReview() {
   const wk = Date.now() - 7 * 864e5, areas = S.areas.filter(a => a.skills.length);
   HV.draft = HV.draft || {};
@@ -2962,10 +2903,11 @@ function viewReview() {
     areas.map(a => `<div class="sec" style="color:${a.color}">${esc(a.name)}</div>` + a.skills.map(k => {
       const wn = k.notes.filter(n => n.ts > wk), v = HV.draft[k.id] ?? k.level;
       const op = HV.rvNote === k.id;
-      return `<div class="row" style="cursor:default"><div class="nm" data-h="rvnote" data-id="${k.id}" style="cursor:pointer" title="Tocar pra anotar"><b>${esc(k.name)} <span class="rvpen">✎</span></b><i>${wn.length ? `${wn.length} anotação${wn.length > 1 ? 'ões' : ''} · “${esc(wn[wn.length - 1].text.slice(0, 70))}”` : 'nada anotado na semana'}</i></div>
+      return `<div class="row" style="cursor:default"><div class="nm" data-h="rvnote" data-id="${k.id}" style="cursor:pointer" title="Tocar pra anotar"><b>${esc(k.name)} <span class="rvpen">✎</span></b><i>${wn.length ? `${wn.length} anotaç${wn.length > 1 ? 'ões' : 'ão'} · “${esc(wn[wn.length - 1].text.slice(0, 70))}”` : 'nada anotado na semana'}</i></div>
         <div class="stp"><button data-rv="${k.id}:-.1">−</button><b class="${v !== k.level ? 'ch' : ''}">${fmtLv(v)}</b><button data-rv="${k.id}:.1">+</button></div></div>
         ${op ? `<div class="rvbox"><textarea id="hRvTxt" placeholder="o que rolou com ${esc(k.name)} essa semana?">${esc(HV.rvTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="rvnoteclose">Cancelar</button><button class="save" data-h="rvnotesave" data-id="${k.id}">Anotar</button></div></div>` : ''}`;
     }).join('')).join('') + `
+    ${redeWeekHTML()}
     <div class="sec">Foco da próxima semana</div>
     <select id="hFocus" style="width:100%;padding:9px">${'<option value="">sem foco</option>'}${areas.map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => `<option value="${k.id}" ${(HV.focus ?? S.review.focus) === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</optgroup>`).join('')}</select>
     <div style="text-align:right;margin-top:16px"><button class="save" data-h="donereview">Concluir revisão</button></div>
@@ -2976,14 +2918,18 @@ function viewReview() {
 function sheetHTML() {
   const all = S.areas.flatMap(a => a.skills.map(k => ({ a, k })));
   const fk = S.review.focus, recent = [...all].filter(x => x.k.notes.length).sort((x, y) => lastNote(y.k) - lastNote(x.k)).slice(0, 4).map(x => x.k.id);
-  const top = [...new Set([fk, ...recent].filter(Boolean))];
-  const chip = ({ a, k }) => `<span data-pk="${k.id}" class="${sheet.skill === k.id ? 'on' : ''}"><i style="background:${a.color}"></i>${esc(k.name)}</span>`;
+  const top = [...new Set([fk, ...recent].filter(id => id && all.some(x => x.k.id === id)))];
+  const on = v => sheet.to === v ? 'on' : '';
+  const chip = ({ a, k }) => `<span data-pk="k:${k.id}" class="${on('k:' + k.id)}"><i style="background:${a.color}"></i>${esc(k.name)}${fstar(k)}</span>`;
+  const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   return `<div class="shade" data-h="closesheet"><div class="sheet" data-stop="1">
-    <div class="serif" style="font-size:20px">O que você fez?</div>
-    <textarea id="hSheetTxt" placeholder="fiz um curso, treinei, percebi algo…">${esc(sheet.text || '')}</textarea>
-    <div class="sm">em qual habilidade?</div>
-    ${top.length ? `<div class="pk">${top.map(id => chip(all.find(x => x.k.id === id))).join('')}</div><div class="sec" style="margin-top:14px">Todas</div>` : ''}
+    <div class="serif" style="font-size:20px">Anotar</div>
+    <textarea id="hSheetTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(sheet.text || '')}</textarea>
+    <div class="sm">sobre o quê?</div>
+    <div class="pk"><span data-pk="solto" class="${on('')}">✎ Solto</span>${top.map(id => chip(all.find(x => x.k.id === id))).join('')}</div>
+    <div class="sec" style="margin-top:14px">Habilidades</div>
     ${S.areas.filter(a => a.skills.length).map(a => `<div class="pk" style="margin-bottom:4px">${a.skills.filter(k => !top.includes(k.id)).map(k => chip({ a, k })).join('')}</div>`).join('')}
+    ${people.length ? `<div class="sec" style="margin-top:14px">Pessoas</div><div class="pk">${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : ''}
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button data-h="closesheet">Cancelar</button><button class="save" data-h="savesheet">Salvar</button></div>
   </div></div>`;
 }
@@ -3279,42 +3225,55 @@ function setLevel(k, v) {
   k.level = v;
 }
 function addSkillNote(k, text) { k.notes.push({ id: uid(), ts: Date.now(), text }); save(); }
+/* anotações: o mesmo caminho em todo lugar (Ficha, Diário, Revisão, Rede)
+   to = 'k:<habilidade>' | 'p:<pessoa>' | '' (solta) */
+function addEntry(to, text) {
+  text = (text || '').trim(); if (!text) return null;
+  if (to && to.startsWith('k:')) { const [, sk] = skillById(to.slice(2)); if (!sk) return null; addSkillNote(sk, text); toast(`✎ Anotado em ${sk.name}`); return sk.notes[sk.notes.length - 1]; }
+  if (to && to.startsWith('p:')) { const p = byId(to.slice(2)); if (!p || !addNote(p, text)) return null; return p.notes[p.notes.length - 1]; }
+  const n = { id: uid(), ts: Date.now(), text }; S.journal.push(n); save(); toast('✎ Anotado'); return n;
+}
+function noteRef(id) {
+  for (const a of S.areas) for (const k of a.skills) { const n = k.notes.find(x => x.id === id); if (n) return { n, own: k, key: 'notes' }; }
+  for (const p of S.people) { const n = (p.notes || []).find(x => x.id === id); if (n) return { n, own: p, key: 'notes', person: p }; }
+  const n = S.journal.find(x => x.id === id); return n ? { n, own: S, key: 'journal' } : null;
+}
+function editNote(id) {
+  const r = noteRef(id); if (!r) return false;
+  const v = prompt('Editar anotação (deixe vazio pra apagar):', r.n.text); if (v == null) return false;
+  if (!v.trim()) return delNote(id);
+  r.n.text = v.trim(); save(); toast('✎ Anotação editada'); return true;
+}
+function delNote(id) {
+  const r = noteRef(id); if (!r || !confirm('Apagar esta anotação?')) return false;
+  if (r.person && r.n.vote) voteNote(r.person, id, r.n.vote); // tira o efeito do 👍/👎 na relação antes de apagar
+  r.own[r.key] = r.own[r.key].filter(x => x.id !== id); save(); return true;
+}
+function toggleTodo(id) { const t = S.todos.find(x => x.id === id); if (!t) return; t.done = !t.done; t.doneTs = t.done ? Date.now() : null; save(); if (t.done) toast('✓ Feito'); }
+const todoHome = t => { const p = t.person && byId(t.person); return `<div class="tdo${t.done ? ' done' : ''}" data-h="todo" data-id="${t.id}"><b>${t.done ? '☑' : '☐'}</b><span>${esc(t.text)}</span>${p ? `<i>${p.emoji || '👤'} ${esc(p.name)}</i>` : ''}</div>`; };
+const fstar = k => S.review.focus === k.id ? ' <span class="fstar" title="Foco da semana">★</span>' : '';
+const stepper = (k, col, cls) => `<span class="stp${cls ? ' ' + cls : ''}" style="--c:${col}"><button data-rv="${k.id}:-.1" title="−0,1 (segure pra ir rápido)">−</button><b>${fmtLv(k.level)}</b><button data-rv="${k.id}:.1" title="+0,1 (segure pra ir rápido)">+</button></span>`;
+const pitBtns = k => `<a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w="dos">+ Do</a><a class="pka no" data-h="pitadd" data-k="${k.id}" data-w="donts">+ Don't</a>`;
+const pitsHTML = k => `<div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`;
+const nbVote = x => { const p = byId(x.person); if (!p || p.center) return ''; const v = x.n.vote || 0; return `<span class="nvote"><i data-h="nvote" data-p="${p.id}" data-id="${x.n.id}" data-v="1" class="${v > 0 ? 'on' : ''}" title="Isso aproximou ${esc(p.name)} (+1)">👍</i><i data-h="nvote" data-p="${p.id}" data-id="${x.n.id}" data-v="-1" class="${v < 0 ? 'on' : ''}" title="Isso afastou ${esc(p.name)} (−1)">👎</i></span>`; };
 function bindHome() {
   const [, k] = HV.v === 'skill' ? skillById(HV.skill) : [null, null];
   const a = HV.v === 'area' ? areaById(HV.area) : null;
   const nn = $('#hNewSkill');
   if (nn) nn.onkeydown = e => { if (e.key === 'Enter' && nn.value.trim()) { a.skills.push({ id: uid(), name: nn.value.trim(), level: null, notes: [], hist: [], dos: [], donts: [] }); save(); homeRefresh(); $('#hNewSkill').focus(); } };
   const hn = $('#hNote');
-  if (hn) hn.onkeydown = e => { if (e.key === 'Enter' && hn.value.trim()) { addSkillNote(k, hn.value.trim()); homeRefresh(); toast('✎ Anotado'); } };
-  homeEl.querySelectorAll('[data-adddd]').forEach(inp => inp.onkeydown = e => {
-    if (e.key === 'Enter' && inp.value.trim()) { const key = inp.dataset.adddd; k[key].push({ id: uid(), t: inp.value.trim() }); save(); homeRefresh(); const n = homeEl.querySelector(`[data-adddd="${key}"]`); if (n) n.focus(); }
-  });
+  if (hn) hn.onkeydown = e => { if (e.key === 'Enter' && addEntry('k:' + k.id, hn.value)) homeRefresh(); };
+
   const fs = $('#hFocus'); if (fs) fs.onchange = () => { HV.focus = fs.value; };
   const st = $('#hSheetTxt');
   if (st) { st.oninput = () => { sheet.text = st.value; }; st.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); homeEl.querySelector('[data-h="savesheet"]').click(); } }; if (!sheet.focused) { sheet.focused = true; st.focus(); } }
   if (HV.v === 'diario' || (HV.v === 'area' && a && a.kind === 'cultura')) { loadArt(); if (!CULT) loadCultura(); }
 }
-let holdT = null, fine = null, rep_ = null, eatClick = false;
+let holdT = null, rep_ = null, eatClick = false;
 const r1 = v => Math.round(clamp(v, 0, 10) * 10) / 10;
-function fineShow(v) {
-  const seg = $('#hSeg'); if (!seg) return;
-  seg.querySelectorAll('button[data-lv]:not(.z)').forEach((b, i) => { const f = segFill(v, i); b.classList.toggle('f', f >= 1); b.style.background = f > 0 && f < 1 ? `linear-gradient(90deg,var(--c) ${f * 100}%,var(--ln) ${f * 100}%)` : ''; });
-  const bs = [...seg.querySelectorAll('button[data-lv]:not(.z)')], sr = seg.getBoundingClientRect(), r0 = bs[0].getBoundingClientRect(), rN = bs[9].getBoundingClientRect();
-  const tip = $('#hFine'); tip.textContent = fmtLv(v); tip.style.left = (r0.left - sr.left + (rN.right - r0.left) * v / 10) + 'px';
-  const lv = $('#hLv'); if (lv) lv.textContent = fmtLv(v);
-}
 homeEl.addEventListener('pointerdown', e => {
-  const seg = e.target.closest('#hSeg'), rv = e.target.closest('[data-rv]');
-  if (seg && !e.target.closest('.z')) {
-    const bs = [...seg.querySelectorAll('button[data-lv]:not(.z)')], r0 = bs[0].getBoundingClientRect(), rN = bs[9].getBoundingClientRect();
-    const unit = (rN.right - r0.left) / 10, x0 = e.clientX, v0 = r1((x0 - r0.left) / unit);
-    clearTimeout(holdT);
-    holdT = setTimeout(() => {
-      // segurou: modo fino. Arrastar devagar: cada 0,1 = um quarto de bloco
-      fine = { x0, v0, unit, v: v0, id: e.pointerId }; seg.classList.add('fining'); try { seg.setPointerCapture(e.pointerId); } catch (er) {}
-      if (navigator.vibrate) navigator.vibrate(12); fineShow(v0);
-    }, 330);
-  } else if (rv) {
+  const rv = e.target.closest('[data-rv]');
+  if (rv) {
     clearTimeout(holdT);
     holdT = setTimeout(() => {
       // segurou o + ou −: anda de 0,1 em 0,1
@@ -3327,43 +3286,26 @@ homeEl.addEventListener('pointerdown', e => {
     }, 380);
   }
 });
-homeEl.addEventListener('pointermove', e => {
-  if (!fine) { if (holdT && Math.abs(e.movementY) > 4) { clearTimeout(holdT); holdT = null; } return; }
-  e.preventDefault(); fine.v = r1(fine.v0 + (e.clientX - fine.x0) / (fine.unit * 2.5)); fineShow(fine.v);
-});
+homeEl.addEventListener('pointermove', e => { if (holdT && (Math.abs(e.movementY) > 4 || Math.abs(e.movementX) > 4)) { clearTimeout(holdT); holdT = null; } });
+
 const holdEnd = () => {
   clearTimeout(holdT); holdT = null;
   if (rep_) { clearInterval(rep_); rep_ = null; if (HV.v !== 'review') save(); homeRefresh(); setTimeout(() => { eatClick = false; }, 350); }
-  if (fine) {
-    const [, k] = skillById(HV.skill), v = fine.v; fine = null; eatClick = true;
-    setTimeout(() => { eatClick = false; }, 350);
-    if (k) { setLevel(k, v); save(); homeRefresh(); toast(`${k.name}: nível ${fmtLv(v)}`); }
-  }
 };
 homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointercancel', holdEnd);
 homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; });
 homeEl.addEventListener('change', e => { if (e.target.id === 'hJTo') HV.jTo = e.target.value; });
-addEventListener('keydown', e => {
-  if (!homeEl.classList.contains('on') || HV.v !== 'diario' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  const b = e.key === 'ArrowLeft' ? 'nbprev' : e.key === 'ArrowRight' ? 'nbnext' : null; const el = b && homeEl.querySelector(`[data-h="${b}"]:not([disabled])`); if (el) { e.preventDefault(); el.click(); }
-});
-let nbSw = null;
-homeEl.addEventListener('touchstart', e => { nbSw = e.target.closest('#nbPage') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
-homeEl.addEventListener('touchend', e => {
-  if (!nbSw) return; const t = e.changedTouches[0], dx = t.clientX - nbSw.x, dy = t.clientY - nbSw.y; nbSw = null;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) { const el = homeEl.querySelector(`[data-h="${dx < 0 ? 'nbnext' : 'nbprev'}"]:not([disabled])`); if (el) el.click(); }
-});
-homeEl.addEventListener('contextmenu', e => { if (e.target.closest('#hSeg,[data-rv]')) e.preventDefault(); });
+homeEl.addEventListener('contextmenu', e => { if (e.target.closest('[data-rv]')) e.preventDefault(); });
 homeEl.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 homeEl.addEventListener('click', e => {
-  const t = e.target.closest('[data-h],[data-star],[data-trick],[data-area],[data-skill],[data-lv],[data-delnote],[data-deldd],[data-rv],[data-tab],[data-pk],[data-color],[data-stop]'); if (!t) return;
+  const t = e.target.closest('[data-h],[data-star],[data-trick],[data-area],[data-skill],[data-rv],[data-tab],[data-pk],[data-color],[data-stop]'); if (!t) return;
   if (t.dataset.stop) return;
   const [, k] = HV.v === 'skill' ? skillById(HV.skill) : [null, null];
   const a = HV.v === 'area' ? areaById(HV.area) : null;
   if (t.dataset.tab) { const v = t.dataset.tab; return go({ v }); }
   if (t.dataset.area) return go({ v: 'area', area: t.dataset.area });
   if (t.dataset.skill) return go({ v: 'skill', skill: t.dataset.skill });
-  if (t.dataset.pk) { sheet.skill = t.dataset.pk; return renderHome(); }
+  if (t.dataset.pk) { sheet.to = t.dataset.pk === 'solto' ? '' : t.dataset.pk; homeEl.querySelectorAll('[data-pk]').forEach(s => s.classList.toggle('on', s === t)); return; }
   if (t.dataset.color) { a.color = t.dataset.color; save(); return homeRefresh(); }
   if (t.dataset.star) {
     const [key, n] = t.dataset.star.split(':');
@@ -3372,9 +3314,6 @@ homeEl.addEventListener('click', e => {
     return;
   }
   if (t.dataset.trick) { HV.trick = t.dataset.trick; HV.tstars = undefined; return homeRefresh(); }
-  if (t.dataset.lv) { setLevel(k, +t.dataset.lv); save(); homeRefresh(); return toast(`${k.name}: nível ${fmtLv(k.level)}`); }
-  if (t.dataset.delnote) { if (!confirm('Apagar essa anotação?')) return; k.notes = k.notes.filter(n => n.id !== t.dataset.delnote); save(); return homeRefresh(); }
-  if (t.dataset.deldd) { const [key, id] = t.dataset.deldd.split(':'); k[key] = k[key].filter(d => d.id !== id); save(); return homeRefresh(); }
   if (t.dataset.rv) {
     const [id, d] = t.dataset.rv.split(':'), [, sk] = skillById(id); if (!sk) return;
     if (HV.v === 'review') { const cur = HV.draft[id] ?? sk.level; HV.draft[id] = Math.round(clamp((cur == null ? 0 : cur) + +d, 0, 10) * 10) / 10; return homeRefresh(); }
@@ -3413,15 +3352,14 @@ ${fams}`, artGen(r).join(', '));
     case 'mrange': musRange = t.dataset.r; return homeRefresh();
     case 'sppull': spMsg = 'puxando…'; homeRefresh(); return spPull();
     case 'spoff': if (!confirm('Desconectar o Spotify neste aparelho? O histórico já guardado fica.')) return; SP = {}; spSave(); return homeRefresh();
-    case 'anotar': sheet = { skill: S.review.focus && skillById(S.review.focus)[1] ? S.review.focus : null, text: '' }; return renderHome();
+    case 'anotar': sheet = { to: S.review.focus && skillById(S.review.focus)[1] ? 'k:' + S.review.focus : '', text: '' }; return renderHome();
     case 'closesheet': if (e.target !== t) return; sheet = null; return renderHome();
     case 'savesheet': {
-      const txt = (sheet.text || '').trim(); if (!txt) { $('#hSheetTxt').focus(); return toast('Escreva o que você fez'); }
-      const [, sk] = skillById(sheet.skill); if (!sk) return toast('Escolha a habilidade');
-      addSkillNote(sk, txt); sheet = null; homeRefresh(); return toast(`✎ Anotado em ${sk.name}`);
+      const txt = (sheet.text || '').trim(); if (!txt) { $('#hSheetTxt').focus(); return toast('Escreva a anotação'); }
+      if (!addEntry(sheet.to, txt)) return; sheet = null; return homeRefresh();
     }
     case 'long': { const b = $('#hLongBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; if (b.style.display === 'block') $('#hLong').focus(); return; }
-    case 'savelong': { const v = $('#hLong').value.trim(); if (!v) return; addSkillNote(k, v); homeRefresh(); return toast('✎ Anotado'); }
+    case 'savelong': { if (addEntry('k:' + k.id, $('#hLong').value)) homeRefresh(); return; }
     case 'rename': { const v = prompt('Nome da habilidade:', k.name); if (v && v.trim()) { k.name = v.trim(); save(); homeRefresh(); } return; }
     case 'setfocus': S.review.focus = S.review.focus === k.id ? null : k.id; save(); homeRefresh(); return toast(S.review.focus ? `★ Foco da semana: ${k.name}` : 'Sem foco agora');
     case 'delskill': { const [ar] = skillById(k.id); if (!confirm(`Apagar "${k.name}" com todas as anotações?`)) return; ar.skills = ar.skills.filter(x => x.id !== k.id); if (S.review.focus === k.id) S.review.focus = null; save(); return history.back(); }
@@ -3431,15 +3369,12 @@ ${fams}`, artGen(r).join(', '));
     case 'addarea': { const v = prompt('Nome da nova área:'); if (!v || !v.trim()) return; const used = S.areas.map(x => x.color), na = { id: uid(), name: v.trim(), icon: '✨', kind: 'skills', color: AREA_COLORS.find(c => !used.includes(c)) || AREA_COLORS[0], skills: [] }; S.areas.push(na); save(); return go({ v: 'area', area: na.id }); }
     case 'rvnote': { const id = t.dataset.id; if (HV.rvNote !== id) { HV.rvNote = id; HV.rvTxt = ''; } else HV.rvNote = null; homeRefresh(); const ta = $('#hRvTxt'); if (ta) ta.focus(); return; }
     case 'rvnoteclose': HV.rvNote = null; HV.rvTxt = ''; return homeRefresh();
-    case 'rvnotesave': { const ta = $('#hRvTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } const [, sk] = skillById(t.dataset.id); if (!sk) return; addSkillNote(sk, txt); HV.rvNote = null; HV.rvTxt = ''; homeRefresh(); return toast(`✎ Anotado em ${sk.name}`); }
+    case 'rvnotesave': { const ta = $('#hRvTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } if (!addEntry('k:' + t.dataset.id, txt)) return; HV.rvNote = null; HV.rvTxt = ''; return homeRefresh(); }
     case 'jsave': {
       const ta = $('#hJTxt'), txt = (ta ? ta.value : '').trim(), to = ($('#hJTo') || {}).value || '';
       if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); }
-      let nn;
-      if (to.startsWith('k:')) { const [, sk] = skillById(to.slice(2)); if (!sk) return; addSkillNote(sk, txt); nn = sk.notes[sk.notes.length - 1]; toast(`✎ Anotado em ${sk.name}`); }
-      else if (to.startsWith('p:')) { const p = byId(to.slice(2)); if (!p) return; nn = { id: uid(), ts: Date.now(), text: txt }; p.notes.push(nn); save(); toast(`✎ Anotado em ${p.name}`); }
-      else { nn = { id: uid(), ts: Date.now(), text: txt }; S.journal.push(nn); save(); toast('✎ Anotado'); }
-      HV.jTxt = ''; HV.jFocus = nn && nn.id; HV.nbDir = 'fr'; return homeRefresh();
+      const nn = addEntry(to, txt); if (!nn) return;
+      HV.jTxt = ''; HV.jFocus = nn.id; return homeRefresh();
     }
     case 'pkopen': HV.pkOpen = t.dataset.k; return homeRefresh();
     case 'pitadd': case 'pitedit': {
@@ -3462,10 +3397,11 @@ ${fams}`, artGen(r).join(', '));
       }
       const top = box.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - 20; homeEl.scrollTo({ top, behavior: 'smooth' }); setTimeout(() => { if (box.getBoundingClientRect().bottom < 40) homeEl.scrollTop = top; homeEl.dispatchEvent(new Event('scroll')); const ta = $('#hJTxt'); if (ta) ta.focus({ preventScroll: true }); }, 500); return; }
     case 'nbjump': { const el = $('#nbch-' + t.dataset.i); if (el) { const top = el.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - (HV.nbWide ? 10 : 50); homeEl.scrollTo({ top, behavior: 'smooth' }); } return; }
-    case 'nbgo': { const p = +t.dataset.p; HV.nbDir = p > (HV.pg || 0) ? 'fr' : 'fl'; HV.pg = p; HV.jTo = undefined; homeRefresh(); return homeEl.querySelector('.nb').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-    case 'nbprev': { const p = HV.pg || 0; HV.nbDir = 'fl'; HV.pg = HV.nbWide ? (p <= 1 ? 0 : p - 2) : p - 1; HV.jTo = undefined; return homeRefresh(); }
-    case 'nbnext': { const p = HV.pg || 0; HV.nbDir = 'fr'; HV.pg = HV.nbWide ? (p === 0 ? 1 : p + 2) : p + 1; HV.jTo = undefined; return homeRefresh(); }
-    case 'jdel': if (!confirm('Apagar esta anotação?')) return; S.journal = S.journal.filter(n => n.id !== t.dataset.id); save(); return homeRefresh();
+    case 'nedit': if (editNote(t.dataset.id)) homeRefresh(); return;
+    case 'ndel': if (delNote(t.dataset.id)) homeRefresh(); return;
+    case 'nvote': voteNote(byId(t.dataset.p), t.dataset.id, +t.dataset.v); return homeRefresh();
+    case 'todo': toggleTodo(t.dataset.id); return homeRefresh();
+    case 'todoadd': { const v = prompt('Nova pendência (ex: devolver o livro do Carlos):'); if (v && addTodo(v, null)) homeRefresh(); return; }
     case 'donereview': {
       const changes = [];
       for (const [id, v] of Object.entries(HV.draft || {})) { const [, sk] = skillById(id); if (sk && v !== sk.level) { changes.push({ id: uid(), skill: id, name: sk.name, from: sk.level, to: v }); setLevel(sk, v); } }
