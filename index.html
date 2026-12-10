@@ -493,6 +493,13 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #home .nbk{display:flex;align-items:baseline}#home .nbgr{margin-left:auto;font-family:'Caveat',cursive;font-weight:700;font-size:30px;letter-spacing:0;text-transform:none}#home .nbgr small{font-size:19px;opacity:.7}
 #home .toc .tgr{font-family:system-ui,sans-serif;font-size:12px;color:var(--mut);margin-left:4px;flex:none}
 #home .toc .tt{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#home .toc small{margin-left:3px}#home .toc i{min-width:8px}
+#home .nbtr{margin:0 0 32px}
+#home .nbtrh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Caveat',cursive;font-weight:700;font-size:22px;line-height:32px;color:#b8901a}#home .nbtrh span{font-size:17px;opacity:.7}
+#home .nbtk{cursor:pointer;border-left:3px solid #b8901a;padding-left:10px}
+#home .nbtk:hover .nbtkt{text-decoration:underline}
+#home .nbtkt{display:flex;align-items:baseline;gap:8px;font-family:'Caveat',cursive;font-weight:700;font-size:23px;line-height:32px;color:var(--ink)}
+#home .nbst{margin-left:auto;font-family:system-ui,sans-serif;font-size:13px;color:#e0a800;letter-spacing:1px;flex:none}#home .nbst i{font-style:normal;color:var(--ln)}
+#home .nbtkd{font-size:14px;line-height:32px;color:var(--mut);white-space:pre-wrap}
 #home .pits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:6px 0 20px}
 #home .pit{display:block;padding:8px 10px 11px;font-size:13.5px;line-height:1.35;border-radius:2px 2px 8px 2px;box-shadow:0 3px 6px rgba(0,0,0,.18);cursor:pointer}
 #home .pit b{font-size:15px;margin-right:2px}
@@ -2837,6 +2844,11 @@ function nbPageHTML(P, pg, chs) {
     ${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}${x.loose ? `<i class="jx" data-h="jdel" data-id="${x.n.id}" title="Apagar">✕</i>` : ''}</div></div>`;
   return head + (cc.cult ? cultHTML() : P.items.length ? P.items.map(x => x.h ? `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}${x.cont ? ' <span>(continuação)</span>' : ''}</div>` : note(x)).join('') : `<div class="nbe">página em branco<br><span class="sm">escreva lá em cima pra começar</span></div>`);
 }
+// truques conhecidos da Mágica, escritos na pauta do caderno (tocar abre a habilidade)
+function nbTricks(k) {
+  const T = [...(k.tricks || [])].sort((a, b) => b.stars - a.stars || b.ts - a.ts); if (!T.length) return '';
+  return `<div class="nbtr"><div class="nbtrh">🪄 Truques conhecidos <span>· ${T.length}</span></div>${T.map(tr => `<div class="nbtk" data-skill="${k.id}" title="Abrir a Mágica"><div class="nbtkt">${esc(tr.title)}<span class="nbst">${'★'.repeat(tr.stars || 0)}<i>${'★'.repeat(5 - (tr.stars || 0))}</i></span></div>${tr.desc ? `<div class="nbtkd">${esc(tr.desc)}</div>` : ''}</div>`).join('')}</div>`;
+}
 function viewDiario() {
   // caderno contínuo: todos os capítulos um embaixo do outro (é só rolar)
   const wide = HV.nbWide = nbWide(), chs = nbChapters(), to = HV.jTo ?? '';
@@ -2845,8 +2857,8 @@ function viewDiario() {
   const note = (x, cc) => `<div class="nbn${x.n.id === HV.jFocus ? ' fresh' : ''}"><div class="jt">${x.em ? `<span class="nbem">${x.em}</span>` : ''}${esc(x.n.text)}</div><div class="jm"><span class="sm">${dayStr(x.n.ts)} · ${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
     ${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}${x.loose ? `<i class="jx" data-h="jdel" data-id="${x.n.id}" title="Apagar">✕</i>` : ''}</div></div>`;
   const items = c => c.items.length ? c.items.map(x => x.h ? `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}</div>` : note(x, c)).join('') : `<div class="nbe">nada anotado ainda</div>`;
-  const dos = c => c.skills.map(k => !k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}</div><div style="height:12px"></div>` : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}</span><span class="pklv">${fmtLv(k.level)}/10</span><a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w="dos">+ Do</a><a class="pka no" data-h="pitadd" data-k="${k.id}" data-w="donts">+ Don't</a></div>
-    <div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`).join('');
+  const dos = c => c.skills.map(k => (!k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}</div><div style="height:12px"></div>` : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}</span><span class="pklv">${fmtLv(k.level)}/10</span><a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w="dos">+ Do</a><a class="pka no" data-h="pitadd" data-k="${k.id}" data-w="donts">+ Don't</a></div>
+    <div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`) + nbTricks(k)).join('');
   const head = (c, i) => `<div class="nbk">Capítulo ${i + 1}${c.area ? `<span class="nbgr" style="color:${c.col}">${fmtLv(areaLevel(c.area))}<small>/10</small></span>` : ''}</div><div class="nbt" style="--cc:${c.col}">${esc(c.title)}</div>`;
   const nb = c => c.items.filter(x => x.n).length;
   const toc = `<div class="nbch" id="nbch-toc"><div class="nbpage"><div class="nbt">Sumário</div>${chs.map((c, i) => `<a class="toc" data-h="nbjump" data-i="${i}"><span class="tn" style="color:${c.col}">${i + 1}.</span><span class="tt">${esc(c.title)}${!c.cult && nb(c) ? ` <small>${nb(c)}</small>` : ''}</span><i></i>${c.area ? `<span class="tgr">${fmtLv(areaLevel(c.area))}/10</span>` : ''}</a>`).join('')}</div>${wide ? `<div class="nbpage r"><div class="nbcover">Diário<br><span>${esc((byId(CENTER) || {}).name || '')}</span></div></div>` : ''}</div>`;
