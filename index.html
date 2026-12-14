@@ -514,6 +514,7 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .rvbox{padding:4px 0 12px}
 #home .rvbox textarea{width:100%;min-height:64px;box-sizing:border-box}
 #home .poster{width:40px;height:58px;border-radius:3px;object-fit:cover;background:var(--pp2);flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+#home .mbar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}#home .mbar span{width:82px;flex:none}#home .mbar i{flex:1;height:8px;border-radius:4px;background:var(--ln);overflow:hidden}#home .mbar i b{display:block;height:100%;background:#c2702e;border-radius:4px}#home .mbar em{font-style:normal;color:var(--mut);font-size:12px;flex:0 1 45%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #home .stats{display:flex;gap:0;margin:10px 0 4px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
 #home .stats div{flex:1;text-align:center;padding:10px 0}
 #home .stats b{display:block;font-family:Georgia,serif;font-size:26px;font-weight:400}
@@ -2664,21 +2665,57 @@ function levelFromPoints(p, T = CULT_T) {
   if (i >= 10) return { lv: 10, next: null };
   return { lv: i + (p - T[i]) / (T[i + 1] - T[i]), next: Math.ceil(T[i + 1] - p) };
 }
-const MUS_T = [0, 5, 15, 30, 50, 75, 105, 140, 180, 225, 280];
-function musStats() {
-  const P = S.music.plays; if (!P.length) return null;
-  const tracks = new Set(P.map(p => p.tid)), artists = new Set(P.flatMap(p => p.aids || [])), m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
-  const before = new Set(P.filter(p => p.ts < +m0).flatMap(p => p.aids || [])), newA = new Set(P.filter(p => p.ts >= +m0).flatMap(p => p.aids || []).filter(a => !before.has(a)));
-  const pts = artists.size + tracks.size * .2 + (S.music.saved || 0) * .05 + (S.music.playlists || 0) * .5;
-  return { plays: P.length, tracks: tracks.size, artists: artists.size, newA: newA.size, pts: Math.round(pts * 10) / 10 };
+/* nota da Música: semana a semana, por volume + variedade + descoberta
+   - volume: quantas músicas tocaram (10 = 250 na semana, umas 35 por dia)
+   - variedade: quantos artistas "de verdade" (30 faixas do mesmo artista valem bem menos que 30 artistas; 10 = 80)
+   - descoberta: artista novo do zero (1), artista que voltou depois de 30+ dias sem ouvir (0,6), gênero novo (2); 10 = 40 pontos
+     Só vale com 3 semanas de histórico antes; até lá fica no meio (o app ainda está aprendendo o que você já conhece).
+   Cada semana vira uma nota de 0 a 10; a da Música é a média das últimas 4 (a mais recente pesa mais).
+   Ouvir pouco e sempre os mesmos puxa a nota pra baixo. */
+const MUS_GOAL = { plays: 250, arts: 80, desc: 40, warm: 21 }, DAYMS = 864e5;
+const artFams = id => [...new Set(artGen((S.music.gen || {})[id]).map(genFam).filter(f => f && f !== 'Outros'))];
+function musWeek(end, P, oldTop) {
+  const start = end - 7 * DAYMS, W = P.filter(p => p.ts >= start && p.ts < end), before = P.filter(p => p.ts < start);
+  const cov = clamp((end - Math.max(start, P[0].ts)) / (7 * DAYMS), .15, 1); // semana que começou antes do app: não pune o volume
+  const cnt = {}; for (const p of W) for (const a of p.aids || []) cnt[a] = (cnt[a] || 0) + 1 / p.aids.length;
+  const ids = Object.keys(cnt), tot = W.length;
+  let H = 0; for (const a of ids) { const q = cnt[a] / tot; H -= q * Math.log(q); }
+  const eff = tot ? Math.exp(H) : 0, hist = before.length > 0 && before[0].ts < start - MUS_GOAL.warm * DAYMS; // pouco histórico: ainda não dá pra saber o que é novo
+  const last = {}, famOld = new Set();
+  for (const p of before) for (const a of p.aids || []) { last[a] = p.ts; if (p.ts > start - 60 * DAYMS) artFams(a).forEach(f => famOld.add(f)); }
+  oldTop.forEach(a => artFams(a).forEach(f => famOld.add(f)));
+  const novos = [], voltou = [], famNew = new Set(), longHist = hist && before[0].ts < start - 30 * DAYMS;
+  if (hist) for (const a of ids) {
+    if (last[a] == null && !oldTop.has(a)) novos.push(a);
+    else if (last[a] != null ? last[a] < start - 30 * DAYMS : longHist) voltou.push(a);
+    artFams(a).forEach(fm => { if (!famOld.has(fm)) famNew.add(fm); });
+  }
+  const sc = x => Math.pow(clamp(x, 0, 1), .75), desc = novos.length + voltou.length * .6 + famNew.size * 2;
+  const v = sc(tot / (MUS_GOAL.plays * cov)), va = sc(eff / MUS_GOAL.arts), d = hist ? sc(desc / MUS_GOAL.desc) : null;
+  const lv = 10 * (.35 * v + .25 * va + .4 * (d == null ? .5 : d));
+  const warm = hist ? 0 : Math.max(1, Math.ceil((P[0].ts + MUS_GOAL.warm * DAYMS - start) / DAYMS));
+  return { start, end, plays: tot, artists: ids.length, eff, novos, voltou, famNew: [...famNew], v, va, d, lv, warm };
 }
+let musMemo = null;
+function musStats() {
+  const P0 = S.music.plays; if (!P0.length) return null;
+  const key = P0.length + ':' + Object.keys(S.music.gen || {}).length + ':' + Math.floor(Date.now() / 6e4);
+  if (musMemo && musMemo.key === key) return musMemo.m;
+  const P = [...P0].sort((a, b) => a.ts - b.ts), now = Date.now(), weeks = [];
+  const oldTop = new Set(['long', 'medium'].flatMap(k => ((S.music.top || {})[k] || '').split(',')).filter(Boolean)); // o que você já ouvia antes do app
+  for (let i = 0; i < 4; i++) { const end = now - i * 7 * DAYMS; if (end <= P[0].ts) break; weeks.push(musWeek(end, P, oldTop)); }
+  const wt = [4, 3, 2, 1], lv = weeks.reduce((s, w, i) => s + w.lv * wt[i], 0) / wt.slice(0, weeks.length).reduce((a, b) => a + b, 0);
+  const m = { lv, wk: weeks[0], prev: weeks[1] || null, weeks, tracks: new Set(P.map(p => p.tid)).size, artists: new Set(P.flatMap(p => p.aids || [])).size };
+  musMemo = { key, m }; return m;
+}
+const artName = id => { const g = (S.music.gen || {})[id]; if (g && g.n) return g.n; for (const p of S.music.plays) { const i = (p.aids || []).indexOf(id); if (i >= 0) return p.a.split(', ')[i] || '?'; } return '?'; };
 function redeScore() {
   const vals = S.people.filter(p => !p.center && linkBetween(CENTER, p.id)).map(p => ringVal(p)).sort((a, b) => b - a).slice(0, 8);
   return avg(vals);
 }
 function areaLevel(a) {
   const rated = avg(a.skills.filter(k => k.level != null).map(k => k.level));
-  if (a.kind === 'cultura') { const p = cultPoints(), m = musStats(); return avg([p == null ? null : levelFromPoints(p).lv, m ? levelFromPoints(m.pts, MUS_T).lv : null, rated].filter(x => x != null)); }
+  if (a.kind === 'cultura') { const p = cultPoints(), m = musStats(); return avg([p == null ? null : levelFromPoints(p).lv, m ? m.lv : null, rated].filter(x => x != null)); }
   if (a.kind === 'rede') { const r = redeScore(); return rated == null ? r : r == null ? rated : (rated + r) / 2; }
   return rated;
 }
@@ -2841,9 +2878,9 @@ function viewArea() {
   let top = '';
   if (a.kind === 'rede') { const r = redeScore(); top = `<div class="row" data-h="graph"><span class="dot" style="background:${a.color}"></span><div class="nm"><b>Sua rede de pessoas</b><i>média das 8 relações mais fortes · vale metade do nível</i></div>${lvCell(r)}</div>`; }
   if (a.kind === 'cultura') {
-    const m = musStats(), ml = m ? levelFromPoints(m.pts, MUS_T).lv : null, cp = cultPoints(), cl = cp == null ? null : levelFromPoints(cp).lv;
+    const m = musStats(), ml = m ? m.lv : null, cp = cultPoints(), cl = cp == null ? null : levelFromPoints(cp).lv;
     const r = (ic, nm, sub, lv, h) => `<div class="row"${h ? ` data-h="${h}"` : ' style="cursor:default"'}><span class="dot" style="background:${a.color}"></span><div class="nm"><b>${ic} ${nm}</b><i>${sub}</i>${line(lv, a.color)}</div>${lvCell(lv)}</div>`;
-    top = r('🎧', 'Música', m ? `${m.tracks} músicas · ${m.artists} artistas` : 'conecte o Spotify', ml, '') +
+    top = r('🎧', 'Música', m ? `semana: ${m.wk.plays} músicas · ${m.wk.artists} artistas${m.wk.d == null ? '' : ` · ${m.wk.novos.length} novos`}` : 'conecte o Spotify', ml, '') +
       r('📖', 'Diário', CULT ? `${CULT.entradas.length} filmes, séries e livros · abrir` : (SY.token ? 'carregando…' : 'ligue a ☁ pra puxar'), cl, 'diario') +
       `<div style="height:8px"></div>` + musicHTML();
   }
@@ -2883,6 +2920,14 @@ function tricksHTML(k) {
     ${sorted.map(tr => ed === tr.id ? form(tr, 'edit') : `<div class="trick" data-trick="${tr.id}"><div class="tt"><b class="serif">${esc(tr.title)}</b>${starRow(tr.stars, tr.id)}</div>${tr.desc ? `<div class="td">${esc(tr.desc)}</div>` : ''}</div>`).join('')}
     ${ed === 'new' ? form(null, 'edit') : `<button class="add" data-h="tnew">+ novo truque</button>`}`;
 }
+// a música na semana (mesma conta da nota da Música)
+function musWeekHTML() {
+  const m = musStats(); if (!m) return '';
+  const w = m.wk, dl = m.prev ? w.lv - m.prev.lv : 0;
+  return `<div class="sec" style="color:#c2702e">Música na semana</div>
+    <div class="row" data-h="musica" style="cursor:pointer"><div class="nm"><b>🎧 ${w.plays} músicas · ${w.artists} artistas</b><i>${w.d == null ? `descoberta ainda no meio · o app está aprendendo o que você já conhece (faltam ${w.warm} dia${w.warm > 1 ? 's' : ''})` : `${w.novos.length} artista${w.novos.length === 1 ? '' : 's'} novo${w.novos.length === 1 ? '' : 's'} · ${w.voltou.length} voltaram${w.famNew.length ? ` · gênero novo: ${w.famNew.map(esc).join(', ')}` : ''}`}</i></div>
+    <span class="rdelta ${dl >= 0 ? 'up' : 'dn'}" title="nota desta semana${m.prev ? ` (a anterior foi ${fmtLv(m.prev.lv)})` : ''}">${m.prev && Math.abs(dl) >= .05 ? (dl > 0 ? '▲ ' : '▼ ') : ''}${fmtLv(w.lv)}</span></div>`;
+}
 // a Rede na semana: quem subiu ou caiu, o que você anotou de cada um e o checklist
 function redeWeekHTML() {
   const wk = Date.now() - 7 * 864e5, P = new Map(), get = id => P.get(id) || P.set(id, { d: 0, notes: [] }).get(id);
@@ -2907,7 +2952,7 @@ function viewReview() {
         <div class="stp"><button data-rv="${k.id}:-.1">−</button><b class="${v !== k.level ? 'ch' : ''}">${fmtLv(v)}</b><button data-rv="${k.id}:.1">+</button></div></div>
         ${op ? `<div class="rvbox"><textarea id="hRvTxt" placeholder="o que rolou com ${esc(k.name)} essa semana?">${esc(HV.rvTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="rvnoteclose">Cancelar</button><button class="save" data-h="rvnotesave" data-id="${k.id}">Anotar</button></div></div>` : ''}`;
     }).join('')).join('') + `
-    ${redeWeekHTML()}
+    ${musWeekHTML()}${redeWeekHTML()}
     <div class="sec">Foco da próxima semana</div>
     <select id="hFocus" style="width:100%;padding:9px">${'<option value="">sem foco</option>'}${areas.map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => `<option value="${k.id}" ${(HV.focus ?? S.review.focus) === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</optgroup>`).join('')}</select>
     <div style="text-align:right;margin-top:16px"><button class="save" data-h="donereview">Concluir revisão</button></div>
@@ -3200,11 +3245,15 @@ function musicHTML() {
   const conn = SP.access ? `<div class="sm" style="margin:6px 0">🎧 Spotify conectado neste aparelho${S.music.at ? ` · puxado ${ago(S.music.at)} ${new Date(S.music.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}${spMsg ? ` · ${esc(spMsg)}` : ''} · <a data-h="sppull" style="cursor:pointer;text-decoration:underline">puxar agora</a> · <a data-h="spoff" style="cursor:pointer;text-decoration:underline">desconectar</a></div>`
     : `<div style="margin:10px 0"><button class="save" data-h="spconn">Conectar Spotify</button><div class="sm" style="margin-top:6px">Uma vez em cada aparelho. Depois o app puxa sozinho o que você ouviu (as últimas 50 de cada vez).</div></div>`;
   if (!m) return conn;
-  const l = levelFromPoints(m.pts, MUS_T), P = S.music.plays, month = Date.now() - 30 * 864e5, cnt = {};
+  const w = m.wk, P = S.music.plays, month = Date.now() - 30 * 864e5, cnt = {};
   P.filter(p => p.ts > month).forEach(p => p.a.split(', ').forEach(a => cnt[a] = (cnt[a] || 0) + 1));
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  return conn + `<div class="sm">${m.pts.toLocaleString('pt-BR')} pontos (artista = 1 · música = 0,2 · salva = 0,05 · playlist = 0,5)${l.next ? ` · faltam ${l.next} pro nível ${Math.floor(l.lv) + 1}` : ''}</div>
-    <div class="stats"><div><b>${m.tracks}</b><span class="sm">músicas</span></div><div><b>${m.artists}</b><span class="sm">artistas</span></div><div><b>${m.newA}</b><span class="sm">artistas novos no mês</span></div><div><b>${S.music.saved ?? '—'}</b><span class="sm">salvas</span></div></div>
+  const bar = (lab, x, sub) => `<div class="mbar"><span>${lab}</span><i><b style="width:${x == null ? 50 : Math.round(x * 100)}%${x == null ? ';opacity:.35' : ''}"></b></i><em>${sub}</em></div>`;
+  const names = ids => ids.slice(0, 6).map(id => esc(artName(id))).join(', ') + (ids.length > 6 ? ` e mais ${ids.length - 6}` : '');
+  return conn + `<div class="sm">Nota <b>${fmtLv(m.lv)}</b> = média das últimas ${m.weeks.length > 1 ? m.weeks.length + ' semanas (a mais recente pesa mais)' : 'semana'} · esta semana ${fmtLv(w.lv)}${m.prev ? `, a anterior ${fmtLv(m.prev.lv)}` : ''}</div>
+    ${bar('Volume', w.v, `${w.plays} músicas`)}${bar('Variedade', w.va, `${w.artists} artistas`)}${bar('Descoberta', w.d, w.d == null ? `no meio · aprendendo (faltam ${w.warm} dia${w.warm > 1 ? 's' : ''})` : `${w.novos.length} novos · ${w.voltou.length} voltaram${w.famNew.length ? ` · gênero novo: ${w.famNew.map(esc).join(', ')}` : ''}`)}
+    ${w.novos.length ? `<div class="sm" style="margin-top:4px">Novos: ${names(w.novos)}</div>` : ''}${w.voltou.length ? `<div class="sm">Voltaram: ${names(w.voltou)}</div>` : ''}
+    <div class="stats"><div><b>${m.tracks}</b><span class="sm">músicas ouvidas</span></div><div><b>${m.artists}</b><span class="sm">artistas</span></div><div><b>${S.music.saved ?? '—'}</b><span class="sm">salvas</span></div></div>
     ${genresHTML()}${SP.noTop && SP.access ? `<div class="sm" style="margin-top:6px">Pra usar seus top artistas nos gêneros, <a data-h="spconn" style="cursor:pointer;text-decoration:underline">reconecte o Spotify</a> (pede uma permissão nova).</div>` : ''}
     ${top.length ? `<div class="sec">Mais ouvidos em 30 dias</div><div class="sm" style="color:var(--ink);line-height:1.8">${top.map(([a, n]) => `${esc(a)} <span class="mut">${n}×</span>`).join(' · ')}</div>` : ''}
     <div class="sec">Tocou recentemente</div>
@@ -3325,6 +3374,7 @@ homeEl.addEventListener('click', e => {
     case 'sync': return $('#bSync').click();
     case 'review': return go({ v: 'review' });
     case 'diario': return go({ v: 'diario' });
+    case 'musica': { const ca = S.areas.find(x => x.kind === 'cultura'); return ca ? go({ v: 'area', area: ca.id }) : undefined; }
     case 'theme': THEME = { auto: 'dark', dark: 'light', light: 'auto' }[THEME]; try { localStorage.setItem('rede-tema', THEME); } catch (e) {} applyTheme(); homeRefresh(); return toast('Tema: ' + themeLabel());
     case 'spconn': return spConnect();
     case 'gskip': e.preventDefault(); S.music.skip = [...new Set([...(S.music.skip || []), t.dataset.q])]; save(); return homeRefresh();
