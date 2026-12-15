@@ -365,6 +365,12 @@ body.desk.gnav #legend{bottom:14px}body.desk.gnav #toast{bottom:22px}body.desk.g
 #scn .hot{cursor:pointer;outline:none}
 #scn .lbl{font-family:'Caveat',cursive;font-size:31px;font-weight:700;fill:var(--ink);opacity:0;transition:opacity .2s;pointer-events:none;paint-order:stroke;stroke:var(--pp);stroke-width:8px;stroke-linejoin:round}
 #scn .hot:hover .lbl,#scn .hot:focus-visible .lbl{opacity:1}
+#scn .scnote-fo{pointer-events:none;overflow:visible}
+#scn .scnote{height:100%;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(6px);transition:opacity 1.4s,transform 1.4s}
+#scn .scnote.on{opacity:1;transform:none}
+#scn .scnote .nc{position:relative;max-width:480px;padding:16px 24px 17px;background:color-mix(in srgb,var(--pp) 93%,transparent);border:2px solid var(--ink);border-radius:18px 12px 20px 14px/14px 20px 12px 18px;box-shadow:4px 5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
+#scn .scnote .tx{font-family:'Literata',Georgia,serif;font-style:italic;font-size:25px;line-height:1.45;color:var(--ink);white-space:pre-wrap;word-wrap:break-word;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+#scn .scnote b{position:absolute;top:-17px;right:16px;font-family:'Caveat',cursive;font-size:25px;font-weight:700;color:var(--ink);background:var(--pp);padding:0 9px;border:1.5px solid var(--ink);border-radius:10px 13px 9px 12px;line-height:1.25}
 #scn .fruit{transition:transform .25s;transform-box:fill-box;transform-origin:center}#scn .fruit:hover{transform:scale(1.08)}
 #scn .swing{animation:scnSwing 5s ease-in-out infinite alternate;transform-origin:0 0}
 @keyframes scnSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
@@ -2904,8 +2910,9 @@ function scnFruit(a, i) {
     return s; };
   return { defs, svg: `<g class="hot fruit" data-area="${a.id}" tabindex="0" role="button" aria-label="${esc(a.name)}"><g transform="translate(${ax},${ay})">
     <g class="swing" style="animation-delay:-${(i * 1.7).toFixed(1)}s;animation-duration:${(4.5 + i * .6).toFixed(1)}s">${lv == null ? '' : `<circle cx="0" cy="${fy.toFixed(1)}" r="${(AR * 1.2).toFixed(1)}" fill="url(#fg${i})"/>`}<circle class="hit" cx="0" cy="${fy.toFixed(1)}" r="${(42 * sc).toFixed(1)}"/>
-      ${scnFr(key, () => aura() + SK.line([[0, -10], [1, 14]], { n: 1, w: 1.7 }) + `<g transform="translate(0,${fy.toFixed(1)}) scale(${sc})">${body()}</g>`)}</g>
-    <text class="lbl" x="0" y="${(fy + AR + 34).toFixed(0)}" text-anchor="middle">${esc(a.name)} · ${lv == null ? '—' : fmtLv(lv)}</text></g></g>` };
+      ${scnFr(key, () => aura() + SK.line([[0, -10], [1, 14]], { n: 1, w: 1.7 }) + `<g transform="translate(0,${fy.toFixed(1)}) scale(${sc})">${body()}</g>`)}</g></g></g>`,
+    lbl: `<text class="lbl flbl" data-for="${a.id}" x="${ax}" y="${(ay + fy + AR + 34).toFixed(0)}" text-anchor="middle">${esc(a.name)} · ${lv == null ? '—' : fmtLv(lv)}</text>`,
+    css: `#scn:has(.fruit[data-area="${a.id}"]:hover) .flbl[data-for="${a.id}"],#scn:has(.fruit[data-area="${a.id}"]:focus-visible) .flbl[data-for="${a.id}"]{opacity:1}` };
 }
 function scnConst(key, pts, edges, mags) {
   const lines = scnFr(key, () => edges.map(([a, b]) => SK.line([pts[a], pts[b]], { n: 1, w: 1.3, j: .9 })).join('') + pts.map((p, i) => mags[i] > 3.5 ? SK.line([[p[0] - 9, p[1]], [p[0] + 9, p[1]]], { n: 1, w: 1 }) + SK.line([[p[0], p[1] - 9], [p[0], p[1] + 9]], { n: 1, w: 1 }) : '').join(''));
@@ -3015,9 +3022,23 @@ function viewScene() {
     <defs>${SCN_ST.defs}${fr.map(f => f.defs).join('')}</defs>
     ${SCN_ST.sky}${scnReview(reviewDue())}${SCN_ST.virgo}${SCN_ST.hill}
     <g class="sway">${SCN_ST.tree}${fr.map(f => f.svg).join('')}</g>
-    ${SCN_ST.tt}${SCN_ST.box}${STK.map(scnStk).join('')}</svg>
+    ${SCN_ST.tt}${SCN_ST.box}${STK.map(scnStk).join('')}
+    ${fr.map(f => f.lbl).join('')}<style>${fr.map(f => f.css).join('')}</style>
+    <foreignObject class="scnote-fo" x="530" y="18" width="540" height="250"><div xmlns="http://www.w3.org/1999/xhtml" class="scnote"></div></foreignObject></svg>
     <div class="scn-ui"><span>${esc(me ? me.name : 'Você')} · nível ${Math.floor(totalLevel())}</span>${syncBtn()}<button class="theme" data-h="theme" title="Tema: ${themeLabel()}">${themeIcon()}</button></div></div>`;
 }
+// de vez em quando uma anotação aleatória (solta ou de alguém) aparece no alto da árvore
+let scnNoteHide = 0;
+function scnNoteTick() {
+  const el = homeEl.querySelector('#scn .scnote'); if (!el || document.hidden) return;
+  const pool = [...(S.journal || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim() })),
+    ...S.people.filter(p => !p.center).flatMap(p => (p.notes || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), p: p.name })))];
+  if (!pool.length) return;
+  const x = pool[Math.floor(Math.random() * pool.length)], t = x.t.length > 230 ? x.t.slice(0, 227).trim() + '…' : x.t;
+  el.innerHTML = `<div class="nc">${x.p ? `<b>${esc(x.p)}</b>` : ''}<div class="tx">${esc(t)}</div></div>`;
+  requestAnimationFrame(() => el.classList.add('on')); clearTimeout(scnNoteHide); scnNoteHide = setTimeout(() => el.classList.remove('on'), 14000);
+}
+setTimeout(scnNoteTick, 5000); setInterval(scnNoteTick, 45000);
 // traço "fervendo" como desenho animado (3 quadros) e troca de pose do bonequinho
 const scnCalm = matchMedia('(prefers-reduced-motion: reduce)');
 setInterval(() => {
