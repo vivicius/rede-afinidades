@@ -371,6 +371,38 @@ html.locked body>*:not(#lock){visibility:hidden!important}
   button,.mb{min-height:34px}
 }
 
+
+/* ---- a árvore (PC) ---- */
+body.desk #home .tabs{display:none}
+body.desk.gnav #top h1{display:flex}
+body.desk.gnav #legend{bottom:14px}body.desk.gnav #toast{bottom:22px}body.desk.gnav #panel,body.desk.gnav #side,body.desk.gnav #people{bottom:10px}
+#home .scene{position:relative;height:100vh;height:100dvh;overflow:hidden;background:var(--pp)}
+#home .scene svg{display:block;width:100%;height:100%}
+#scn .k{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+#scn .pf{fill:var(--pp)}#scn .kf{fill:var(--ink)}#scn .pl{fill:none;stroke:var(--pp)}#scn .hit{fill:transparent;stroke:none}
+#scn .fr{display:none}#scn[data-f="0"] .fr0,#scn[data-f="1"] .fr1,#scn[data-f="2"] .fr2{display:inline}
+#scn .hot{cursor:pointer;outline:none}
+#scn .lbl{font-family:'Caveat',cursive;font-size:31px;font-weight:700;fill:var(--ink);opacity:0;transition:opacity .2s;pointer-events:none;paint-order:stroke;stroke:var(--pp);stroke-width:8px;stroke-linejoin:round}
+#scn .hot:hover .lbl,#scn .hot:focus-visible .lbl{opacity:1}
+#scn .fruit{transition:transform .25s;transform-box:fill-box;transform-origin:center}#scn .fruit:hover{transform:scale(1.08)}
+#scn .swing{animation:scnSwing 5s ease-in-out infinite alternate;transform-origin:0 0}
+@keyframes scnSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+#scn .sway{animation:scnSway 9s ease-in-out infinite alternate;transform-origin:830px 668px}
+@keyframes scnSway{from{transform:rotate(-.45deg)}to{transform:rotate(.45deg)}}
+#scn .shd{animation:scnShd 8s ease-in-out infinite alternate}
+@keyframes scnShd{0%{transform:translate(-18px,5px);opacity:.5}50%{opacity:.85}100%{transform:translate(16px,-5px);opacity:.6}}
+#scn .spin{animation:scnSpin 1.8s linear infinite;transform-origin:0 0}
+@keyframes scnSpin{to{transform:rotate(360deg)}}
+#scn .note{opacity:0;animation:scnNote 4.5s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes scnNote{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.9}100%{opacity:0;transform:translate(60px,-120px) rotate(14deg)}}
+#scn .tw{animation:scnTw 3s ease-in-out infinite alternate}@keyframes scnTw{from{opacity:1}to{opacity:.3}}
+#scn .pend .tw{animation-duration:.9s!important}
+#scn .stk{opacity:0;transition:opacity 1.2s;pointer-events:none}#scn .stk.on{opacity:1;pointer-events:auto}
+#home .scn-ui{position:absolute;top:14px;right:18px;display:flex;gap:8px;align-items:center;font-family:'Caveat',cursive;font-size:23px;color:var(--ink)}
+#home .scn-ui span{margin-right:4px}
+#home .scn-ui button{font-family:'Caveat',cursive;font-size:21px;background:transparent;border:1.5px solid var(--ln);color:var(--ink);border-radius:10px;padding:0 10px;height:32px;min-height:0}
+@media (prefers-reduced-motion:reduce){#scn *{animation:none!important}}
+
 /* ---- caderno: bolinhas desenhadas, títulos serifados ---- */
 .av{box-shadow:none;border:1.5px solid rgba(var(--fg),.75);color:#2b2722}
 .av.big{box-shadow:none;border-width:2px}
@@ -2872,14 +2904,187 @@ const skillById = id => { for (const a of S.areas) { const k = a.skills.find(x =
 const syncBtn = () => `<button class="sync ${$('#bSync').className}" data-h="sync" id="hSync" title="${esc($('#bSync').title)}"><i></i>☁</button>`;
 const back = label => `<div class="back" data-h="back">‹ ${esc(label)}</div>`;
 
+
+/* ===== a árvore: tela inicial no PC — rabisco preto e branco, cada coisa é um lugar clicável =====
+   Frutas = áreas (mais fortes e definidas conforme a nota) · Virgem = Rede · estrela/check = revisão de sábado ·
+   toca-discos = Diário · bonequinho = ficha completa · a caixa é só uma caixa. */
+const deskMQ = matchMedia('(min-width:1000px)');
+const isDesk = () => deskMQ.matches;
+const applyDesk = () => document.body.classList.toggle('desk', isDesk());
+applyDesk();
+deskMQ.addEventListener('change', () => { applyDesk(); if (homeEl.classList.contains('on')) renderHome(); });
+// caneta: cada traço passa 1 a 3 vezes, cada vez um pouco torto (geometria fixa por desenho, tremida muda por quadro)
+const SK = (() => {
+  const mk = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const hash = k => { let x = 2166136261; for (const c of String(k)) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return x >>> 0; };
+  let G = mk(1), R = mk(2); const o = {};
+  o.seed = (key, fr) => { G = mk(hash(key)); R = mk(hash(key) + (fr + 1) * 9973); };
+  o.g = a => (G() * 2 - 1) * a; o.rand = () => G();
+  o.spline = (P, closed, step = 5) => {
+    const pts = closed ? [P[P.length - 1], ...P, P[0], P[1]] : [P[0], ...P, P[P.length - 1]], out = [];
+    for (let i = 1; i < pts.length - 2; i++) {
+      const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2], n = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+      for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t;
+        out.push([0, 1].map(c => .5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t3))); }
+    }
+    out.push([...(closed ? P[0] : P[P.length - 1])]); return out;
+  };
+  o.poly = (P, step = 6) => { const out = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } out.push([...P[0]]); return out; };
+  o.wob = (pts, j) => {
+    const f1 = 6.283 / (80 + R() * 90), f2 = 6.283 / (26 + R() * 26), a1 = R() * 6.28, a2 = R() * 6.28, dx = (R() * 2 - 1) * j * .5, dy = (R() * 2 - 1) * j * .5;
+    let s = 0; return pts.map((p, i) => { const q = pts[Math.min(i + 1, pts.length - 1)], b = pts[Math.max(i - 1, 0)]; if (i) s += Math.hypot(p[0] - b[0], p[1] - b[1]);
+      const tx = q[0] - b[0], ty = q[1] - b[1], l = Math.hypot(tx, ty) || 1, n = j * (.65 * Math.sin(s * f1 + a1) + .35 * Math.sin(s * f2 + a2));
+      return [p[0] - ty / l * n + dx, p[1] + tx / l * n + dy]; });
+  };
+  o.d = (pts, z) => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + (z ? 'Z' : '');
+  o.line = (P, op = {}) => { const { j = 1.5, n = 2, w = 2, raw = false, closed = false, extra = '', step = 5 } = op; const base = raw ? P : o.spline(P, closed, step); let s = '';
+    for (let i = 0; i < n; i++) s += `<path class="k" d="${o.d(o.wob(base, j * (i ? 1.35 : 1)))}" stroke-width="${(w * (i ? .62 : 1)).toFixed(2)}"${extra}/>`; return s; };
+  o.fill = (P, raw, cls = 'pf') => `<path class="${cls}" d="${o.d(raw ? P : o.spline(P, true), 1)}"/>`;
+  o.ell = (cx, cy, rx, ry, n = 10) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832; return [cx + Math.cos(a) * rx * (1 + o.g(.05)), cy + Math.sin(a) * ry * (1 + o.g(.05))]; });
+  o.cloud = (cx, cy, rx, ry) => { const n = Math.max(6, Math.round((rx + ry) * 1.57 / 50)), pts = [], a0 = o.rand() * 6.28, at = (a, k) => [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+    for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, b = a0 + (i + 1) / n * 6.2832, p0 = at(a, .92), p2 = at(b, .92), c = at((a + b) / 2, 1.3 + o.g(.09));
+      for (let k = 0; k < 10; k++) { const t = k / 10, u = 1 - t; pts.push([u * u * p0[0] + 2 * u * t * c[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * p2[1]]); } }
+    pts.push([...pts[0]]); return pts; };
+  o.hatch = (x0, y0, x1, y1, gap, ang = -.75, w = .9) => { let s = ''; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = Math.hypot(x1 - x0, y1 - y0) / 2, ca = Math.cos(ang), sa = Math.sin(ang);
+    for (let t = -r; t <= r; t += gap) { const px = cx - sa * t, py = cy + ca * t; s += o.line([[px - ca * r, py - sa * r], [px + ca * r, py + sa * r]], { n: 1, j: .8, w, step: 14 }); } return s; };
+  return o;
+})();
+const scnFr = (key, fn) => [0, 1, 2].map(f => { SK.seed(key, f); return `<g class="fr fr${f}">${fn()}</g>`; }).join('');
+const HILL = [[-20, 880], [200, 836], [420, 772], [620, 706], [790, 664], [880, 661], [1000, 676], [1180, 721], [1380, 776], [1620, 842]];
+let HILLS = null;
+const hillY = x => { HILLS = HILLS || SK.spline(HILL); for (let i = 1; i < HILLS.length; i++) if (HILLS[i][0] >= x) { const a = HILLS[i - 1], b = HILLS[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / ((b[0] - a[0]) || 1); } return 900; };
+const CLUMPS = [[830, 165, 205, 105], [600, 232, 150, 92], [1062, 232, 150, 92], [470, 325, 95, 60], [702, 322, 122, 68], [962, 322, 122, 68], [1192, 325, 95, 60]];
+const FRUIT_AT = [[472, 384], [694, 390], [968, 390], [1190, 384], [585, 398], [1080, 398]];
+const FRUITS = {
+  pessego: () => ({ body: [SK.ell(0, 0, 29, 28, 9)], det: [[[1, -27], [-5, -10], [-2, 10]]], leaf: true }),
+  cristal: () => ({ poly: true, body: [[[0, -34], [23, -15], [21, 15], [0, 33], [-21, 15], [-23, -15]]], det: [[[-23, -15], [0, -3], [23, -15]], [[0, -3], [0, 33]]] }),
+  pera: () => ({ body: [[[0, -33], [9, -27], [11, -13], [21, 2], [25, 17], [15, 30], [0, 34], [-15, 30], [-25, 17], [-21, 2], [-11, -13], [-9, -27]]], leaf: true }),
+  uva: () => ({ body: [[-16, -18], [0, -21], [16, -18], [-8, -3], [8, -3], [0, 12]].map(([x, y]) => SK.ell(x, y, 9.5, 9.5, 7)), det: [[[1, -30], [9, -37], [15, -33], [11, -28]]] }),
+  maca: () => ({ body: [[[0, -24], [14, -30], [27, -16], [27, 8], [14, 27], [0, 24], [-14, 27], [-27, 8], [-27, -16], [-14, -30]]], leaf: true }),
+};
+const fruitKind = a => a.kind === 'rede' ? 'pessego' : (a.kind === 'cultura' || a.kind === 'musica') ? 'uva' : /hard|t[eé]cn/i.test(a.name) ? 'cristal' : /soft/i.test(a.name) ? 'pera' : 'maca';
+function scnFruit(a, i) {
+  const lv = areaLevel(a), t = lv == null ? 0 : clamp(lv / 10, 0, 1), sc = 1.05 + .45 * t, kind = fruitKind(a), [ax, ay] = FRUIT_AT[i], key = 'fr' + a.id + kind, fy = 14 + 33 * sc;
+  const shape = sh => sh.body.map(P => sh.poly ? SK.poly(P) : SK.spline(P, true));
+  SK.seed(key, 0); const clip = `<clipPath id="fc${i}"><path d="${shape(FRUITS[kind]()).map(p => SK.d(p, 1)).join('')}"/></clipPath>`;
+  const passes = 1 + (t > .35) + (t > .7), w = 1.3 + 1.5 * t, gap = 15 - 10 * t, dash = lv == null ? ' stroke-dasharray="4 6"' : '';
+  const body = () => { const sh = FRUITS[kind](), B = shape(sh); let s = B.map(p => SK.fill(p, true)).join('');
+    if (t > .12) s += `<g clip-path="url(#fc${i})">${SK.hatch(-38, -40, 38, 40, gap, -.8)}${t > .6 ? SK.hatch(-38, -40, 38, 40, gap * 1.35, .75) : ''}</g>`;
+    s += B.map(p => SK.line(p, { raw: true, n: passes, w, extra: dash })).join('') + (sh.det || []).map(d => SK.line(d, { n: 1, w: w * .7 })).join('');
+    if (sh.leaf) s += SK.line([[1, -31], [10, -42], [24, -41], [15, -32], [1, -31]], { n: 1, w: 1.3 }) + SK.line([[3, -32], [16, -38]], { n: 1, w: .9 });
+    return s; };
+  return { defs: clip, svg: `<g class="hot fruit" data-area="${a.id}" tabindex="0" role="button" aria-label="${esc(a.name)}"><g transform="translate(${ax},${ay})">
+    <g class="swing" style="animation-delay:-${(i * 1.7).toFixed(1)}s;animation-duration:${(4.5 + i * .6).toFixed(1)}s"><circle class="hit" cx="0" cy="${fy.toFixed(1)}" r="${(42 * sc).toFixed(1)}"/>
+      ${scnFr(key, () => SK.line([[0, -10], [1, 14]], { n: 1, w: 1.7 }) + `<g transform="translate(0,${fy.toFixed(1)}) scale(${sc.toFixed(3)})" opacity="${(.35 + .65 * t).toFixed(2)}">${body()}</g>`)}</g>
+    <text class="lbl" x="0" y="${(fy + 36 * sc + 32).toFixed(0)}" text-anchor="middle">${esc(a.name)} · ${lv == null ? '—' : fmtLv(lv)}</text></g></g>` };
+}
+function scnConst(key, pts, edges, mags) {
+  const lines = scnFr(key, () => edges.map(([a, b]) => SK.line([pts[a], pts[b]], { n: 1, w: 1.3, j: .9 })).join('') + pts.map((p, i) => mags[i] > 3.5 ? SK.line([[p[0] - 9, p[1]], [p[0] + 9, p[1]]], { n: 1, w: 1 }) + SK.line([[p[0], p[1] - 9], [p[0], p[1] + 9]], { n: 1, w: 1 }) : '').join(''));
+  return lines + pts.map((p, i) => `<circle class="kf tw" cx="${p[0]}" cy="${p[1]}" r="${mags[i]}" style="animation-delay:-${(i * .7).toFixed(1)}s;animation-duration:${(2.2 + (i % 4) * .6).toFixed(1)}s"/>`).join('');
+}
+function scnReview(pend) {
+  const c = [230, 172], star = [0, 1, 2, 3, 4].map(i => { const a = (-90 + i * 72) * Math.PI / 180; return [+(c[0] + Math.cos(a) * 74).toFixed(1), +(c[1] + Math.sin(a) * 74).toFixed(1)]; });
+  const body = pend ? scnConst('chk', [[128, 168], [200, 236], [344, 80]], [[0, 1], [1, 2]], [5, 4.5, 5.5]) : scnConst('star', star, [[0, 2], [2, 4], [4, 1], [1, 3], [3, 0]], [5, 3.5, 4, 3.5, 4.5]);
+  return `<g class="hot${pend ? ' pend' : ''}" data-tab="review" tabindex="0" role="button" aria-label="Revisão de sábado${pend ? ' (pendente)' : ''}"><rect class="hit" x="90" y="60" width="290" height="250"/>${body}
+    <text class="lbl" x="235" y="${pend ? 290 : 296}" text-anchor="middle">${pend ? 'revisão de sábado · pendente' : 'revisão de sábado'}</text></g>`;
+}
+function scnStatic() {
+  const L = SK.line; let defs = '';
+  // céu
+  const SKY = [[60, 62], [392, 44], [318, 338], [54, 420], [1560, 64], [1548, 436], [1112, 36], [560, 46], [1420, 40], [150, 560], [1510, 560]];
+  const sky = scnFr('sky', () => SKY.map(([x, y], i) => i % 3 ? L([[x - 5, y], [x + 5, y]], { n: 1, w: 1 }) + L([[x, y - 5], [x, y + 5]], { n: 1, w: 1 }) : '').join('')) + SKY.filter((_, i) => !(i % 3)).map(([x, y], i) => `<circle class="kf tw" cx="${x}" cy="${y}" r="2.4" style="animation-delay:-${i}s"/>`).join('');
+  // Virgem (Rede)
+  const V = [[1185, 190], [1245, 212], [1305, 228], [1300, 292], [1282, 352], [1352, 182], [1368, 118], [1372, 268], [1445, 300], [1492, 325]].map(([x, y]) => [Math.round(1335 + (x - 1185) * .76), Math.round(70 + (y - 118) * .95)]);
+  const virgo = `<g class="hot" data-tab="graph" tabindex="0" role="button" aria-label="Conexões (Rede)"><rect class="hit" x="1310" y="40" width="280" height="290"/>${scnConst('virgo', V, [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [2, 7], [7, 8], [8, 9]], [3.5, 3.5, 4.5, 3.5, 6, 3.5, 4.5, 3.5, 3, 3])}
+    <text class="lbl" x="1450" y="360" text-anchor="middle">conexões</text></g>`;
+  // morro, grama e sombra da árvore
+  const hill = scnFr('hill', () => { let s = L(HILL, { w: 2.2, j: 1.8 });
+    for (const x of [60, 150, 250, 340, 720, 1000, 1090, 1190, 1480, 1560]) { const y = hillY(x); s += L([[x - 5, y + 1], [x - 9, y - 8]], { n: 1, w: 1.1 }) + L([[x, y + 1], [x + 1, y - 11]], { n: 1, w: 1.1 }) + L([[x + 5, y + 1], [x + 9, y - 7]], { n: 1, w: 1.1 }); }
+    for (let yy = 676; yy <= 698; yy += 5.5) { const hw = 165 * Math.sqrt(Math.max(0, 1 - ((yy - 687) / 13) ** 2)), m = 830 + SK.g(30); s += L([[830 - hw, yy], [m - 12, yy + 1]], { n: 1, w: .9, step: 14 }) + L([[m + 12, yy], [830 + hw, yy + 1]], { n: 1, w: .9, step: 14 }); }
+    return s; });
+  // árvore: tronco, galhos e as copas (cada copa tapa o que está atrás; a sombra das folhas mexe com o vento)
+  const LO = [[748, 670], [776, 642], [794, 585], [799, 515], [789, 455], [762, 410], [705, 362], [628, 322], [560, 298]], RO = [[910, 670], [882, 644], [863, 587], [857, 517], [866, 457], [898, 412], [958, 372], [1036, 332], [1102, 306]];
+  const LI = [[830, 445], [800, 405], [752, 356], [692, 305], [622, 268]], RI = [[830, 445], [862, 402], [912, 350], [980, 305], [1048, 275]];
+  let tree = scnFr('trunk', () => SK.fill([...LO, ...LI.slice(1).reverse(), [830, 445], ...RI.slice(1), ...RO.slice().reverse()]) + L(LO, { w: 2.4 }) + L(RO, { w: 2.4 }) + L(LI, { w: 2 }) + L(RI, { w: 2 })
+    + [[[832, 440], [828, 360], [842, 280], [836, 200], [846, 140]], [[700, 340], [676, 270], [690, 205]], [[640, 315], [585, 250], [560, 190]], [[960, 350], [992, 272], [978, 205]], [[1030, 318], [1092, 250], [1120, 195]], [[560, 298], [505, 290], [470, 300]], [[1102, 306], [1160, 300], [1195, 312]]].map(p => L(p, { w: 1.8 })).join('')
+    + L(SK.ell(828, 528, 11, 18, 8), { closed: true, w: 1.7 }) + L([[822, 535], [828, 541], [834, 534]], { n: 1, w: 1.1 })
+    + [[[812, 612], [809, 578]], [[846, 632], [850, 598]], [[842, 490], [838, 462]], [[748, 670], [722, 680]], [[910, 670], [938, 680]], [[790, 668], [784, 683]]].map(p => L(p, { n: 1, w: 1.3 })).join(''));
+  CLUMPS.forEach(([cx, cy, rx, ry], i) => {
+    SK.seed('cl' + i, 0); const P0 = SK.cloud(cx, cy, rx, ry);
+    defs += `<clipPath id="scl${i}"><path d="${SK.d(P0, 1)}"/></clipPath><clipPath id="sbl${i}"><ellipse cx="${cx + rx * .1}" cy="${cy + ry * .55}" rx="${rx * .9}" ry="${ry * .5}"/></clipPath>`;
+    tree += scnFr('cl' + i, () => { const P = SK.cloud(cx, cy, rx, ry); let s = SK.fill(P, true) + L(P, { raw: true, w: 2 });
+      for (let k = 0; k < 3 + (rx > 140); k++) { const x = cx + SK.g(rx * .55), y = cy + SK.g(ry * .35), r = 11 + SK.rand() * 9; s += L([[x - r, y], [x - r * .5, y - r * .75], [x + r * .2, y - r * .85], [x + r * .7, y - r * .4]], { n: 1, w: 1.2 }); }
+      return s; });
+    SK.seed('sh' + i, 0);
+    tree += `<g clip-path="url(#scl${i})"><g class="shd" style="animation-delay:-${(i * 1.3).toFixed(1)}s;animation-duration:${7 + i % 3}s"><g clip-path="url(#sbl${i})">${SK.hatch(cx - rx, cy + ry * .05, cx + rx * 1.2, cy + ry * 1.1, 7, -.75, .9)}</g></g></g>`;
+  });
+  // toca-discos (Diário): o vinil gira e solta umas notinhas
+  const TOP = [[450, 655], [625, 640], [676, 682], [500, 700]], FRONT = [[500, 700], [676, 682], [676, 724], [500, 743]], SIDE = [[450, 655], [500, 700], [500, 743], [450, 697]];
+  defs += `<clipPath id="tts"><path d="M450 655L500 700L500 743L450 697Z"/></clipPath><clipPath id="bxr"><path d="M1398 730L1444 703L1440 788L1394 816Z"/></clipPath>`;
+  const note = (x, k) => `<g class="note" style="animation-delay:-${(k * 1.5).toFixed(1)}s"><g transform="translate(${x},0)"><ellipse class="kf" cx="0" cy="0" rx="6" ry="4.3" transform="rotate(-20)"/><path class="k" d="M5.2 -1.5L5.2 -25" stroke-width="1.8"/><path class="k" d="M5.2 -25Q14 -20 12 -11" stroke-width="1.8"/></g></g>`;
+  const tt = `<g class="hot" data-tab="diario" tabindex="0" role="button" aria-label="Diário"><rect class="hit" x="436" y="560" width="256" height="196"/>
+    ${scnFr('tt', () => [TOP, FRONT, SIDE].map(P => SK.fill(SK.poly(P), true)).join('') + `<g clip-path="url(#tts)">${SK.hatch(440, 650, 505, 750, 6, -.9)}</g>` + [TOP, FRONT, SIDE].map(P => L(SK.poly(P, 10), { raw: true, w: 2 })).join('')
+      + L(SK.ell(530, 722, 6, 5, 7), { closed: true, n: 1, w: 1.4 }) + L(SK.ell(556, 719, 6, 5, 7), { closed: true, n: 1, w: 1.4 }) + L(SK.ell(560, 668, 72, 23, 12), { closed: true, w: 1.6 }))}
+    <g transform="translate(560,668) rotate(-5) scale(1,.31)"><g class="spin"><circle r="64" class="kf"/><circle r="55" class="pl" stroke-width="1.3" opacity=".35"/><circle r="47" class="pl" stroke-width="1.3" opacity=".3"/><circle r="39" class="pl" stroke-width="1.3" opacity=".35"/>
+      <path class="pl" d="M24 0L62 0" stroke-width="4" opacity=".5"/><circle r="19" class="pf"/><path class="k" d="M5 -3L15 -9" stroke-width="2.4"/><circle r="2.6" class="kf"/></g></g>
+    ${scnFr('arm', () => L(SK.ell(648, 650, 7, 5, 7), { closed: true, n: 1, w: 1.8 }) + L([[648, 651], [644, 668], [616, 681], [603, 678]], { w: 2.2 }))}
+    <g transform="translate(585,640)">${note(0, 0)}${note(18, 1)}${note(-10, 2)}</g>
+    <text class="lbl" x="563" y="792" text-anchor="middle">diário</text></g>`;
+  // a caixa (não é nada, só está ali)
+  const BF = [[1305, 716], [1398, 730], [1394, 816], [1302, 800]], BT = [[1305, 716], [1352, 692], [1444, 703], [1398, 730]], BR = [[1398, 730], [1444, 703], [1440, 788], [1394, 816]];
+  const box = scnFr('box', () => [BF, BT, BR].map(P => SK.fill(SK.poly(P), true)).join('') + `<g clip-path="url(#bxr)">${SK.hatch(1390, 700, 1450, 820, 6, -1)}</g>` + [BF, BT, BR].map(P => L(SK.poly(P, 10), { raw: true, w: 2.1 })).join(''));
+  return { defs, sky, virgo, hill, tree, tt, box };
+}
+// o bonequinho (sem rosto) muda de posição com o tempo; tocar nele abre a ficha completa
+const STK = [
+  { x: 1238, head: [0, -112], segs: [[[0, -97], [0, -48]], [[0, -48], [-12, -24], [-16, 0]], [[0, -48], [9, -24], [16, 0]], [[0, -88], [-17, -66], [-23, -44]], [[0, -88], [15, -66], [19, -46]]] },
+  { x: 1352, y: 717, head: [4, -66], segs: [[[0, 0], [3, -51]], [[0, 0], [24, 3], [22, 42]], [[0, 0], [17, 6], [13, 44]], [[2, -42], [20, -22], [26, -4]], [[2, -42], [-14, -22], [-20, -3]]] },
+  { x: 908, y: 664, head: [-13, -66], segs: [[[0, -2], [-10, -50]], [[0, -2], [28, -16], [56, -2]], [[0, -2], [38, -4], [64, -1]], [[-7, -40], [12, -24], [27, -16]], [[-7, -40], [-17, -20], [-10, -5]]] },
+  { x: 1095, lie: true, head: [-60, -12], segs: [[[-46, -10], [0, -6]], [[0, -6], [22, -22], [42, -5]], [[0, -6], [47, -6]], [[-38, -10], [-52, -28], [-64, -22]], [[-38, -10], [-46, -31], [-58, -30]]] },
+  { x: 715, head: [-4, -64], segs: [[[0, -2], [-4, -48]], [[0, -2], [20, -30], [27, -2]], [[0, -2], [15, -27], [22, 0]], [[-3, -39], [14, -31], [21, -27]], [[-3, -39], [10, -25], [19, -22]]] },
+  { x: 1010, head: [0, -114], segs: [[[0, -98], [0, -48]], [[0, -48], [-12, -24], [-16, 0]], [[0, -48], [9, -24], [16, 0]], [[0, -90], [-15, -112], [-21, -134]], [[0, -90], [14, -112], [20, -134]]] },
+];
+const scnPose = () => Math.floor(Date.now() / 45000) % STK.length;
+function scnStk(P, k) {
+  const y = P.y ?? hillY(P.x), rot = P.lie ? Math.atan2(hillY(P.x + 30) - hillY(P.x - 30), 60) * 57.3 : 0, all = [P.head, ...P.segs.flat()], xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+  return `<g class="hot stk${k === scnPose() ? ' on' : ''}" data-p="${k}" data-h="ficha" tabindex="0" role="button" aria-label="Abrir a ficha completa"><g transform="translate(${P.x},${y.toFixed(1)}) rotate(${rot.toFixed(1)})">
+    <rect class="hit" x="${Math.min(...xs) - 18}" y="${Math.min(...ys) - 22}" width="${Math.max(...xs) - Math.min(...xs) + 36}" height="${Math.max(...ys) - Math.min(...ys) + 30}"/>
+    ${scnFr('stk' + k, () => { const e = SK.ell(P.head[0], P.head[1], 15, 15, 8); return SK.fill(e) + SK.line(e, { closed: true, w: 2.3 }) + P.segs.map(s => SK.line(s, { w: 2.4, j: 1 })).join(''); })}
+    <text class="lbl" x="${P.head[0]}" y="${P.head[1] - 28}" text-anchor="middle">minha ficha</text></g></g>`;
+}
+let SCN_ST = null, scnF = 0;
+function viewScene() {
+  SCN_ST = SCN_ST || scnStatic();
+  const me = byId(CENTER), fr = S.areas.slice(0, FRUIT_AT.length).map(scnFruit);
+  return `<div class="scene"><svg id="scn" data-f="${scnF}" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-label="Árvore: cada coisa abre uma parte da ficha">
+    <defs>${SCN_ST.defs}${fr.map(f => f.defs).join('')}</defs>
+    ${SCN_ST.sky}${scnReview(reviewDue())}${SCN_ST.virgo}${SCN_ST.hill}
+    <g class="sway">${SCN_ST.tree}${fr.map(f => f.svg).join('')}</g>
+    ${SCN_ST.tt}${SCN_ST.box}${STK.map(scnStk).join('')}</svg>
+    <div class="scn-ui"><span>${esc(me ? me.name : 'Você')} · nível ${Math.floor(totalLevel())}</span>${syncBtn()}<button class="theme" data-h="theme" title="Tema: ${themeLabel()}">${themeIcon()}</button></div></div>`;
+}
+// traço "fervendo" como desenho animado (3 quadros) e troca de pose do bonequinho
+const scnCalm = matchMedia('(prefers-reduced-motion: reduce)');
+setInterval(() => {
+  const s = homeEl.querySelector('#scn'); if (!s || document.hidden) return;
+  if (!scnCalm.matches) { scnF = (scnF + 1) % 3; s.dataset.f = scnF; }
+  const want = scnPose(), cur = s.querySelector('.stk.on'); if (!cur || +cur.dataset.p !== want) { if (cur) cur.classList.remove('on'); const nx = s.querySelector(`.stk[data-p="${want}"]`); if (nx) nx.classList.add('on'); }
+}, 190);
+
 /* ---------- telas ---------- */
 function renderHome() {
   const v = HV.v;
+  if (v === 'home' && isDesk()) {
+    const sig = JSON.stringify([reviewDue(), S.areas.map(a => [a.id, a.name, a.kind, areaLevel(a)]), THEME, (byId(CENTER) || {}).name, Math.floor(totalLevel())]);
+    if (homeEl.querySelector('#scn') && homeEl.dataset.sig === sig) return;
+    homeEl.dataset.sig = sig; homeEl.innerHTML = viewScene(); return bindHome();
+  }
+  homeEl.dataset.sig = '';
   const tab = (id, ic, lb, on) => `<a data-tab="${id}" class="${on ? 'on' : ''}"><b>${ic}</b>${lb}</a>`;
   const onDiario = v === 'diario';
-  homeEl.innerHTML = `<div class="wrap">${v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : v === 'diario' ? viewDiario() : viewMain()}</div>
+  homeEl.innerHTML = `<div class="wrap">${v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : v === 'diario' ? viewDiario() : v === 'ficha' ? back('Ficha') + viewMain() : viewMain()}</div>
     ${v !== 'skill' && v !== 'review' && v !== 'diario' ? '<button class="fab" data-h="anotar">✎ Anotar</button>' : ''}
-    <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', v === 'graph')}${tab('diario', '☰', 'Diário', onDiario)}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
+    <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || v === 'ficha' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', v === 'graph')}${tab('diario', '☰', 'Diário', onDiario)}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
     ${sheet ? sheetHTML() : ''}`;
   bindHome();
 }
@@ -3430,6 +3635,7 @@ const pitBtns = k => `<a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w=
 const pitsHTML = k => `<div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`;
 const nbVote = x => { const p = byId(x.person); if (!p || p.center) return ''; const v = x.n.vote || 0; return `<span class="nvote"><i data-h="nvote" data-p="${p.id}" data-id="${x.n.id}" data-v="1" class="${v > 0 ? 'on' : ''}" title="Isso aproximou ${esc(p.name)} (+1)">👍</i><i data-h="nvote" data-p="${p.id}" data-id="${x.n.id}" data-v="-1" class="${v < 0 ? 'on' : ''}" title="Isso afastou ${esc(p.name)} (−1)">👎</i></span>`; };
 function bindHome() {
+  homeEl.querySelectorAll('#scn .hot').forEach(g => g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
   const [, k] = HV.v === 'skill' ? skillById(HV.skill) : [null, null];
   const a = HV.v === 'area' ? areaById(HV.area) : null;
   const nn = $('#hNewSkill');
@@ -3497,6 +3703,7 @@ homeEl.addEventListener('click', e => {
   }
   switch (t.dataset.h) {
     case 'back': return history.back();
+    case 'ficha': return go({ v: 'ficha' });
     case 'graph': return go({ v: 'graph' });
     case 'sync': return $('#bSync').click();
     case 'review': return go({ v: 'review' });
