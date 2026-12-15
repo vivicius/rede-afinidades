@@ -51,7 +51,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 #legend ul{margin:6px 0 0;padding:0 0 0 16px;line-height:1.7}
 #legend b{color:var(--txt);font-weight:600}
 
-#panel{position:absolute;top:10px;right:10px;bottom:10px;width:400px;max-width:calc(100% - 20px);border-radius:18px;overflow-y:auto;transform:translateX(calc(100% + 30px));transition:transform .28s cubic-bezier(.2,.9,.3,1.1);z-index:3;padding:18px 18px 40px}
+#panel{position:absolute;top:10px;right:10px;bottom:10px;width:460px;max-width:calc(100% - 20px);border-radius:18px;overflow-y:auto;transform:translateX(calc(100% + 30px));transition:transform .28s cubic-bezier(.2,.9,.3,1.1);z-index:3;padding:18px 18px 40px}
 #panel.open{transform:none}
 #panel::-webkit-scrollbar{width:8px}#panel::-webkit-scrollbar-thumb{background:rgba(var(--fg),.1);border-radius:4px}
 .hero{display:flex;gap:12px;align-items:center;margin-bottom:4px}
@@ -71,6 +71,20 @@ section:nth-of-type(2){animation-delay:.04s}section:nth-of-type(3){animation-del
 h3{margin:0 0 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:6px}
 h3 .n{background:rgba(var(--fg),.08);border-radius:99px;padding:0 7px;letter-spacing:0;font-size:11px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+#panel{font-size:14.5px}#panel .ps h3{font-size:12.5px;color:var(--txt2)}#panel .note{font-size:14.5px;line-height:1.5}#panel textarea#note{min-height:84px;font-size:14.5px}
+.gostos{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.gchip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 9px;border-radius:10px;font-size:14px;line-height:22px;cursor:pointer;background:hsl(var(--h) 70% 58% / .14);border:1.5px solid hsl(var(--h) 62% 55% / .55);color:hsl(var(--h) 72% 80%);transition:transform .12s}
+body.lite .gchip,#home:not(.dark) .gchip{color:hsl(var(--h) 60% 30%);background:hsl(var(--h) 75% 60% / .16)}
+.gchip:hover{transform:translateY(-1px)}
+.gchip i{font-style:normal;font-size:14px}.gchip u{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 65% 55%);text-decoration:none}
+.gchip b{font-weight:400;opacity:.5;margin-left:2px;padding:0 3px;border-radius:6px}.gchip b:hover{opacity:1;background:rgba(var(--fg),.15)}
+#panel .row .todoq{flex:1;min-width:0;margin:0 8px;font-size:13px}
+@media (hover:none){#panel .row .hint{display:none}#panel .row .todoq{margin-left:0}}
+details.more{border-top:1px solid var(--line);padding:10px 0}
+details.more>summary{cursor:pointer;list-style:none;font-size:12.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:650;display:flex;align-items:center;gap:6px;padding:4px 0}
+details.more>summary::-webkit-details-marker{display:none}details.more>summary:before{content:'▸';transition:transform .15s}details.more[open]>summary:before{transform:rotate(90deg)}
+details.more>summary .n{background:rgba(var(--fg),.08);border-radius:99px;padding:0 7px;letter-spacing:0;font-size:11px}
+details.more[open]>summary{margin-bottom:8px}
 .chip{background:linear-gradient(135deg,rgba(var(--ac),.28),rgba(var(--ac),.14));border:1px solid rgba(var(--ac),.35);border-radius:99px;padding:3px 5px 3px 11px;font-size:12.5px;display:inline-flex;align-items:center;gap:2px;cursor:pointer;transition:transform .12s,background .15s}
 .chip:hover{transform:translateY(-1px);background:rgba(var(--ac),.4)}
 .chip b{font-weight:400;opacity:.55;padding:0 5px;border-radius:99px}
@@ -337,7 +351,7 @@ body.side-on #top{max-width:calc(100% - 380px)}
   #top,body.side-on #top{top:8px;left:8px;padding:6px 8px;gap:6px;max-width:calc(100% - 16px)}
   #search{width:150px}
   #top h1{font-size:14px}
-  #panel,#side{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-width:none;max-height:72vh;border-radius:18px 18px 14px 14px;transform:translateY(calc(100% + 20px))}
+  #panel,#side{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-width:none;max-height:86vh;border-radius:18px 18px 14px 14px;transform:translateY(calc(100% + 20px))}
   #panel.open,#side.open{transform:none}
   #panel{z-index:4}
   #people{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-height:78vh;border-radius:18px 18px 14px 14px}
@@ -488,6 +502,10 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nvote{display:inline-flex;gap:4px}#home .nvote i{font-style:normal;cursor:pointer;font-size:12px;opacity:.28;filter:grayscale(1)}#home .nvote i.on{opacity:1;filter:none}
 #home .tdo{display:flex;align-items:baseline;gap:8px;line-height:32px;cursor:pointer;font-size:15px}#home .tdo b{font-weight:400;color:#d4537e}#home .tdo span{flex:1;min-width:0}#home .tdo i{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}#home .tdo.done span{text-decoration:line-through;opacity:.55}
 #home .rdelta{font-family:Georgia,serif;font-size:18px;white-space:nowrap}#home .rdelta.up{color:#2f9a5c}#home .rdelta.dn{color:#d1453b}
+#home .nbpx{margin:0 0 32px}#home .nbpx .pkh [data-h="openp"]{cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#home .nbgs{line-height:32px}#home .nbgs>.sm{display:inline-block;line-height:32px;vertical-align:top}#home .nbgs .gchip{padding:0 10px 0 8px;margin:4px 6px 4px 0;height:24px;box-sizing:border-box;font-size:13.5px;line-height:20px;vertical-align:top;font-family:system-ui,sans-serif;font-weight:400}
+#home .nbpxl{line-height:32px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .nbpxg{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
 #home .pits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:6px 0 20px}
 #home .pit{display:block;padding:8px 10px 11px;font-size:13.5px;line-height:1.35;border-radius:2px 2px 8px 2px;box-shadow:0 3px 6px rgba(0,0,0,.18);cursor:pointer}
 #home .pit b{font-size:15px;margin-right:2px}
@@ -553,16 +571,12 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home.dark .focus .fx{color:#bfb49f!important}
 #home.dark .review{background:#17261c}
 #home.dark .review .k{color:#5fc283}
-#home.dark .two .do{background:#17261c;color:#a9dcb8}
-#home.dark .two .dont{background:#2c1a17;color:#efb3a8}
-#home.dark .two input{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.12)}
 #home.dark .row .lv.none{color:#4f493f}
 #home.dark .add{border-bottom-color:#4a443b}
 #home.dark .danger{color:#ef8a78!important}
 #home.dark .stp b.ch{color:#5fc283}
 #home.dark .shade{background:rgba(0,0,0,.55)}
 #home.dark .row:hover{background:linear-gradient(90deg,transparent,#24211d,transparent)}
-#home.dark .seg button.z{border-color:var(--ln)}
 #home .theme{border:0;background:none;color:var(--mut);font-size:13px;padding:2px 6px;cursor:pointer}
 #home .rng{display:flex;gap:4px;margin:4px 0 12px}
 #home .rng a{padding:4px 11px;border-radius:14px;font-size:12.5px;color:var(--mut);cursor:pointer;border:1px solid var(--ln)}
@@ -1911,6 +1925,18 @@ const modeBtn = l => `<button data-act="mode" data-l="${l.id}" title="Alternar e
 const loveTag = l => isLove(l) ? '<span class="lovetag">💘 namorados</span>' : '';
 
 const swatches = g => `<div class="sw">${GHUES.map(h => `<i data-act="ghue" data-g="${g.id}" data-h="${h}" class="${g.hue === h ? 'on' : ''}" style="background:hsl(${h},70%,62%)" title="Mudar cor"></i>`).join('')}</div>`;
+/* gostos (as tags de cada pessoa): cada um com cor própria e um ícone quando dá pra adivinhar o tema.
+   O mesmo gosto tem sempre a mesma cor, então dá pra bater o olho e ver quem curte a mesma coisa. */
+const GOSTO_IC = [[/m[uú]sic|jazz|rock|samba|rap|mpb|funk|pagode|sertanej|indie|banda|show/, '🎵'], [/anime|naruto|mang[aá]|otaku|one piece/, '🍥'], [/game|jogo|daily|xadrez|rpg/, '🎮'],
+  [/tarot|astro|signo|esot/, '🔮'], [/tecnolog|\bia\b|automa|program|c[oó]digo|comput|eletr/, '💻'], [/brech|roupa|moda|estilo/, '👗'], [/unha|make|maqui|beleza|cabelo/, '💅'],
+  [/filme|s[eé]rie|cinema|teatro/, '🎬'], [/livro|leitura|ler\b|poesia|escrev/, '📚'], [/caf[eé]|\bch[aá]\b/, '☕'], [/comida|cozinh|doce|cerveja|vinho|bar\b/, '🍜'], [/futebol|esporte|academia|corrida|treino|skate/, '⚽'],
+  [/arte|desenho|pintur|foto/, '🎨'], [/viag|praia|trilha|natureza/, '🌿'], [/bicho|gato|cachorro|pet/, '🐾'], [/valida|valor|autoestima|afirm|elogio|reconhec/, '💬'], [/homem|homens|mulher|namor|crush|amor/, '💘']];
+const gostoHue = t => { let x = 0; for (const c of norm(t)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x % 360; };
+const gostoIc = t => { const s = norm(t); const m = GOSTO_IC.find(([re]) => re.test(s)); return m ? m[1] : ''; };
+const gostoChip = (t, attrs, rm) => `<span class="gchip" style="--h:${gostoHue(t)}" ${attrs || ''}>${gostoIc(t) ? `<i>${gostoIc(t)}</i>` : '<u></u>'}${esc(t)}${rm || ''}</span>`;
+// afinidade com o Vini (média dos dois lados quando cada um sente de um jeito)
+const afinidade = p => { const l = linkBetween(CENTER, p.id); return l ? linkVal(l) : null; };
+let openSec = new Set();
 function personGroupChips(p, toggleMode) {
   const gs = liveGroups();
   const chips = gs.map(g => {
@@ -2089,28 +2115,28 @@ function renderPanel0() {
       <div class="hero"><span data-act="look" title="Mudar cor e emoji">${avatar(p, 'big')}</span><div class="hn"><input id="pname" value="${esc(p.name)}" title="Clique pra renomear">
         <div class="sub">${rv || `${ls.length} ligações`}</div></div><button class="x" data-act="close" title="Fechar (Esc)">✕</button></div>
       ${lookOpen ? lookHTML(p) : ''}
-      ${influenceHTML(p)}
-      <section>
-        <div class="tags">${p.tags.map((t, i) => `<span class="chip" data-act="tagsearch" data-t="${esc(t)}" title="Destacar quem tem isso também">${esc(t)}<b data-act="tagrm" data-i="${i}" title="Remover">×</b></span>`).join('') || ''}</div>
-        <input id="tagin" list="alltags" placeholder="+ característica (Enter)">
-      </section>
-      <section><h3>Conexões <span class="n">${ls.length}</span></h3>
-        ${ls.map(l => { const o = byId(other(l, p.id)) || { id: '?', name: '?' }; return `<div class="lk ${isLove(l) ? 'love' : ''}${isMe(l) ? ' me' : ''}"><div class="lkh"><a data-act="goto" data-id="${o.id}">${avatar(o)}<span>${esc(o.name)}</span></a>${loveTag(l)}${modeBtn(l)}<button data-act="rm" data-l="${l.id}" title="Remover ligação">✕</button></div>${linkBody(l, p.id)}</div>`; }).join('') || '<div class="empty">sem ligações</div>'}
-        ${opts.length ? `<div class="addlink">${pickBtn('newlink', '🔗 Ligar com…', opts, v => addLink(p.id, v))}</div>` : ''}
-      </section>
-      ${p.center ? '' : `<section><h3>Checklist <span class="n">${S.todos.filter(t => t.person === p.id && !t.done).length}</span></h3>
-        <input id="ptodoin" style="width:100%;margin-bottom:6px" placeholder="+ Tarefa sobre ${esc(p.name)} (Enter)">
-        ${todoList(S.todos.filter(t => t.person === p.id), false)}</section>`}
-      <section><h3>Anotações <span class="n">${p.notes.length}</span></h3>
-        <textarea id="note" placeholder="Escreva aqui… a data e a hora entram sozinhas.">${esc(drafts[p.id] || '')}</textarea>
-        <div class="row"><span class="hint">Ctrl+Enter salva</span><button class="primary" data-act="note">Salvar anotação</button></div>
+      ${p.center ? '' : `<section class="ps"><h3>♥ Gostos <span class="n">${p.tags.length}</span></h3>
+        <div class="gostos">${p.tags.map((t, i) => gostoChip(t, `data-act="tagsearch" data-t="${esc(t)}" title="Destacar quem curte isso também"`, `<b data-act="tagrm" data-i="${i}" title="Tirar">×</b>`)).join('') || '<span class="sub">nada ainda — o que essa pessoa curte?</span>'}</div>
+        <input id="tagin" list="alltags" placeholder="+ gosto (Enter) · ex: jazz, tarot, brechós">
+      </section>`}
+      ${!p.center && S.todos.some(t => t.person === p.id && !t.done) ? `<section class="ps"><h3>☐ Checklist <span class="n">${S.todos.filter(t => t.person === p.id && !t.done).length}</span></h3>
+        ${todoList(S.todos.filter(t => t.person === p.id), false)}
+        <input id="ptodoin" style="width:100%;margin-top:6px" placeholder="+ tarefa sobre ${esc(p.name)} (Enter)"></section>` : ''}
+      <section class="ps"><h3>✎ Anotações <span class="n">${p.notes.length}</span></h3>
+        <textarea id="note" placeholder="O que rolou com ${esc(p.name)}? A data e a hora entram sozinhas.">${esc(drafts[p.id] || '')}</textarea>
+        <div class="row"><span class="hint">Ctrl+Enter salva</span>${!p.center && !S.todos.some(t => t.person === p.id && !t.done) ? `<input id="ptodoin" class="todoq" placeholder="+ tarefa (Enter)">` : ''}<button class="primary" data-act="note">Salvar anotação</button></div>
         ${noteFilterHTML(p)}
         ${groupByDay(p.notes.filter(n => noteFilt === 'all' || (noteFilt === 'up' ? n.vote > 0 : n.vote < 0)), n => noteHTML(p, n)) || (p.notes.length ? '<div class="empty" style="margin-top:8px">nenhuma anotação nesse filtro</div>' : '')}
       </section>
-      ${p.center ? '' : `<section><h3>Grupos</h3>${personGroupChips(p)}</section>`}
-      <section><details class="h"><summary><h3>Histórico dos vínculos <span class="n">${hist.length}</span></h3></summary>
+      <details class="more" data-sec="con" ${openSec.has('con') || p.center ? 'open' : ''}><summary>Conexões <span class="n">${ls.length}</span></summary>
+        ${influenceHTML(p)}
+        ${ls.map(l => { const o = byId(other(l, p.id)) || { id: '?', name: '?' }; return `<div class="lk ${isLove(l) ? 'love' : ''}${isMe(l) ? ' me' : ''}"><div class="lkh"><a data-act="goto" data-id="${o.id}">${avatar(o)}<span>${esc(o.name)}</span></a>${loveTag(l)}${modeBtn(l)}<button data-act="rm" data-l="${l.id}" title="Remover ligação">✕</button></div>${linkBody(l, p.id)}</div>`; }).join('') || '<div class="empty">sem ligações</div>'}
+        ${opts.length ? `<div class="addlink">${pickBtn('newlink', '🔗 Ligar com…', opts, v => addLink(p.id, v))}</div>` : ''}
+      </details>
+      ${p.center ? '' : `<details class="more" data-sec="grp" ${openSec.has('grp') ? 'open' : ''}><summary>Grupos</summary>${personGroupChips(p)}</details>`}
+      <details class="more" data-sec="his" ${openSec.has('his') ? 'open' : ''}><summary>Histórico dos vínculos <span class="n">${hist.length}</span></summary>
         ${hist.length ? groupByDay(hist, h => `<div class="hist"><time>${hm(h.ts)}</time><span>${histText(h)}</span></div>`) : '<div class="empty">nada mudou ainda</div>'}
-      </details></section>
+      </details>
       ${p.center ? '' : `<button class="danger" data-act="delp">Excluir pessoa</button>`}`;
   } else if (sel.type === 'g') {
     const g = S.groups.find(x => x.id === sel.id); if (!g || g.off) { sel = null; return renderPanel(); }
@@ -2146,6 +2172,7 @@ function renderPanel0() {
   const wasOpen = panel.classList.contains('open');
   panel.classList.add('open');
   if (wasOpen) { panel.querySelectorAll('section').forEach(s => s.style.animation = 'none'); panel.scrollTop = scroll; }
+  panel.querySelectorAll('details.more').forEach(d => d.ontoggle = () => { d.open ? openSec.add(d.dataset.sec) : openSec.delete(d.dataset.sec); });
   const gn = $('#gname');
   if (gn) gn.onchange = () => { const g = S.groups.find(x => x.id === sel.id), v = gn.value.trim(); if (g && v) { g.name = v; save(); refresh(); } };
   const ein = $('#emojin');
@@ -2799,6 +2826,8 @@ function nbChapters() {
     const ps = g.members.map(byId).filter(p => p && !p.center && !seen.has(p.id)); ps.forEach(p => seen.add(p.id)); sect(g.name, gcol(g, 45), ps);
   }
   sect('Sem grupo', '#8f8577', S.people.filter(p => !seen.has(p.id)));
+  const prox = S.people.filter(p => !p.center && (afinidade(p) ?? 0) >= 7).sort((a, b) => afinidade(b) - afinidade(a));
+  if (prox.length) chs.push({ id: 'proximas', title: 'Pessoas próximas', col: '#e0457b', to: '', items: [], close: prox });
   chs.push({ id: 'pessoas', title: 'Pessoas', col: '#d4537e', to: '', items });
   chs.push({ id: 'cult', title: 'Filmes, séries e livros', col: '#c2702e', to: '', cult: true });
   return chs;
@@ -2808,6 +2837,15 @@ const nbWide = () => innerWidth >= 1000; // no PC o caderno abre em duas página
 function nbTricks(k) {
   const T = [...(k.tricks || [])].sort((a, b) => b.stars - a.stars || b.ts - a.ts); if (!T.length) return '';
   return `<div class="nbtr"><div class="nbtrh">🪄 Truques conhecidos <span>· ${T.length}</span></div>${T.map(tr => `<div class="nbtk" data-skill="${k.id}" title="Abrir a Mágica"><div class="nbtkt">${esc(tr.title)}<span class="nbst">${'★'.repeat(tr.stars || 0)}<i>${'★'.repeat(5 - (tr.stars || 0))}</i></span></div>${tr.desc ? `<div class="nbtkd">${esc(tr.desc)}</div>` : ''}</div>`).join('')}</div>`;
+}
+// quem está em 7 ou mais com você: uma ficha por pessoa, com os gostos (os mesmos do painel da Rede)
+function nbProximas(ps, wide) {
+  const card = p => { const td = S.todos.filter(t => t.person === p.id && !t.done), ln = p.notes[p.notes.length - 1];
+    return `<div class="nbpx" data-pid="${p.id}"><div class="pkh"><span data-h="openp" data-id="${p.id}" title="Abrir na Rede">${p.emoji || '👤'} ${esc(p.name)}</span><span class="pklv">${fmtLv(afinidade(p))}/10</span><a class="pka ok" data-h="gostoadd" data-p="${p.id}">+ gosto</a></div>
+      <div class="nbgs">${p.tags.map((t, i) => gostoChip(t, `data-h="gostoedit" data-p="${p.id}" data-i="${i}" title="Tocar pra editar"`)).join('') || '<span class="sm">o que essa pessoa curte? toque em + gosto</span>'}</div>
+      ${td.map(todoHome).join('')}
+      ${ln ? `<div class="nbpxl"><span class="sm">${dayStr(ln.ts)} ·</span> ${esc(ln.text.length > 90 ? ln.text.slice(0, 88) + '…' : ln.text)}</div>` : ''}</div>`; };
+  return `<div class="sm" style="line-height:32px">quem está em 7 ou mais com você · o que cada um curte</div>${wide ? `<div class="nbpxg">${ps.map(card).join('')}</div>` : ps.map(card).join('')}`;
 }
 // checklist da Rede (o que fazer com/por alguém) também mora no caderno
 function nbTodos() {
@@ -2833,6 +2871,7 @@ function viewDiario() {
     let body;
     if (c.skills) body = wide ? `<div class="nbpage">${head(c, i)}${dos(c)}</div><div class="nbpage r"><div class="nbk">&nbsp;</div><div class="nbr" style="margin-bottom:0"><span style="color:${c.col}">●</span> Anotações</div>${items(c)}</div>`
       : `<div class="nbpage">${head(c, i)}${dos(c)}<div class="nbr" style="margin:32px 0 0"><span style="color:${c.col}">●</span> Anotações</div>${items(c)}</div>`;
+    else if (c.close) body = `<div class="nbpage${wide ? ' full' : ''}">${head(c, i)}${nbProximas(c.close, wide)}</div>`;
     else body = `<div class="nbpage${wide ? ' full' : ''}">${head(c, i)}${c.cult ? cultHTML() : (c.id === 'pessoas' ? nbTodos() : '') + items(c)}</div>`;
     return `<div class="nbch" id="nbch-${i}" data-ci="${i}">${body}</div>`;
   };
@@ -3448,6 +3487,7 @@ ${fams}`, artGen(r).join(', '));
       const c = sec && nbChapters()[+sec.dataset.ci], sel = $('#hJTo');
       if (c && sel && c.id !== 'pessoas' && !c.cult) {
         let to = c.to;
+        if (c.close) { let pid = null; sec.querySelectorAll('.nbpx').forEach(x => { if (!pid || x.getBoundingClientRect().top < 220) pid = x.dataset.pid; }); if (pid) to = 'p:' + pid; }
         if (c.skills) { let k = null; sec.querySelectorAll('.pkh').forEach(h => { if (!k || h.getBoundingClientRect().top < 220) k = h.dataset.k || (h.querySelector('[data-skill]') || {}).dataset?.skill || k; }); if (k) to = 'k:' + k; }
         sel.value = to; HV.jTo = sel.value; sel.classList.remove('pick'); void sel.offsetWidth; sel.classList.add('pick');
       }
@@ -3457,6 +3497,11 @@ ${fams}`, artGen(r).join(', '));
     case 'ndel': if (delNote(t.dataset.id)) homeRefresh(); return;
     case 'nvote': voteNote(byId(t.dataset.p), t.dataset.id, +t.dataset.v); return homeRefresh();
     case 'todo': toggleTodo(t.dataset.id); return homeRefresh();
+    case 'gostoadd': { const p = byId(t.dataset.p); if (!p) return; const v = prompt(`Do que ${p.name} gosta? (dá pra pôr vários separados por vírgula)`); if (!v) return;
+      let n = 0; v.split(',').map(s => s.trim()).filter(Boolean).forEach(s => { if (!p.tags.some(x => norm(x) === norm(s))) { p.tags.push(s); n++; } }); if (n) { save(); homeRefresh(); toast(`♥ ${n > 1 ? n + ' gostos' : 'Gosto'} de ${p.name} salvo${n > 1 ? 's' : ''}`); } return; }
+    case 'gostoedit': { const p = byId(t.dataset.p), i = +t.dataset.i; if (!p || p.tags[i] == null) return; const v = prompt(`Editar gosto de ${p.name} (deixe vazio pra tirar):`, p.tags[i]); if (v == null) return;
+      if (v.trim()) p.tags[i] = v.trim(); else p.tags.splice(i, 1); save(); return homeRefresh(); }
+    case 'openp': { const id = t.dataset.id; go({ v: 'graph' }); return setTimeout(() => select('p', id, true), 60); }
     case 'todoadd': { const v = prompt('Nova pendência (ex: devolver o livro do Carlos):'); if (v && addTodo(v, null)) homeRefresh(); return; }
     case 'donereview': {
       const changes = [];
