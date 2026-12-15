@@ -2818,7 +2818,6 @@ const byTs = (a, b) => b.n.ts - a.n.ts;
 function nbChapters() {
   const chs = [];
   chs.push({ id: 'solto', title: 'Soltas', col: '#8f8577', to: '', items: S.journal.map(n => ({ n, loose: true })).sort(byTs) });
-  for (const a of S.areas) if (a.skills.length) chs.push({ id: 'a:' + a.id, area: a, title: a.name, col: a.color, to: 'k:' + a.skills[0].id, skills: a.skills, items: a.skills.flatMap(k => k.notes.map(n => ({ n, tag: k.name, skill: k.id }))).sort(byTs) });
   // pessoas: um bloco por grupo; quem não tem grupo vai pro final
   const seen = new Set(), items = [];
   const sect = (title, col, ps) => { const ns = ps.flatMap(p => (p.notes || []).map(n => ({ n, tag: (p.emoji || '👤') + ' ' + p.name, person: p.id, em: p.emoji || '👤' }))).sort(byTs); if (ns.length) items.push({ h: title, col }, ...ns); };
@@ -2829,6 +2828,7 @@ function nbChapters() {
   const prox = S.people.filter(p => !p.center && (afinidade(p) ?? 0) >= 7).sort((a, b) => afinidade(b) - afinidade(a));
   if (prox.length) chs.push({ id: 'proximas', title: 'Pessoas próximas', col: '#e0457b', to: '', items: [], close: prox });
   chs.push({ id: 'pessoas', title: 'Pessoas', col: '#d4537e', to: '', items });
+  for (const a of S.areas) if (a.skills.length) chs.push({ id: 'a:' + a.id, area: a, title: a.name, col: a.color, to: 'k:' + a.skills[0].id, skills: a.skills, items: a.skills.flatMap(k => k.notes.map(n => ({ n, tag: k.name, skill: k.id }))).sort(byTs) });
   chs.push({ id: 'cult', title: 'Filmes, séries e livros', col: '#c2702e', to: '', cult: true });
   return chs;
 }
