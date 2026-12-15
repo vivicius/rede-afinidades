@@ -503,6 +503,7 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .tdo{display:flex;align-items:baseline;gap:8px;line-height:32px;cursor:pointer;font-size:15px}#home .tdo b{font-weight:400;color:#d4537e}#home .tdo span{flex:1;min-width:0}#home .tdo i{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}#home .tdo.done span{text-decoration:line-through;opacity:.55}
 #home .rdelta{font-family:Georgia,serif;font-size:18px;white-space:nowrap}#home .rdelta.up{color:#2f9a5c}#home .rdelta.dn{color:#d1453b}
 #home .nbpx{margin:0 0 32px}#home .nbpx .pkh [data-h="openp"]{cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#home .pka.nt{background:var(--ink);color:var(--pp);margin-left:0}#home .nbpxbox{margin:0 0 8px}#home .nbpxbox textarea{width:100%;min-height:64px;box-sizing:border-box}
 #home .nbgs{line-height:32px}#home .nbgs>.sm{display:inline-block;line-height:32px;vertical-align:top}#home .nbgs .gchip{padding:0 10px 0 8px;margin:4px 6px 4px 0;height:24px;box-sizing:border-box;font-size:13.5px;line-height:20px;vertical-align:top;font-family:system-ui,sans-serif;font-weight:400}
 #home .nbpxl{line-height:32px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #home .nbpxg{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
@@ -2841,7 +2842,8 @@ function nbTricks(k) {
 // quem está em 7 ou mais com você: uma ficha por pessoa, com os gostos (os mesmos do painel da Rede)
 function nbProximas(ps, wide) {
   const card = p => { const td = S.todos.filter(t => t.person === p.id && !t.done), ln = p.notes[p.notes.length - 1];
-    return `<div class="nbpx" data-pid="${p.id}"><div class="pkh"><span data-h="openp" data-id="${p.id}" title="Abrir na Rede">${p.emoji || '👤'} ${esc(p.name)}</span><span class="pklv">${fmtLv(afinidade(p))}/10</span><a class="pka ok" data-h="gostoadd" data-p="${p.id}">+ gosto</a></div>
+    return `<div class="nbpx" data-pid="${p.id}"><div class="pkh"><span data-h="openp" data-id="${p.id}" title="Abrir na Rede">${p.emoji || '👤'} ${esc(p.name)}</span><span class="pklv">${fmtLv(afinidade(p))}/10</span><a class="pka ok" data-h="gostoadd" data-p="${p.id}">+ gosto</a><a class="pka nt" data-h="pxnote" data-p="${p.id}">✎ anotar</a></div>
+      ${HV.pxNote === p.id ? `<div class="rvbox nbpxbox"><textarea id="hPxTxt" placeholder="o que rolou com ${esc(p.name)}?">${esc(HV.pxTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="pxnoteclose">Cancelar</button><button class="save" data-h="pxnotesave" data-p="${p.id}">Anotar</button></div></div>` : ''}
       <div class="nbgs">${p.tags.map((t, i) => gostoChip(t, `data-h="gostoedit" data-p="${p.id}" data-i="${i}" title="Tocar pra editar"`)).join('') || '<span class="sm">o que essa pessoa curte? toque em + gosto</span>'}</div>
       ${td.map(todoHome).join('')}
       ${ln ? `<div class="nbpxl"><span class="sm">${dayStr(ln.ts)} ·</span> ${esc(ln.text.length > 90 ? ln.text.slice(0, 88) + '…' : ln.text)}</div>` : ''}</div>`; };
@@ -3381,7 +3383,7 @@ const holdEnd = () => {
   if (rep_) { clearInterval(rep_); rep_ = null; if (HV.v !== 'review') save(); homeRefresh(); setTimeout(() => { eatClick = false; }, 350); }
 };
 homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointercancel', holdEnd);
-homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; });
+homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; if (e.target.id === 'hPxTxt') HV.pxTxt = e.target.value; });
 homeEl.addEventListener('change', e => { if (e.target.id === 'hJTo') HV.jTo = e.target.value; });
 homeEl.addEventListener('contextmenu', e => { if (e.target.closest('[data-rv]')) e.preventDefault(); });
 homeEl.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
@@ -3497,6 +3499,9 @@ ${fams}`, artGen(r).join(', '));
     case 'ndel': if (delNote(t.dataset.id)) homeRefresh(); return;
     case 'nvote': voteNote(byId(t.dataset.p), t.dataset.id, +t.dataset.v); return homeRefresh();
     case 'todo': toggleTodo(t.dataset.id); return homeRefresh();
+    case 'pxnote': { const id = t.dataset.p; if (HV.pxNote !== id) { HV.pxNote = id; HV.pxTxt = ''; } else HV.pxNote = null; homeRefresh(); const ta = $('#hPxTxt'); if (ta) ta.focus({ preventScroll: true }); return; }
+    case 'pxnoteclose': HV.pxNote = null; HV.pxTxt = ''; return homeRefresh();
+    case 'pxnotesave': { const ta = $('#hPxTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } const nn = addEntry('p:' + t.dataset.p, txt); if (!nn) return; HV.pxNote = null; HV.pxTxt = ''; return homeRefresh(); }
     case 'gostoadd': { const p = byId(t.dataset.p); if (!p) return; const v = prompt(`Do que ${p.name} gosta? (dá pra pôr vários separados por vírgula)`); if (!v) return;
       let n = 0; v.split(',').map(s => s.trim()).filter(Boolean).forEach(s => { if (!p.tags.some(x => norm(x) === norm(s))) { p.tags.push(s); n++; } }); if (n) { save(); homeRefresh(); toast(`♥ ${n > 1 ? n + ' gostos' : 'Gosto'} de ${p.name} salvo${n > 1 ? 's' : ''}`); } return; }
     case 'gostoedit': { const p = byId(t.dataset.p), i = +t.dataset.i; if (!p || p.tags[i] == null) return; const v = prompt(`Editar gosto de ${p.name} (deixe vazio pra tirar):`, p.tags[i]); if (v == null) return;
