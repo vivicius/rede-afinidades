@@ -543,7 +543,8 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nbpx{margin:0 0 32px}#home .nbpx .pkh [data-h="openp"]{cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #home .pka.nt{background:var(--ink);color:var(--pp);margin-left:0}#home .nbpxbox{margin:0 0 8px}#home .nbpxbox textarea{width:100%;min-height:64px;box-sizing:border-box}
 #home .nbgs{line-height:32px}#home .nbgs>.sm{display:inline-block;line-height:32px;vertical-align:top}#home .nbgs .gchip{padding:0 10px 0 8px;margin:4px 6px 4px 0;height:24px;box-sizing:border-box;font-size:13.5px;line-height:20px;vertical-align:top;font-family:system-ui,sans-serif;font-weight:400}
-#home .nbpxl{line-height:32px;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .nbpxl{line-height:1.5;padding:6px 0;font-size:15px;color:var(--ink);white-space:pre-wrap;word-wrap:break-word}
+#home .nbpxl+.nbpxl{border-top:1px dashed var(--ln)}
 #home .nbpxg{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
 #home .pits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:6px 0 20px}
 #home .pit{display:block;padding:8px 10px 11px;font-size:13.5px;line-height:1.35;border-radius:2px 2px 8px 2px;box-shadow:0 3px 6px rgba(0,0,0,.18);cursor:pointer}
@@ -3102,12 +3103,12 @@ function nbTricks(k) {
 }
 // quem está em 7 ou mais com você: uma ficha por pessoa, com os gostos (os mesmos do painel da Rede)
 function nbProximas(ps, wide) {
-  const card = p => { const td = S.todos.filter(t => t.person === p.id && !t.done), ln = p.notes[p.notes.length - 1];
+  const card = p => { const td = S.todos.filter(t => t.person === p.id && !t.done), ns = [...p.notes].sort((a, b) => b.ts - a.ts);
     return `<div class="nbpx" data-pid="${p.id}"><div class="pkh"><span data-h="openp" data-id="${p.id}" title="Abrir na Rede">${p.emoji || '👤'} ${esc(p.name)}</span><span class="pklv">${fmtLv(afinidade(p))}/10</span><a class="pka ok" data-h="gostoadd" data-p="${p.id}">+ gosto</a><a class="pka nt" data-h="pxnote" data-p="${p.id}">✎ anotar</a></div>
       ${HV.pxNote === p.id ? `<div class="rvbox nbpxbox"><textarea id="hPxTxt" placeholder="o que rolou com ${esc(p.name)}?">${esc(HV.pxTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="pxnoteclose">Cancelar</button><button class="save" data-h="pxnotesave" data-p="${p.id}">Anotar</button></div></div>` : ''}
       <div class="nbgs">${p.tags.map((t, i) => gostoChip(t, `data-h="gostoedit" data-p="${p.id}" data-i="${i}" title="Tocar pra editar"`)).join('') || '<span class="sm">o que essa pessoa curte? toque em + gosto</span>'}</div>
       ${td.map(todoHome).join('')}
-      ${ln ? `<div class="nbpxl"><span class="sm">${dayStr(ln.ts)} ·</span> ${esc(ln.text.length > 90 ? ln.text.slice(0, 88) + '…' : ln.text)}</div>` : ''}</div>`; };
+      ${ns.map(n => `<div class="nbpxl"><span class="sm">${dayStr(n.ts)} ·</span> ${esc(n.text)}</div>`).join('')}</div>`; };
   return `<div class="sm" style="line-height:32px">quem está em 7 ou mais com você · o que cada um curte</div>${wide ? `<div class="nbpxg">${ps.map(card).join('')}</div>` : ps.map(card).join('')}`;
 }
 // checklist da Rede (o que fazer com/por alguém) também mora no caderno
