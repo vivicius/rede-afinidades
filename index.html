@@ -368,6 +368,12 @@ body.desk.gnav #legend{bottom:14px}body.desk.gnav #toast{bottom:22px}body.desk.g
 #scn .scnote-fo{pointer-events:none;overflow:visible}
 #scn .scnote{height:100%;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(6px);transition:opacity 1.4s,transform 1.4s}
 #scn .scnote.on{opacity:1;transform:none}
+#scn .scnote.on .nc{pointer-events:auto;cursor:pointer;touch-action:none;user-select:none;transition:transform .2s}
+#scn .scnote .nc.hold{transform:scale(1.03) rotate(-.6deg)}
+#scn .scnote .nc.good{background:color-mix(in srgb,#3f9a63 20%,var(--pp));border-color:color-mix(in srgb,#3f9a63 70%,var(--ink))}
+#scn .scnote .nc.bad{background:color-mix(in srgb,#c8504a 20%,var(--pp))}
+#scn .scnote .nc.bad{border-color:color-mix(in srgb,#c8504a 70%,var(--ink))}
+#scn .scnote .nc.good b{background:color-mix(in srgb,#3f9a63 32%,var(--pp))}#scn .scnote .nc.bad b{background:color-mix(in srgb,#c8504a 32%,var(--pp))}
 #scn .scnote .nc{position:relative;max-width:480px;padding:16px 24px 17px;background:color-mix(in srgb,var(--pp) 93%,transparent);border:2px solid var(--ink);border-radius:18px 12px 20px 14px/14px 20px 12px 18px;box-shadow:4px 5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
 #scn .scnote .tx{font-family:'Literata',Georgia,serif;font-style:italic;font-size:25px;line-height:1.45;color:var(--ink);white-space:pre-wrap;word-wrap:break-word;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 #scn .scnote b{position:absolute;top:-17px;right:16px;font-family:'Caveat',cursive;font-size:25px;font-weight:700;color:var(--ink);background:var(--pp);padding:0 9px;border:1.5px solid var(--ink);border-radius:10px 13px 9px 12px;line-height:1.25}
@@ -493,7 +499,7 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nbn .jm .jtag{line-height:18px}
 @media (hover:hover){#home .nbn .jx{opacity:0;transition:opacity .15s}#home .nbn:hover .jx{opacity:.45}#home .nbn .jx:hover{opacity:1}}
 #home .nbem{margin-right:6px}
-#home .nbn.fresh{animation:nbFresh 1.6s ease}
+#home .nbn.fresh,#home .pit.fresh{animation:nbFresh 1.6s ease}
 @keyframes nbFresh{0%,40%{background:color-mix(in srgb,#ffd84d 35%,transparent)}100%{background:transparent}}
 #home .nbn .jt{white-space:pre-wrap;font-family:var(--rd);font-size:17px;line-height:1.68;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
 #home .nbe{font-family:'Caveat',cursive;font-size:24px;line-height:32px;color:var(--mut);text-align:center;padding:64px 0}
@@ -2973,7 +2979,7 @@ function scnStatic() {
   const RIM = rim(MR, .3);
   defs += `<clipPath id="tts"><path d="M90 -60L112 -82L112 -22L90 0Z"/></clipPath><clipPath id="hmouth"><path d="${SK.d(SK.spline(RIM, true), 1)}"/></clipPath><clipPath id="bxr"><path d="M1398 730L1444 703L1440 788L1394 816Z"/></clipPath>`;
   const note = (x, k) => `<g class="note" style="animation-delay:-${(k * 1.5).toFixed(1)}s"><g transform="translate(${x},0)"><ellipse class="kf" cx="0" cy="0" rx="6" ry="4.3" transform="rotate(-20)"/><path class="k" d="M5.2 -1.5L5.2 -25" stroke-width="1.8"/><path class="k" d="M5.2 -25Q14 -20 12 -11" stroke-width="1.8"/></g></g>`;
-  const tt = `<g class="hot" data-h="ficha" tabindex="0" role="button" aria-label="Abrir a ficha completa"><g transform="translate(${gx},${(gy - 2).toFixed(1)}) rotate(${ga.toFixed(1)})"><g transform="scale(-1,1)"><rect class="hit" x="-175" y="-250" width="310" height="262"/>
+  const tt = `<g class="hot" data-h="ficha" tabindex="0" role="button" aria-label="Abrir a ficha completa"><g transform="translate(${gx + 30},${(hillY(gx + 30) - 2).toFixed(1)}) rotate(${ga.toFixed(1)}) scale(.7)"><g transform="scale(-1,1)"><rect class="hit" x="-175" y="-250" width="310" height="262"/>
     ${scnFr('gram', () => {
       let s = '';
       for (let k = 0; k < 7; k++) { const x0 = -96 + k * 34 + SK.g(6); s += L([[x0, 3 + SK.g(1)], [x0 + 20 + SK.g(6), 4 + SK.g(1)]], { n: 1, w: .9, step: 14 }); }
@@ -2992,7 +2998,7 @@ function scnStatic() {
       s += L(SK.spline(RIM, true), { raw: true, w: 2.1 }) + L(SK.spline(rim(MR * .42, .35, MR * .1), true), { raw: true, n: 1, w: 1.3 });
       return s; })}
     </g><g transform="translate(${(8 - E[0]).toFixed(0)},${(E[1] - 6).toFixed(0)})">${note(0, 0)}${note(16, 1)}${note(-10, 2)}</g>
-    <text class="lbl" x="0" y="40" text-anchor="middle">minha ficha</text></g></g>`;
+    <text class="lbl" x="0" y="52" text-anchor="middle" style="font-size:44px;stroke-width:11px">minha ficha</text></g></g>`;
   // a caixa (não é nada, só está ali)
   const BF = [[1305, 716], [1398, 730], [1394, 816], [1302, 800]], BT = [[1305, 716], [1352, 692], [1444, 703], [1398, 730]], BR = [[1398, 730], [1444, 703], [1440, 788], [1394, 816]];
   const box = scnFr('box', () => [BF, BT, BR].map(P => SK.fill(SK.poly(P), true)).join('') + `<g clip-path="url(#bxr)">${SK.hatch(1390, 700, 1450, 820, 6, -1)}</g>` + [BF, BT, BR].map(P => L(SK.poly(P, 10), { raw: true, w: 2.1 })).join(''));
@@ -3010,7 +3016,7 @@ const STK = [
   // 3 · deitado de barriga pra cima, mão na barriga, pernas cruzadas
   { x: 1185, lie: true, head: [-60, -12], segs: [[[-46, -10], [0, -6]], [[0, -6], [26, -6], [50, -9]], [[0, -6], [24, -10], [48, -4]], [[-38, -10], [-24, -18], [-12, -14]], [[-38, -10], [-24, -4], [-8, -2]]] },
   // 4 · sentado do lado do gramofone, abraçando o joelho, ouvindo
-  { x: 590, head: [10, -66], segs: [[[0, -2], [6, -50]], [[0, -2], [-18, -30], [-32, -2]], [[0, -2], [-28, -12], [-50, -2]], [[5, -42], [-8, -32], [-17, -29]], [[5, -42], [16, -22], [21, -3]]] },
+  { x: 548, head: [10, -66], segs: [[[0, -2], [6, -50]], [[0, -2], [-18, -30], [-32, -2]], [[0, -2], [-28, -12], [-50, -2]], [[5, -42], [-8, -32], [-17, -29]], [[5, -42], [16, -22], [21, -3]]] },
   // 5 · em cima da caixa montando um cubo mágico
   { x: 1352, y: 717, head: [6, -66], segs: [[[0, 0], [3, -51]], [[0, 0], [24, 3], [22, 42]], [[0, 0], [17, 6], [13, 44]], [[2, -42], [12, -26], [21, -31]], [[2, -42], [22, -36], [34, -36]]],
     props: [[[[20, -44], [34, -44], [34, -30], [20, -30]], 1], [[[24.7, -44], [24.7, -30]], 0], [[[29.3, -44], [29.3, -30]], 0], [[[20, -39.3], [34, -39.3]], 0], [[[20, -34.7], [34, -34.7]], 0]] },
@@ -3041,16 +3047,27 @@ function viewScene() {
     <div class="scn-ui"><span>${esc(me ? me.name : 'Você')} · nível ${Math.floor(totalLevel())}</span>${syncBtn()}<button class="theme" data-h="theme" title="Tema: ${themeLabel()}">${themeIcon()}</button></div></div>`;
 }
 // de vez em quando uma anotação aleatória (solta ou de alguém) aparece no alto da árvore
-let scnNoteHide = 0;
+let scnNoteHide = 0, scnNoteCur = null, scnNoteHeld = 0;
+function scnNoteShow(ms) { const el = homeEl.querySelector('#scn .scnote'); if (!el) return; requestAnimationFrame(() => el.classList.add('on')); clearTimeout(scnNoteHide); scnNoteHide = setTimeout(() => { el.classList.remove('on'); const c = el.querySelector('.nc'); if (c) c.classList.remove('hold'); }, ms); }
 function scnNoteTick() {
-  const el = homeEl.querySelector('#scn .scnote'); if (!el || document.hidden) return;
-  const pool = [...(S.journal || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim() })),
-    ...S.people.filter(p => !p.center).flatMap(p => (p.notes || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), p: p.name })))];
+  const el = homeEl.querySelector('#scn .scnote'); if (!el || document.hidden || Date.now() < scnNoteHeld) return;
+  const pool = [...(S.journal || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), id: n.id })),
+    ...S.people.filter(p => !p.center).flatMap(p => (p.notes || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), p: p.name, id: n.id }))),
+    ...S.areas.flatMap(a => a.skills.flatMap(k => [...(k.dos || []).map(d => ({ t: d.t, sk: k.name, good: true, pit: d.id })), ...(k.donts || []).map(d => ({ t: d.t, sk: k.name, good: false, pit: d.id }))])).filter(x => x.t && x.t.trim())];
   if (!pool.length) return;
-  const x = pool[Math.floor(Math.random() * pool.length)], t = x.t.length > 230 ? x.t.slice(0, 227).trim() + '…' : x.t;
-  el.innerHTML = `<div class="nc">${x.p ? `<b>${esc(x.p)}</b>` : ''}<div class="tx">${esc(t)}</div></div>`;
-  requestAnimationFrame(() => el.classList.add('on')); clearTimeout(scnNoteHide); scnNoteHide = setTimeout(() => el.classList.remove('on'), 14000);
+  const x = scnNoteCur = pool[Math.floor(Math.random() * pool.length)], t = x.t.length > 230 ? x.t.slice(0, 227).trim() + '…' : x.t, tag = x.p || x.sk;
+  el.innerHTML = `<div class="nc${x.pit ? (x.good ? ' good' : ' bad') : ''}" title="Toque: abrir no diário · segure: fica mais tempo">${tag ? `<b>${esc(tag)}</b>` : ''}<div class="tx">${esc(t)}</div></div>`;
+  scnNoteShow(14000);
 }
+// tocar e soltar abre a anotação no diário; segurar deixa ela mais tempo na tela pra dar de ler
+homeEl.addEventListener('pointerdown', e => {
+  const c = e.target.closest('#scn .scnote.on .nc'); if (!c || e.button) return; e.preventDefault();
+  let held = false; const t = setTimeout(() => { held = true; c.classList.add('hold'); scnNoteHeld = Date.now() + 45000; scnNoteShow(45000); }, 380);
+  const up = () => { clearTimeout(t); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    if (held || !scnNoteCur) return; const x = scnNoteCur; scnNoteHeld = 0;
+    go(x.pit ? { v: 'diario', pitFocus: x.pit } : { v: 'diario', jFocus: x.id }); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+});
 setTimeout(scnNoteTick, 5000); setInterval(scnNoteTick, 45000);
 // traço "fervendo" como desenho animado (3 quadros) e troca de pose do bonequinho
 const scnCalm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -3164,6 +3181,7 @@ function viewDiario() {
       ${toc}${chs.map(sec).join('')}
     </div><button class="jfab" data-h="jfab">✎ Anotar</button>`;
   if (HV.jFocus) { const id = HV.jFocus; HV.jFocus = null; setTimeout(() => { const el = homeEl.querySelector('.nbn.fresh'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60); }
+  if (HV.pitFocus) { const id = HV.pitFocus; HV.pitFocus = null; setTimeout(() => { const el = homeEl.querySelector(`.pit[data-i="${id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('fresh'); } }, 60); }
   return out;
 }
 // marca-página do capítulo que está na tela fica destacado
