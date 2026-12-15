@@ -375,7 +375,7 @@ body.desk.gnav #legend{bottom:14px}body.desk.gnav #toast{bottom:22px}body.desk.g
 #scn .spin{animation:scnSpin 1.8s linear infinite;transform-origin:0 0}
 @keyframes scnSpin{to{transform:rotate(360deg)}}
 #scn .note{opacity:0;animation:scnNote 4.5s ease-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes scnNote{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.9}100%{opacity:0;transform:translate(-80px,-110px) rotate(-16deg)}}
+@keyframes scnNote{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.9}100%{opacity:0;transform:translate(80px,-110px) rotate(16deg)}}
 #scn .leaf{opacity:0;animation:scnLeaf 12s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes scnLeaf{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:.85}35%{transform:translate(26px,80px) rotate(90deg)}65%{transform:translate(-16px,170px) rotate(190deg)}88%{opacity:.7}100%{opacity:0;transform:translate(20px,250px) rotate(280deg)}}
 #scn .tw{animation:scnTw 3s ease-in-out infinite alternate}@keyframes scnTw{from{opacity:1}to{opacity:.3}}
@@ -2965,7 +2965,7 @@ function scnStatic() {
   const RIM = rim(MR, .3);
   defs += `<clipPath id="tts"><path d="M90 -60L112 -82L112 -22L90 0Z"/></clipPath><clipPath id="hmouth"><path d="${SK.d(SK.spline(RIM, true), 1)}"/></clipPath><clipPath id="bxr"><path d="M1398 730L1444 703L1440 788L1394 816Z"/></clipPath>`;
   const note = (x, k) => `<g class="note" style="animation-delay:-${(k * 1.5).toFixed(1)}s"><g transform="translate(${x},0)"><ellipse class="kf" cx="0" cy="0" rx="6" ry="4.3" transform="rotate(-20)"/><path class="k" d="M5.2 -1.5L5.2 -25" stroke-width="1.8"/><path class="k" d="M5.2 -25Q14 -20 12 -11" stroke-width="1.8"/></g></g>`;
-  const tt = `<g class="hot" data-tab="diario" tabindex="0" role="button" aria-label="Diário"><g transform="translate(${gx},${(gy - 2).toFixed(1)}) rotate(${ga.toFixed(1)})"><rect class="hit" x="-175" y="-250" width="310" height="262"/>
+  const tt = `<g class="hot" data-h="ficha" tabindex="0" role="button" aria-label="Abrir a ficha completa"><g transform="translate(${gx},${(gy - 2).toFixed(1)}) rotate(${ga.toFixed(1)})"><g transform="scale(-1,1)"><rect class="hit" x="-175" y="-250" width="310" height="262"/>
     ${scnFr('gram', () => {
       let s = '';
       for (let k = 0; k < 7; k++) { const x0 = -96 + k * 34 + SK.g(6); s += L([[x0, 3 + SK.g(1)], [x0 + 20 + SK.g(6), 4 + SK.g(1)]], { n: 1, w: .9, step: 14 }); }
@@ -2983,8 +2983,8 @@ function scnStatic() {
       s += SK.fill(SK.spline(RIM, true), true) + `<g clip-path="url(#hmouth)">${SK.hatch(E[0] - MR, E[1] - MR, E[0] + MR, E[1] + MR, 4.5, .9, 1)}</g>` + SK.fill(SK.spline(rim(MR * .42, .35, MR * .1), true), true);
       s += L(SK.spline(RIM, true), { raw: true, w: 2.1 }) + L(SK.spline(rim(MR * .42, .35, MR * .1), true), { raw: true, n: 1, w: 1.3 });
       return s; })}
-    <g transform="translate(${(E[0] - 8).toFixed(0)},${(E[1] - 6).toFixed(0)})">${note(0, 0)}${note(-16, 1)}${note(10, 2)}</g>
-    <text class="lbl" x="0" y="40" text-anchor="middle">diário</text></g></g>`;
+    </g><g transform="translate(${(8 - E[0]).toFixed(0)},${(E[1] - 6).toFixed(0)})">${note(0, 0)}${note(16, 1)}${note(-10, 2)}</g>
+    <text class="lbl" x="0" y="40" text-anchor="middle">minha ficha</text></g></g>`;
   // a caixa (não é nada, só está ali)
   const BF = [[1305, 716], [1398, 730], [1394, 816], [1302, 800]], BT = [[1305, 716], [1352, 692], [1444, 703], [1398, 730]], BR = [[1398, 730], [1444, 703], [1440, 788], [1394, 816]];
   const box = scnFr('box', () => [BF, BT, BR].map(P => SK.fill(SK.poly(P), true)).join('') + `<g clip-path="url(#bxr)">${SK.hatch(1390, 700, 1450, 820, 6, -1)}</g>` + [BF, BT, BR].map(P => L(SK.poly(P, 10), { raw: true, w: 2.1 })).join(''));
@@ -2999,13 +2999,13 @@ const STK = [
   { x: 585, head: [-4, -64], segs: [[[0, -2], [-4, -48]], [[0, -2], [20, -30], [27, -2]], [[0, -2], [15, -27], [22, 0]], [[-3, -39], [14, -31], [21, -27]], [[-3, -39], [10, -25], [19, -22]]] },
   { x: 1010, head: [0, -114], segs: [[[0, -98], [0, -48]], [[0, -48], [-12, -24], [-16, 0]], [[0, -48], [9, -24], [16, 0]], [[0, -90], [-15, -112], [-21, -134]], [[0, -90], [14, -112], [20, -134]]] },
 ];
-const scnPose = () => Math.floor(Date.now() / 45000) % STK.length;
+const scnPose = () => Math.floor(Date.now() / 180000) % STK.length;
 function scnStk(P, k) {
   const y = P.y ?? hillY(P.x), rot = P.lie ? Math.atan2(hillY(P.x + 30) - hillY(P.x - 30), 60) * 57.3 : 0, all = [P.head, ...P.segs.flat()], xs = all.map(p => p[0]), ys = all.map(p => p[1]);
-  return `<g class="hot stk${k === scnPose() ? ' on' : ''}" data-p="${k}" data-h="ficha" tabindex="0" role="button" aria-label="Abrir a ficha completa"><g transform="translate(${P.x},${y.toFixed(1)}) rotate(${rot.toFixed(1)})">
+  return `<g class="hot stk${k === scnPose() ? ' on' : ''}" data-p="${k}" data-tab="diario" tabindex="0" role="button" aria-label="Diário"><g transform="translate(${P.x},${y.toFixed(1)}) rotate(${rot.toFixed(1)})">
     <rect class="hit" x="${Math.min(...xs) - 18}" y="${Math.min(...ys) - 22}" width="${Math.max(...xs) - Math.min(...xs) + 36}" height="${Math.max(...ys) - Math.min(...ys) + 30}"/>
     ${scnFr('stk' + k, () => { const e = SK.ell(P.head[0], P.head[1], 15, 15, 8); return SK.fill(e) + SK.line(e, { closed: true, w: 2.3 }) + P.segs.map(s => SK.line(s, { w: 2.4, j: 1 })).join(''); })}
-    <text class="lbl" x="${P.head[0]}" y="${P.head[1] - 28}" text-anchor="middle">minha ficha</text></g></g>`;
+    <text class="lbl" x="${P.head[0]}" y="${P.head[1] - 28}" text-anchor="middle">diário</text></g></g>`;
 }
 let SCN_ST = null, scnF = 0;
 function viewScene() {
