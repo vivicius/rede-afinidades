@@ -6,7 +6,7 @@
 <script>try { const s = JSON.parse(localStorage.getItem('rede-afinidades-v1')); if (s && s.lock && s.lock.hash) document.documentElement.classList.add('locked'); } catch (e) {}</script>
 <title>Ficha do Vini</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23efe3b0'/%3E%3Cpath stroke='%232b2a33' stroke-linecap='round' stroke-linejoin='round' fill='none' stroke-width='6' d='M48 13C70 12 88 25 89 48C90 71 74 88 51 88C29 89 11 75 10 51C9 31 23 17 45 15'/%3E%3Cpath stroke='%232b2a33' stroke-linecap='round' stroke-linejoin='round' fill='none' stroke-width='6' d='M47 27C42 39 38 53 36 77C32 70 29 66 26 63C22 60 18 59 19 61C20 63 24 65 28 65C35 66 40 64 46 62C58 59 68 56 80 53'/%3E%3Cpath stroke='%232b2a33' stroke-linecap='round' stroke-linejoin='round' fill='none' stroke-width='5' d='M46 56L47 50M52 55L53 49L58 55L60 48M68 53L70 46'/%3E%3Ccircle cx='49' cy='40' r='2.6' fill='%232b2a33'/%3E%3Ccircle cx='72' cy='40' r='2.6' fill='%232b2a33'/%3E%3Cpath transform='translate(62 76) rotate(14)' d='M0.0 -9.0 L2.5 -3.4 L8.6 -2.8 L4.0 1.3 L5.3 7.3 L0.0 4.2 L-5.3 7.3 L-4.0 1.3 L-8.6 -2.8 L-2.5 -3.4Z' fill='%232b2a33' stroke='%232b2a33' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Literata:ital,opsz,wght@0,7..72,400;1,7..72,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
   --bg:#1b1916;--glass:rgba(36,33,29,.94);--glass2:rgba(44,40,35,.95);--line:rgba(236,229,216,.08);--line2:rgba(236,229,216,.16);
@@ -454,7 +454,7 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nb.wide{margin-right:200px}
 #home .nb::before{content:'';position:absolute;left:12px;top:10px;bottom:10px;width:12px;background:radial-gradient(circle at 6px 6px,var(--pp) 4.2px,rgba(0,0,0,.12) 4.8px,transparent 5.4px) 0 0/12px 32px repeat-y}
 #home .nb.wide .nbpages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-#home .nbpage{--L:32px;padding:32px 18px 32px 62px;min-height:60vh;line-height:var(--L);background:linear-gradient(90deg,transparent 46px,rgba(214,88,88,.38) 46px,rgba(214,88,88,.38) 47.5px,transparent 47.5px),repeating-linear-gradient(180deg,transparent 0 31px,var(--ln) 31px 32px) 0 -6px}
+#home .nbpage{--L:32px;padding:32px 20px 32px 44px;min-height:60vh;line-height:var(--L)}
 #home .nbpage.r{box-shadow:inset 14px 0 18px -14px rgba(0,0,0,.22);border-left:1px solid var(--ln)}
 #home .nbcover{font-family:'Caveat',cursive;font-size:56px;font-weight:700;text-align:center;line-height:64px;padding-top:30%;color:var(--ink)}#home .nbcover span{font-size:30px;color:var(--mut);font-weight:500}
 #home .nbt{font-family:'Caveat',cursive;font-weight:700;font-size:36px;line-height:64px;min-height:64px;margin:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--cc,#d65858);text-decoration-thickness:3px;text-underline-offset:4px}
@@ -463,13 +463,18 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nbg{font-family:'Caveat',cursive;font-weight:700;font-size:24px;line-height:32px;height:32px;margin:32px 0 0 -8px;color:var(--gc);display:block;width:fit-content;padding:0 8px;background:linear-gradient(transparent 50%,color-mix(in srgb,var(--gc) 22%,transparent) 50% 92%,transparent 92%)}
 #home .nbt+.nbg,#home .nbr+.nbg{margin-top:0}
 #home .nbg span{font-size:16px;font-weight:500;opacity:.7}
-#home .nbn{padding:0;margin:0}
-#home .nbn .jm{height:32px;margin:0;flex-wrap:nowrap;gap:6px}#home .nbn .jm .sm{white-space:nowrap;flex:none}#home .nbn .jm .jtag{min-width:0;flex:0 1 auto}#home .nbn .jx{flex:none}
-#home .nbn .jm .jtag{line-height:18px;transform:translateY(-7px)}
+#home .nbn{padding:0;margin:0;max-width:40em;--rd:'Literata',Georgia,serif}
+#home .nbn+.nbn:before{content:'· · ·';display:block;text-align:center;color:var(--mut);letter-spacing:8px;line-height:24px;margin:10px 0 4px;opacity:.7}
+#home .nbd{font-family:'Caveat',cursive;font-weight:700;font-size:25px;line-height:30px;color:var(--ink);margin:30px 0 8px;max-width:40em}
+#home .nbd small{font-weight:500;font-size:19px;color:var(--mut);margin-left:6px}
+#home .nbr+.nbd,#home .nbg+.nbd,#home .nbt+.nbd,#home .nbk+.nbd{margin-top:6px}
+#home .nbn .jm{height:26px;margin:6px 0 2px;flex-wrap:nowrap;gap:6px;line-height:26px}#home .nbn .jm .sm{letter-spacing:.5px;font-size:12px}#home .nbn .jm .sm{white-space:nowrap;flex:none}#home .nbn .jm .jtag{min-width:0;flex:0 1 auto}#home .nbn .jx{flex:none}
+#home .nbn .jm .jtag{line-height:18px}
+@media (hover:hover){#home .nbn .jx{opacity:0;transition:opacity .15s}#home .nbn:hover .jx{opacity:.45}#home .nbn .jx:hover{opacity:1}}
 #home .nbem{margin-right:6px}
 #home .nbn.fresh{animation:nbFresh 1.6s ease}
 @keyframes nbFresh{0%,40%{background:color-mix(in srgb,#ffd84d 35%,transparent)}100%{background:transparent}}
-#home .nbn .jt{white-space:pre-wrap;line-height:32px;font-size:15px}
+#home .nbn .jt{white-space:pre-wrap;font-family:var(--rd);font-size:17px;line-height:1.68;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
 #home .nbe{font-family:'Caveat',cursive;font-size:24px;line-height:32px;color:var(--mut);text-align:center;padding:64px 0}
 #home .toc{display:flex;align-items:baseline;gap:8px;height:32px;line-height:32px;padding:0;cursor:pointer;font-family:'Caveat',cursive;font-size:25px;color:var(--ink)}
 #home .toc .tn{font-weight:700;min-width:24px}#home .toc small{font-family:system-ui,sans-serif;font-size:11px;color:var(--mut)}
@@ -532,7 +537,8 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 @keyframes jpick{0%,60%{box-shadow:0 0 0 3px #f2c94c}100%{box-shadow:0 0 0 0 transparent}}
 #home .jfab.show{opacity:1;pointer-events:auto;transform:none}
 #home .jfab:hover{transform:scale(1.05)}
-#home .jbox textarea{width:100%;min-height:70px;box-sizing:border-box}
+#home .jbox textarea{width:100%;min-height:70px;box-sizing:border-box;font-family:'Literata',Georgia,serif;font-size:16.5px;line-height:1.6}
+#home .rvbox textarea{font-family:'Literata',Georgia,serif;font-size:16px;line-height:1.6}
 #home .jrow{display:flex;gap:8px;margin-top:6px}
 #home .jrow select{flex:1;min-width:0;padding:8px}
 #home .jn{padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
@@ -609,6 +615,7 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .idea:hover{border-color:var(--c,#c9a227)}
 @media (max-width:700px){
   #home .wrap{padding:16px 16px 150px}
+  #home .nbn .jt{font-size:16.5px}
   #home .top .who{font-size:23px}
   #home .fab{right:16px}
   #home .sheet{border-radius:16px 16px 0 0}
@@ -2821,6 +2828,9 @@ const totalLevel = () => S.areas.reduce((s, a) => s + (areaLevel(a) || 0), 0);
 const fmtLv = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('pt-BR');
 const lvCell = v => `<span class="lv${v == null ? ' none' : ''}">${fmtLv(v)}</span>`;
 const line = (v, c) => `<div class="line"><i style="width:${v == null ? 0 : Math.max(2, v * 10)}%;background:${c}"></i></div>`;
+const nbDay = ts => { const d = new Date(ts), t0 = new Date(); t0.setHours(0, 0, 0, 0); const k = Math.round((t0 - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  const s = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', ...(d.getFullYear() !== t0.getFullYear() ? { year: 'numeric' } : {}) }).replace('-feira', '');
+  return `<div class="nbd">${k === 0 ? 'hoje' : k === 1 ? 'ontem' : s.split(',')[0]}<small>${s.slice(s.indexOf(',') + 2)}</small></div>`; };
 const dayStr = ts => new Date(ts).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
 const ago = ts => { const d = Math.floor((Date.now() - ts) / 864e5); return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`; };
 const reviewDue = () => { const d = new Date(), days = (Date.now() - (S.review.last || 0)) / 864e5; return (d.getDay() === 6 && days > 1.5) || days > 8; };
@@ -2931,9 +2941,12 @@ function viewDiario() {
   const wide = HV.nbWide = nbWide(), chs = nbChapters(), to = HV.jTo ?? '';
   const opt = (v, l) => `<option value="${v}" ${to === v ? 'selected' : ''}>${esc(l)}</option>`;
   const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-  const note = (x, cc) => `<div class="nbn${x.n.id === HV.jFocus ? ' fresh' : ''}"><div class="jt">${x.em ? `<span class="nbem">${x.em}</span>` : ''}${esc(x.n.text)}</div><div class="jm"><span class="sm">${dayStr(x.n.ts)} · ${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
-    ${x.person ? nbVote(x) : ''}${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}<i class="jx" data-h="nedit" data-id="${x.n.id}" title="Editar">✎</i><i class="jx" data-h="ndel" data-id="${x.n.id}" title="Apagar">✕</i></div></div>`;
-  const items = c => c.items.length ? c.items.map(x => x.h ? `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}</div>` : note(x, c)).join('') : `<div class="nbe">nada anotado ainda</div>`;
+  const note = (x, cc) => `<div class="nbn${x.n.id === HV.jFocus ? ' fresh' : ''}"><div class="jm"><span class="sm">${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
+    ${x.person ? nbVote(x) : ''}${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}<i class="jx" data-h="nedit" data-id="${x.n.id}" title="Editar">✎</i><i class="jx" data-h="ndel" data-id="${x.n.id}" title="Apagar">✕</i></div><div class="jt">${x.em ? `<span class="nbem">${x.em}</span>` : ''}${esc(x.n.text)}</div></div>`;
+  // título do dia aparece uma vez, quando o dia muda (e de novo depois de cada grupo de pessoas)
+  const items = c => { if (!c.items.length) return `<div class="nbe">nada anotado ainda</div>`; let last = '';
+    return c.items.map(x => { if (x.h) { last = ''; return `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}</div>`; }
+      const d = new Date(x.n.ts).toDateString(), hd = d !== last ? nbDay(x.n.ts) : ''; last = d; return hd + note(x, c); }).join(''); };
   const dos = c => c.skills.map(k => (!k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}${fstar(k)}</div><div style="height:12px"></div>`
     : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}${fstar(k)}</span>${stepper(k, c.col, 'mini')}${pitBtns(k)}</div>${pitsHTML(k)}`) + nbTricks(k)).join('');
   const head = (c, i) => `<div class="nbk">Capítulo ${i + 1}${c.area ? `<span class="nbgr" style="color:${c.col}">${fmtLv(areaLevel(c.area))}<small>/10</small></span>` : ''}</div><div class="nbt" style="--cc:${c.col}">${esc(c.title)}</div>`;
