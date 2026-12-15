@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try { const s = JSON.parse(localStorage.getItem('rede-afinidades-v1')); if (s && s.lock && s.lock.hash) document.documentElement.classList.add('locked'); } catch (e) {}</script>
 <title>Ficha do Vini</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23efe3b0'/%3E%3Cpath stroke='%232b2a33' stroke-linecap='round' stroke-linejoin='round' fill='none' stroke-width='6' d='M48 13C70 12 88 25 89 48C90 71 74 88 51 88C29 89 11 75 10 51C9 31 23 17 45 15'/%3E%3Cpath stroke='%232b2a33' stroke-linecap='round' stroke-linejoin='round' fill='none' stroke-width='6' d='M47 27C42 39 38 53 36 77C32 70 29 66 26 63C22 60 18 59 19 61C20 63 24 65 28 65C35 66 40 64 46 62C58 59 68 56 80 53'/%3E%3Cpath stroke='%232b2a33' stroke-linecap='round' stroke-linejoin='round' fill='none' stroke-width='5' d='M46 56L47 50M52 55L53 49L58 55L60 48M68 53L70 46'/%3E%3Ccircle cx='49' cy='40' r='2.6' fill='%232b2a33'/%3E%3Ccircle cx='72' cy='40' r='2.6' fill='%232b2a33'/%3E%3Cpath transform='translate(62 76) rotate(14)' d='M0.0 -9.0 L2.5 -3.4 L8.6 -2.8 L4.0 1.3 L5.3 7.3 L0.0 4.2 L-5.3 7.3 L-4.0 1.3 L-8.6 -2.8 L-2.5 -3.4Z' fill='%232b2a33' stroke='%232b2a33' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
@@ -323,6 +324,17 @@ body.side-on #top{max-width:calc(100% - 380px)}
 #bSync{position:relative;min-width:36px}
 #bSync:after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--sc,#6b6880)}
 #bSync.ok{--sc:#4ade80}#bSync.busy{--sc:#facc15}#bSync.err{--sc:#f87171}
+html.locked body>*:not(#lock){visibility:hidden!important}
+#lock{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif}
+#lock .lkc{width:min(320px,calc(100% - 40px));text-align:center}
+#lock .lki{font-size:40px;margin-bottom:6px}#lock h2{font-family:Georgia,serif;font-weight:400;font-size:22px;margin:0 0 18px}
+#lock input[type=password]{width:100%;box-sizing:border-box;font-size:17px;padding:11px 14px;border-radius:12px;text-align:center}
+#lock button{width:100%;margin-top:10px;font-size:16px;padding:10px;border-radius:12px}
+#lock label{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:13px;color:var(--muted)}
+#lock .lke{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+#lock.wait form{visibility:hidden}#lock.shake .lkc{animation:lkshake .35s}
+@keyframes lkshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#syncBox .lksec{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 #syncBox{display:none;position:absolute;top:70px;left:50%;transform:translateX(-50%);width:min(380px,calc(100% - 20px));z-index:6;border-radius:16px;padding:16px 16px 14px}
 #syncBox.on{display:block}
 #syncBox h4{margin:0 0 6px;font-size:15px}
@@ -2549,7 +2561,9 @@ function merge3(b, l, r) {
 }
 function adopt(obj, sha) {
   const keepView = { side: S.side };
+  const hadLock = !!(S.lock && S.lock.hash);
   S = obj; fixup(); if (matchMedia('(max-width:700px)').matches) S.side = keepView.side;
+  if (!hadLock && S.lock && S.lock.hash && typeof lkCheck === 'function') lkCheck();
   lastSer = ser();
   SY.sha = sha; SY.synced = lastSer; sySave();
   if (typeof homeRefresh === 'function') homeRefresh();
@@ -2608,6 +2622,13 @@ function renderSyncBox() {
        <p>Se este aparelho nunca sincronizou e já tem dados na nuvem, <b>os dados da nuvem substituem os daqui</b>.</p>
        <input id="syTok" type="password" placeholder="github_pat_…" autocomplete="off">
        <div class="row"><button data-sy="close">Cancelar</button><button data-sy="save">Ligar</button></div>`;
+  box.insertAdjacentHTML('beforeend', S.lock && S.lock.hash
+    ? `<div class="lksec"><h4>🔒 Senha ligada</h4><p>Fora de casa ela pede a senha ao abrir e sempre que você volta pra aba. ${(S.lock.home || []).length} internet${(S.lock.home || []).length === 1 ? '' : 's'} de casa lembrada${(S.lock.home || []).length === 1 ? '' : 's'}.</p>
+       <input id="lkCur" type="password" placeholder="senha atual (pra tirar ou trocar)" autocomplete="current-password">
+       <div class="row"><button data-sy="lkhome">🏠 Esta internet é de casa</button><button data-sy="lkoff">Tirar senha</button></div></div>`
+    : `<div class="lksec"><h4>🔒 Senha fora de casa</h4><p>Fora da internet de casa, a ficha pede senha ao abrir e toda vez que você volta pra aba. A internet que você está usando agora vira a de casa.</p>
+       <input id="lkN1" type="password" placeholder="nova senha" autocomplete="new-password"><input id="lkN2" type="password" placeholder="repetir a senha" autocomplete="new-password">
+       <div class="row"><button data-sy="lkset">Criar senha</button></div></div>`);
 }
 $('#bSync').onclick = () => { const box = $('#syncBox'); box.classList.toggle('on'); if (box.classList.contains('on')) { renderSyncBox(); const t = $('#syTok'); if (t) t.focus(); } };
 $('#syncBox').addEventListener('click', e => {
@@ -2616,9 +2637,58 @@ $('#syncBox').addEventListener('click', e => {
   if (k === 'close') box.classList.remove('on');
   if (k === 'now') syncNow();
   if (k === 'off') { SY = {}; sySave(); syShow('off', 'desligado'); box.classList.remove('on'); toast('☁ Sincronização desligada neste aparelho'); }
+  if (k === 'lkset') (async () => {
+    const a = $('#lkN1').value, b = $('#lkN2').value;
+    if (a.length < 4) return toast('A senha precisa de pelo menos 4 caracteres'); if (a !== b) return toast('As duas senhas não batem');
+    const salt = lkB64(crypto.getRandomValues(new Uint8Array(16))); S.lock = { salt, hash: await lkHash(a, salt), home: [] };
+    const ip = await lkMyIP(); if (ip) S.lock.home = [await lkIpHash(ip)];
+    save(); renderSyncBox(); toast(ip ? '🔒 Senha criada · esta internet é a de casa' : '🔒 Senha criada (sem internet agora: marque a de casa depois)');
+  })();
+  if (k === 'lkhome') (async () => { const ip = await lkMyIP(); if (!ip) return toast('Sem internet agora'); const ih = await lkIpHash(ip); S.lock.home = [...(S.lock.home || []).filter(x => x !== ih), ih].slice(-6); save(); renderSyncBox(); toast('🏠 Internet de casa lembrada'); })();
+  if (k === 'lkoff') (async () => { const pw = $('#lkCur').value; if (!pw) return $('#lkCur').focus(); if (await lkHash(pw, S.lock.salt) !== S.lock.hash) return toast('Senha errada'); delete S.lock; save(); renderSyncBox(); toast('🔓 Senha tirada'); })();
   if (k === 'save') { const v = $('#syTok').value.trim(); if (!v) return; SY = { token: v }; sySave(); box.classList.remove('on'); toast('☁ Ligado, sincronizando…'); syncNow(); }
 });
-$('#syncBox').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'syTok') $('#syncBox [data-sy="save"]').click(); });
+$('#syncBox').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const go = { syTok: 'save', lkN2: 'lkset', lkCur: 'lkoff' }[e.target.id]; if (go) $(`#syncBox [data-sy="${go}"]`).click(); });
+/* ===== senha fora de casa =====
+   Casa = o IP público da internet de casa (guardado só como hash, junto com o resto dos dados).
+   Fora dela, pede a senha ao abrir e toda vez que a aba volta. Sem internet ou sem resposta, pede também. */
+const lkB64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), lkTE = new TextEncoder();
+async function lkHash(pw, salt) { const k = await crypto.subtle.importKey('raw', lkTE.encode(pw), 'PBKDF2', false, ['deriveBits']); return lkB64(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: lkTE.encode(salt), iterations: 150000, hash: 'SHA-256' }, k, 256)); }
+async function lkIpHash(ip) { return lkB64(await crypto.subtle.digest('SHA-256', lkTE.encode(S.lock.salt + '|' + ip))); }
+async function lkMyIP() { try { const c = new AbortController(), tm = setTimeout(() => c.abort(), 3500); const r = await fetch('https://api.ipify.org?format=json', { signal: c.signal, cache: 'no-store' }); clearTimeout(tm); return (await r.json()).ip || null; } catch (e) { return null; } }
+let lkIP = null, lkSeq = 0;
+async function lkAtHome() { lkIP = await lkMyIP(); return !!(lkIP && S.lock && (S.lock.home || []).includes(await lkIpHash(lkIP))); }
+function lkShow(wait) {
+  document.documentElement.classList.add('locked');
+  let el = $('#lock');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'lock';
+    el.innerHTML = `<div class="lkc"><div class="lki">🔒</div><h2>Ficha do Vini</h2><form><input type="password" id="lkPw" placeholder="senha" autocomplete="current-password"><button class="primary" type="submit">Entrar</button>
+      <label id="lkHomeL" hidden><input type="checkbox" id="lkHome"> esta é a internet de casa</label><div class="lke"></div></form></div>`;
+    document.body.appendChild(el);
+    el.querySelector('form').onsubmit = async e => {
+      e.preventDefault(); const pw = $('#lkPw').value; if (!pw || !S.lock) return;
+      if (await lkHash(pw, S.lock.salt) !== S.lock.hash) { el.querySelector('.lke').textContent = 'senha errada'; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); $('#lkPw').select(); return; }
+      if ($('#lkHome').checked && lkIP) { const ih = await lkIpHash(lkIP); S.lock.home = [...(S.lock.home || []).filter(x => x !== ih), ih].slice(-6); save(); toast('🏠 Internet de casa lembrada'); }
+      lkHide();
+    };
+  }
+  el.classList.toggle('wait', !!wait);
+  if (!wait) { $('#lkHomeL').hidden = !lkIP; $('#lkHome').checked = false; el.querySelector('.lke').textContent = ''; $('#lkPw').value = ''; setTimeout(() => $('#lkPw') && $('#lkPw').focus(), 50); }
+}
+function lkHide() { lkSeq++; const el = $('#lock'); if (el) el.remove(); document.documentElement.classList.remove('locked'); }
+async function lkCheck() {
+  if (!S.lock || !S.lock.hash) return lkHide();
+  if ($('#lock') && !$('#lock').classList.contains('wait')) return; // já está pedindo a senha
+  const my = ++lkSeq; lkShow(true);
+  const home = await lkAtHome(); if (my !== lkSeq) return;
+  home ? lkHide() : lkShow(false);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!S.lock || !S.lock.hash) return;
+  if (document.visibilityState === 'hidden') { lkSeq++; lkShow(true); } else lkCheck();
+});
+lkCheck();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); else if (SY.token && ser() !== SY.synced) syncNow(); });
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000);
 // aberto como arquivo do PC: guarda tudo separado e não sincroniza; avisa e aponta pro site
