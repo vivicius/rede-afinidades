@@ -3383,6 +3383,9 @@ const holdEnd = () => {
   if (rep_) { clearInterval(rep_); rep_ = null; if (HV.v !== 'review') save(); homeRefresh(); setTimeout(() => { eatClick = false; }, 350); }
 };
 homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointercancel', holdEnd);
+// Ctrl+Enter (ou Cmd+Enter) salva qualquer caixa de texto da ficha, do diário e do sábado
+const CTRL_SAVE = { hJTxt: 'jsave', hLong: 'savelong', hRvTxt: 'rvnotesave', hSheetTxt: 'savesheet', hPxTxt: 'pxnotesave' };
+homeEl.addEventListener('keydown', e => { const k = CTRL_SAVE[e.target.id]; if (!k || e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); e.stopPropagation(); const b = homeEl.querySelector(`[data-h="${k}"]`); if (b) b.click(); }, true);
 homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; if (e.target.id === 'hPxTxt') HV.pxTxt = e.target.value; });
 homeEl.addEventListener('change', e => { if (e.target.id === 'hJTo') HV.jTo = e.target.value; });
 homeEl.addEventListener('contextmenu', e => { if (e.target.closest('[data-rv]')) e.preventDefault(); });
