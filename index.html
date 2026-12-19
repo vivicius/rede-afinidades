@@ -686,7 +686,11 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .bd-shape .bd-txt{position:relative;text-align:center;color:var(--sc);font-weight:600;max-width:100%}
 #home .bd-it.sel{outline:2px solid #3a7bd5;outline-offset:3px;z-index:99990!important}
 #home .bd-ink{z-index:100000}
-#home .bd-it.drag{box-shadow:0 14px 30px rgba(43,39,34,.22);z-index:99999!important;opacity:.93}
+#home .bd-ovl{z-index:99995}
+#home .bd-ovl rect{fill:none;stroke:#e0702c;stroke-width:2.5px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
+#home .bd-it.ovl{box-shadow:0 0 0 3px rgba(224,112,44,.25),0 6px 16px rgba(43,39,34,.14)}
+#home .bd-fr.tgt{box-shadow:0 0 0 3px color-mix(in srgb,var(--fc) 45%,transparent)}
+#home .bd-it.drag{box-shadow:0 14px 30px rgba(43,39,34,.22);z-index:99991!important;opacity:.93}
 #home .bd-it.flash{animation:bdFlash 2.2s ease}
 @keyframes bdFlash{0%,40%{outline:4px solid #e0a72c;outline-offset:6px}100%{outline:2px solid transparent;outline-offset:3px}}
 #home .rz{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;cursor:nwse-resize;opacity:0;transition:opacity .15s}
@@ -1311,8 +1315,41 @@ function groupKeepOut(m, P, RM, apply) {
   }
   return cnt;
 }
-// abriu a Rede com alguém dentro de uma ilha que não é dele: mexe mais forte até desembaraçar
-const untangle = () => { const n = groupKeepOut(M(), S.people.filter(p => !hiddenNode(p)), ringMode(), false); reheat(n ? .9 : .3); };
+// ilhas diferentes guardam distância entre si (mesmo no Auto), pra não ficar tudo num lugar só:
+// as duas bolinhas mais próximas de ilhas diferentes ficam a pelo menos ISLE_GAP uma da outra
+// (dá a volta colorida das duas + um respiro). A ilha inteira anda como um bloco, não se deforma.
+// Ilhas que dividem gente podem encostar.
+const isleGap = () => 2 * AURA_R + 170;
+function islandPairs(m) {
+  const gs = [], out = [], G = isleGap();
+  for (const g of liveGroups()) {
+    if (g.min) continue; const ms = g.members.map(id => m.get(id)).filter(p => p && !hiddenNode(p) && !p.center); if (ms.length < 2) continue;
+    gs.push({ ms, ids: new Set(ms.map(p => p.id)), cx: ms.reduce((a, q) => a + q.x, 0) / ms.length, cy: ms.reduce((a, q) => a + q.y, 0) / ms.length });
+  }
+  for (let i = 0; i < gs.length; i++) for (let j = i + 1; j < gs.length; j++) {
+    const A = gs[i], Bg = gs[j]; if (A.ms.some(p => Bg.ids.has(p.id))) continue;
+    let md = Infinity; for (const a of A.ms) for (const b of Bg.ms) { const d = Math.hypot(a.x - b.x, a.y - b.y); if (d < md) md = d; }
+    if (md >= G) continue;
+    let dx = Bg.cx - A.cx, dy = Bg.cy - A.cy, d = Math.hypot(dx, dy); if (d < 1) { dx = 1; dy = 0; d = 1; }
+    out.push({ A: A.ms, B: Bg.ms, lack: G - md, ux: dx / d, uy: dy / d });
+  }
+  return out;
+}
+// na física: empurrão nas ilhas. Sem aplicar, conta os pares claramente perto demais (pra desembaraçar ao abrir)
+function groupSpread(m, apply) {
+  let cnt = 0;
+  for (const q of islandPairs(m)) {
+    if (q.lack > isleGap() * .3) cnt++; if (!apply) continue;
+    const f = Math.min(q.lack * .05, 4);
+    for (const p of q.A) if (!p.fx && !p.pin) { p.vx -= q.ux * f; p.vy -= q.uy * f; }
+    for (const p of q.B) if (!p.fx && !p.pin) { p.vx += q.ux * f; p.vy += q.uy * f; }
+  }
+  return cnt;
+}
+// abriu a Rede com algo embaraçado (alguém dentro de ilha alheia, ilhas grudadas): mexe forte até arrumar.
+// Se já está arrumado, não mexe nada. Não insiste no mesmo embaraço que não deu pra desfazer.
+let untangleLast = -1;
+const untangle = () => { const m = M(), n = groupKeepOut(m, S.people.filter(p => !hiddenNode(p)), ringMode(), false) + groupSpread(m, false); if (n && n !== untangleLast) { untangleLast = n; reheat(.9); } else if (!n) untangleLast = -1; };
 function step() {
   calcMin();
   const P = S.people.filter(p => !hiddenNode(p)), LS = S.links.filter(l => !hiddenLink(l)), m = M();
@@ -1388,7 +1425,7 @@ function step() {
     const gx = ms.reduce((s, p) => s + p.x, 0) / ms.length, gy = ms.reduce((s, p) => s + p.y, 0) / ms.length;
     for (const p of ms) { p.vx += (gx - p.x) * .006; p.vy += (gy - p.y) * .006; }
   }
-  groupKeepOut(m, P, RM, true);
+  groupKeepOut(m, P, RM, true); groupSpread(m, true);
   const c = m.get(CENTER) || { x: 0, y: 0 };
   if (RM) {
     // cada grupinho é puxado pro meio como um bloco (não espreme o grupinho)
@@ -1398,12 +1435,12 @@ function step() {
     for (const p of P) {
       if (p.center || p.fx || p.pin) continue;
       const o = cs.get(CL.get(p.id)), gx = o.x / o.n, gy = o.y / o.n;
-      p.vx += (c.x - gx) * .0035 + (gx - p.x) * .012; p.vy += (c.y - gy) * .0035 + (gy - p.y) * .012;
+      p.vx += (c.x - gx) * .0015 + (gx - p.x) * .012; p.vy += (c.y - gy) * .0015 + (gy - p.y) * .012;
     }
   }
   for (const p of P) {
     if (p.center || p.fx || p.pin || (onlyMove && !onlyMove.has(p.id))) { p.vx = p.vy = 0; continue; }
-    if (!RM) { p.vx += (c.x - p.x) * .002; p.vy += (c.y - p.y) * .002; }
+    if (!RM) { p.vx += (c.x - p.x) * .0012; p.vy += (c.y - p.y) * .0012; }
     p.vx *= .55; p.vy *= .55;
     p.x += p.vx * alpha; p.y += p.vy * alpha;
   }
@@ -1862,6 +1899,14 @@ function separate() {
       else { const s = dy === 0 ? (hue(a.id) % 2 ? 1 : -1) : Math.sign(dy), m = oy + .5; a.y -= s * m * wa; b.y += s * m * wb; }
       moved = true;
     }
+  }
+  // os nomes crescem quando você afasta o zoom e incham as ilhas; aí uma ilha não pode encostar na outra.
+  // Anda a ilha inteira, um pouquinho por quadro (no Livre ninguém se mexe sozinho; arrastando, espera soltar)
+  if (!S.free && !down) for (const q of islandPairs(M())) {
+    if (q.lack < 2) continue; const st = Math.min(Math.max(q.lack * .12, 1), 6) / 2;
+    for (const p of q.A) if (!p.fx && !p.pin) { p.x -= q.ux * st; p.y -= q.uy * st; }
+    for (const p of q.B) if (!p.fx && !p.pin) { p.x += q.ux * st; p.y += q.uy * st; }
+    moved = true;
   }
   if (moved) sepDirty = performance.now();
   else if (sepDirty && performance.now() - sepDirty > 800 && !down) { sepDirty = 0; save(); }
@@ -2698,8 +2743,9 @@ function merge3(b, l, r) {
   }
   return l; // os dois mudaram o mesmo valor: fica o deste aparelho
 }
+const graphSig = () => JSON.stringify([S.people.map(p => p.id), S.links.map(l => [l.a, l.b, l.w, l.wab, l.wba, l.directed]), S.groups.map(g => [g.members, g.off, g.min])]);
 function adopt(obj, sha) {
-  const keepView = { side: S.side };
+  const keepView = { side: S.side }, sig0 = graphSig();
   const hadLock = !!(S.lock && S.lock.hash);
   S = obj; fixup(); if (matchMedia('(max-width:700px)').matches) S.side = keepView.side;
   if (!hadLock && S.lock && S.lock.hash && typeof lkCheck === 'function') lkCheck();
@@ -2710,7 +2756,7 @@ function adopt(obj, sha) {
   sel = null; closeMenu(); autoGroups();
   DEG = {}; S.links.forEach(l => { if (hiddenLink(l)) return; DEG[l.a] = (DEG[l.a] || 0) + 1; DEG[l.b] = (DEG[l.b] || 0) + 1; });
   applyView(); applyFree(); $('#infOn').checked = S.influence !== false;
-  renderPanel(); renderSide(true); reheat(.5);
+  renderPanel(); renderSide(true); if (graphSig() !== sig0) reheat(.5);
 }
 async function push(sha) {
   const str = ser();
@@ -4211,7 +4257,7 @@ function bdTree() {
 function bdFrameHTML(f, R, sub) {
   R = R || { x: -99999, y: 0, w: f.widget ? f.ww : 300, h: 200 };
   const n = f.items ? f.items.length : f.subs ? f.subs.reduce((m, s) => m + s.items.length, 0) : 0;
-  return `<div class="bd-fr${sub ? ' sub' : ''}${f.widget ? ' wid' : ''}" data-f="${f.key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;${f.widget ? '' : `height:${R.h}px;`}--fc:${f.col}"><div class="bd-fh">${esc(f.title)}${n ? `<small>${n}</small>` : ''}</div>${f.widget ? `<div class="bd-wbody">${f.widget()}</div>` : ''}<i class="rz"></i></div>`;
+  return `<div class="bd-fr${sub ? ' sub' : ''}${f.widget ? ' wid' : ''}" data-f="${f.key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;${f.widget ? '' : `height:${R.h}px;`}--fc:${f.col}"><div class="bd-fh">${esc(f.title)}${n ? `<small>${n}</small>` : ''}</div>${f.widget ? `<div class="bd-wbody">${f.widget()}</div><i class="rz"></i>` : ''}</div>`;
 }
 function bdItemHTML(it, P) {
   P = P || { x: -99999, y: 0 };
@@ -4220,13 +4266,26 @@ function bdItemHTML(it, P) {
   if (it.kind === 'pit') return `<div class="${cls} bd-pit ${it.good ? 'ok' : 'no'}" data-k="${it.key}" style="${st}"><div class="bd-txt">${esc(it.d.t)}</div><i class="rz"></i></div>`;
   const n = it.n, p = it.person;
   const sw = n.raw && n.sum ? `<span class="bd-sw" title="Ver o resumo ou tudo o que foi falado"><b class="${n.show !== 'raw' ? 'on' : ''}" data-bd="show" data-v="sum">resumo</b><b class="${n.show === 'raw' ? 'on' : ''}" data-bd="show" data-v="raw">cru</b></span>` : '';
-  return `<div class="${cls} bd-card" data-k="${it.key}" style="${st}"><div class="bd-hd">${p ? `<span class="bd-who">${p.emoji || '👤'} ${esc(p.name)}</span>` : ''}${p ? nbVote({ n, person: p.id }) : ''}<span class="bd-dt">${n.raw ? '🎤 ' : ''}${bdDate(n.ts)}</span>${sw}</div><div class="bd-txt">${bdShow(n)}</div><i class="rz"></i></div>`;
+  return `<div class="${cls} bd-card" data-k="${it.key}" style="${st}"><div class="bd-hd">${p ? nbVote({ n, person: p.id }) : ''}<span class="bd-dt">${n.raw ? '🎤 ' : ''}${bdDate(n.ts)}</span>${sw}</div><div class="bd-txt">${bdShow(n)}</div><i class="rz"></i></div>`;
 }
 function bdShapeHTML(s) {
   return `<div class="bd-it bd-shape ${s.t}${BD.sel === 's:' + s.id ? ' sel' : ''}" data-k="s:${s.id}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;--sc:${BD_C[s.c] || 'var(--ink)'}">${s.t === 'dia' ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,1 99,50 50,99 1,50"/></svg>' : ''}<div class="bd-txt">${s.html ? bdClean(s.html) : ''}</div><i class="rz"></i></div>`;
 }
+// traço feito em cima de um cartão fica preso a ele (guarda a posição relativa e anda junto)
+const bdAbs = s => { if (!s.on) return s.p; const r = BD.R[s.on] || S.board.pos[s.on] || (s.on.startsWith('s:') ? S.board.shapes.find(x => 's:' + x.id === s.on) : null); return r ? s.p.map((v, i) => v + (i % 2 ? r.y : r.x)) : null; };
+function bdAttach(s) {
+  const n = s.p.length / 2; let best = null, bc = 0, bz = -9;
+  for (const k of Object.keys(BD.R)) {
+    if (k === 'new') continue; const r = BD.R[k]; let c = 0;
+    for (let i = 0; i < s.p.length; i += 2) if (s.p[i] >= r.x - 4 && s.p[i] <= r.x + r.w + 4 && s.p[i + 1] >= r.y - 4 && s.p[i + 1] <= r.y + r.h + 4) c++;
+    const z = k.startsWith('s:') ? -1 : ((S.board.pos[k] || {}).z || 0) + (BD.sel === k ? 1e6 : 0);
+    if (c > bc || (c && c === bc && z > bz)) { best = k; bc = c; bz = z; }
+  }
+  if (!best || bc < n * .6) return;
+  const r = BD.R[best]; s.on = best; s.p = s.p.map((v, i) => Math.round(v - (i % 2 ? r.y : r.x)));
+}
 function bdStrokeSVG(s) {
-  const p = s.p; if (!p || p.length < 2) return '';
+  const p = bdAbs(s); if (!p || p.length < 2) return '';
   let d = `M${p[0]} ${p[1]}`; if (p.length === 2) d += 'l.1 0';
   for (let i = 2; i < p.length - 2; i += 2) d += `Q${p[i]} ${p[i + 1]} ${(p[i] + p[i + 2]) / 2} ${(p[i + 1] + p[i + 3]) / 2}`;
   if (p.length > 2) d += `L${p[p.length - 2]} ${p[p.length - 1]}`;
@@ -4268,12 +4327,16 @@ function boardRender(force) {
   for (const k of Object.keys(B.pos)) if (!live.has(k)) { delete B.pos[k]; ch = true; }
   for (const k of Object.keys(B.frames)) if (!lf.has(k)) { delete B.frames[k]; ch = true; }
   const ends = new Set([...live, ...B.shapes.map(s => 's:' + s.id)]), nl = B.links.filter(l => ends.has(l.a) && ends.has(l.b)); if (nl.length !== B.links.length) { B.links = nl; ch = true; }
-  const draw = () => { W.innerHTML = all.map(x => bdFrameHTML(x.f, B.frames[x.f.key], x.sub)).join('') + B.shapes.map(bdShapeHTML).join('') + '<svg class="bd-svg bd-links"></svg>' + items.map(it => bdItemHTML(it, B.pos[it.key])).join('') + `<svg class="bd-svg bd-ink"></svg>`; bdInk(); };
+  const ns = B.strokes.filter(x => !x.on || ends.has(x.on)); if (ns.length !== B.strokes.length) { B.strokes = ns; ch = true; } // cartão apagado leva junto o que foi riscado nele
+  const draw = () => { W.innerHTML = all.map(x => bdFrameHTML(x.f, B.frames[x.f.key], x.sub)).join('') + B.shapes.map(bdShapeHTML).join('') + '<svg class="bd-svg bd-links"></svg>' + items.map(it => bdItemHTML(it, B.pos[it.key])).join('') + `<svg class="bd-svg bd-ovl"></svg><svg class="bd-svg bd-ink"></svg>`; bdInk(); };
   draw();
   const M = {}; W.querySelectorAll('.bd-it[data-k]').forEach(e => { M[e.dataset.k] = e.offsetHeight; }); W.querySelectorAll('.bd-fr.wid').forEach(e => { M[e.dataset.f] = e.offsetHeight; });
   if (bdLayout(T, M)) { ch = true; draw(); }
   bdMeasure();
-  if (bdGrow()) { ch = true; for (const x of all) { const R = B.frames[x.f.key], e = W.querySelector(`.bd-fr[data-f="${x.f.key}"]`); if (R && e) { e.style.left = R.x + 'px'; e.style.top = R.y + 'px'; e.style.width = R.w + 'px'; if (!x.f.widget) e.style.height = R.h + 'px'; } } bdMeasure(); }
+  bdMeasureTitles(); const fit = bdFrames(); for (const [k, R] of Object.entries(fit.out)) { const F = B.frames[k]; if (!F || F.x !== R.x || F.y !== R.y || F.w !== R.w || F.h !== R.h) { B.frames[k] = { ...R }; ch = true; } }
+  bdApplyFit(fit); bdMeasure();
+  if (!B.att1) { B.strokes.forEach(x => { if (!x.on) bdAttach(x); }); B.att1 = 1; ch = true; } // traços feitos antes disso: os que estão em cima de um cartão passam a andar com ele
+  bdOverlaps(); bdInk();
   if (ch) save();
   bdLinks(); bdTools(); if (firstCam) bdFit(bdAll(), 30, false); else bdCam();
   bd.querySelector('.bd-top .theme').innerHTML = themeIcon();
@@ -4330,22 +4393,66 @@ function bdLayout(T, M) {
   for (const g of T) for (const f of g.subs ? g.subs : g.items ? [g] : []) {
     const R = B.frames[f.key], todo = f.items.filter(it => !placed(it)); if (!R || !todo.length) continue;
     const top = f !== g ? BD_STH : BD_TH, occ = [...f.items.filter(placed).map(rectOf), ...shapesR.filter(r => bdIn(r, R))];
-    for (const it of todo) { const r = spot({ x: R.x + BD_P, y: R.y + top, w: R.w - 2 * BD_P, h: R.h - top - BD_P }, W_(it), H_(it), occ); B.pos[it.key] = { x: r.x, y: r.y, w: W_(it) }; occ.push(r); ch = true; }
+    for (const it of todo) { const r = spot({ x: R.x + BD_P, y: R.y + top, w: R.w - 2 * BD_P, h: R.h - top - BD_P }, W_(it), H_(it), occ); B.pos[it.key] = { x: r.x, y: r.y, w: W_(it) }; occ.push(r); R.h = Math.max(R.h, r.y + r.h + BD_P - R.y); ch = true; }
   }
   return ch;
 }
 // a moldura cresce pra caber tudo o que é dela (nunca esconde uma anotação)
-function bdGrow() {
-  const B = S.board; let ch = false;
-  const grow = (key, rs, top) => { const F = B.frames[key]; if (!F) return;
-    let x0 = F.x, y0 = F.y, x1 = F.x + F.w, y1 = F.y + F.h;
-    for (const r of rs) { if (!r || !bdIn(r, F)) continue; x0 = Math.min(x0, r.x - BD_P); y0 = Math.min(y0, r.y - top); x1 = Math.max(x1, r.x + r.w + BD_P); y1 = Math.max(y1, r.y + r.h + BD_P); }
-    if (x0 !== F.x || y0 !== F.y || x1 !== F.x + F.w || y1 !== F.y + F.h) { Object.assign(F, { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) }); BD.F[key] = { ...F }; ch = true; } };
-  for (const g of BD.tree) { if (g.widget) continue;
-    for (const s of g.subs || []) grow(s.key, s.items.map(it => BD.R[it.key]), BD_STH);
-    grow(g.key, [...(g.subs || []).map(s => B.frames[s.key]), ...(g.items || []).map(it => BD.R[it.key])], BD_TH);
+// as molduras abraçam o que tem dentro: crescem e diminuem junto, ao vivo enquanto você mexe.
+// A caixinha arrastada continua na própria moldura enquanto estiver perto dela (folga BD_KEEP);
+// pra entrar em outra, o meio dela tem que estar dentro da outra.
+const BD_KEEP = 150;
+const bdTitleW = (f, sub) => Math.max(sub ? 240 : 380, (BD.TW || {})[f.key] || 0);
+function bdMeasureTitles() {
+  const c = bdMeasureTitles.c || (bdMeasureTitles.c = document.createElement('canvas').getContext('2d')); BD.TW = {};
+  bdEl().querySelectorAll('.bd-fr').forEach(e => { const h = e.querySelector('.bd-fh'); if (!h) return; const cs = getComputedStyle(h), sm = h.querySelector('small');
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; BD.TW[e.dataset.f] = Math.ceil(c.measureText(h.firstChild ? h.firstChild.textContent : '').width + (sm ? sm.offsetWidth + 12 : 0) + parseFloat(cs.paddingLeft) * 2 + 10); });
+}
+const bdCtr = (r, F, m = 0) => { const cx = r.x + r.w / 2, cy = r.y + r.h / 2; return cx >= F.x - m && cx <= F.x + F.w + m && cy >= F.y - m && cy <= F.y + F.h + m; };
+function bdOwn(k) {
+  const T = BD.tree || []; for (const g of T) for (const s of g.subs || []) if (s.items.some(it => it.key === k)) return s.key;
+  const sol = T.find(g => g.key === 'g:solto'), SF = S.board.frames['g:solto'], r = BD.R[k];
+  return sol && SF && r && sol.items.some(it => it.key === k) && bdCtr(r, SF) ? 'g:solto' : null;
+}
+function bdFrames(drag, own) {
+  const B = S.board, T = BD.tree || [], out = {}, mem = {}, top = {}, fr = {};
+  const dr = drag && /^(n|pit):/.test(drag) && BD.R[drag];
+  const box = key => {
+    const f = fr[key], sub = top[key] === BD_STH, F0 = B.frames[key] || { x: 0, y: 0 }, mw = bdTitleW(f, sub), mh = sub ? 110 : 160, rs = mem[key].filter(Boolean);
+    if (!rs.length) return { x: F0.x, y: F0.y, w: mw, h: mh };
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const r of rs) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
+    const cw = x1 - x0 + 2 * BD_P;
+    return { x: Math.round(x0 - BD_P), y: Math.round(y0 - top[key]), w: Math.round(Math.max(sub ? Math.min(mw, cw + 60) : mw, cw)), h: Math.round(Math.max(mh, y1 - y0 + top[key] + BD_P)) };
+  };
+  const subs = T.flatMap(g => g.subs || []), sol = T.find(g => g.key === 'g:solto'), SF = B.frames['g:solto'];
+  for (const s of subs) { fr[s.key] = s; top[s.key] = BD_STH; mem[s.key] = s.items.filter(it => it.key !== drag).map(it => BD.R[it.key]); out[s.key] = box(s.key); }
+  if (sol) { fr[sol.key] = sol; top[sol.key] = BD_TH; mem[sol.key] = sol.items.filter(it => it.key !== drag && SF && BD.R[it.key] && bdCtr(BD.R[it.key], SF)).map(it => BD.R[it.key]); out[sol.key] = box(sol.key); }
+  let tgt = null;
+  if (dr) {
+    const other = subs.find(s => s.key !== own && bdCtr(dr, out[s.key]));
+    if (other) tgt = other.key;
+    else if (own && out[own] && bdCtr(dr, out[own], BD_KEEP)) tgt = own;
+    else if (sol && bdCtr(dr, out[sol.key])) tgt = sol.key;
+    if (tgt) { mem[tgt].push(dr); out[tgt] = box(tgt); }
   }
-  return ch;
+  for (const g of T) if (g.subs && !g.widget) { fr[g.key] = g; top[g.key] = BD_TH; mem[g.key] = g.subs.map(s => out[s.key]); out[g.key] = box(g.key); }
+  return { out, tgt };
+}
+function bdApplyFit(fit) {
+  const W = bdEl() && bdEl().querySelector('.bd-world'); if (!W) return;
+  W.querySelectorAll('.bd-fr').forEach(e => { const R = fit.out[e.dataset.f]; e.classList.toggle('tgt', e.dataset.f === fit.tgt); if (!R) return; e.style.left = R.x + 'px'; e.style.top = R.y + 'px'; e.style.width = R.w + 'px'; e.style.height = R.h + 'px'; BD.F[e.dataset.f] = { ...R }; });
+}
+// cartões encavalados: os dois ganham contorno tracejado por cima de tudo, dá pra ver a borda de um entrando no outro
+function bdOverlaps() {
+  const bd = bdEl(), svg = bd && bd.querySelector('.bd-ovl'); if (!svg) return;
+  const ks = Object.keys(BD.R).filter(k => /^(n|pit):/.test(k) || k === 'new'), hit = new Set();
+  for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
+    const a = BD.R[ks[i]], b = BD.R[ks[j]];
+    if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 3 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 3) { hit.add(ks[i]); hit.add(ks[j]); }
+  }
+  svg.innerHTML = [...hit].map(k => { const r = BD.R[k]; return `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${k.startsWith('pit:') ? 4 : 12}"/>`; }).join('');
+  bd.querySelectorAll('.bd-it[data-k]').forEach(e => e.classList.toggle('ovl', hit.has(e.dataset.k)));
 }
 const bdCurve = (a, b) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, k = .12; return `M${a[0]} ${a[1]}Q${mx - (b[1] - a[1]) * k} ${my + (b[0] - a[0]) * k} ${b[0]} ${b[1]}`; };
 function bdLinks() {
@@ -4414,7 +4521,7 @@ function bdEditStart(k) {
   BD.edit = k; bdSelect(k); el.contentEditable = 'true'; el.spellcheck = true; el.focus();
   const rg = document.createRange(); rg.selectNodeContents(el); rg.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(rg);
   try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
-  el.oninput = () => { BD.R[k] = { x: it.offsetLeft, y: it.offsetTop, w: it.offsetWidth, h: it.offsetHeight }; bdLinks(); bdFloat(); };
+  el.oninput = () => { BD.R[k] = { x: it.offsetLeft, y: it.offsetTop, w: it.offsetWidth, h: it.offsetHeight }; bdApplyFit(bdFrames()); bdOverlaps(); bdLinks(); bdFloat(); };
   bdFloat();
 }
 function bdEditEnd() {
@@ -4524,14 +4631,14 @@ function bdUndo() {
 const bdSegD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0; return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
 function bdErase(x, y) {
   const B = S.board, rad = 9 / BD.cam.z, n0 = B.strokes.length;
-  B.strokes = B.strokes.filter(s => { const p = s.p, lim = rad + s.w / 2; if (p.length === 2) return Math.hypot(x - p[0], y - p[1]) >= lim; for (let i = 0; i < p.length - 2; i += 2) if (bdSegD(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]) < lim) return false; return true; });
+  B.strokes = B.strokes.filter(s => { const p = bdAbs(s), lim = rad + s.w / 2; if (!p) return true; if (p.length === 2) return Math.hypot(x - p[0], y - p[1]) >= lim; for (let i = 0; i < p.length - 2; i += 2) if (bdSegD(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]) < lim) return false; return true; });
   if (B.strokes.length !== n0) { if (BD.op) BD.op.erased = true; bdInk(); }
 }
 function bdContents(k) {
   const F = BD.F[k]; if (!F) return { frames: [k], items: [], strokes: [] };
   const frames = [k, ...Object.keys(BD.F).filter(f => f !== k && S.board.frames[f] && bdIn(BD.F[f], F) && BD.F[f].w * BD.F[f].h < F.w * F.h)];
   const items = Object.keys(BD.R).filter(i => i !== 'new' && bdIn(BD.R[i], F));
-  const strokes = S.board.strokes.filter(s => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < s.p.length; i += 2) { x0 = Math.min(x0, s.p[i]); x1 = Math.max(x1, s.p[i]); y0 = Math.min(y0, s.p[i + 1]); y1 = Math.max(y1, s.p[i + 1]); } return bdIn({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, F); });
+  const strokes = S.board.strokes.filter(s => { if (s.on) return false; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < s.p.length; i += 2) { x0 = Math.min(x0, s.p[i]); x1 = Math.max(x1, s.p[i]); y0 = Math.min(y0, s.p[i + 1]); y1 = Math.max(y1, s.p[i + 1]); } return bdIn({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, F); });
   return { frames, items, strokes };
 }
 function bdPlace(k, x, y) { const e = bdEl().querySelector(`.bd-it[data-k="${k}"]`); if (e) { e.style.left = x + 'px'; e.style.top = y + 'px'; } if (BD.R[k]) { BD.R[k].x = x; BD.R[k].y = y; } }
@@ -4562,7 +4669,7 @@ function bdDown(e) {
   if (/^(rect|ell|dia)$/.test(tool) && !rz) { e.preventDefault(); bdSnap(); const sh = { id: uid(), t: tool, x: Math.round(wx), y: Math.round(wy), w: 1, h: 1, c: BD.color }; S.board.shapes.push(sh); bd.querySelector('.bd-world').insertAdjacentHTML('beforeend', bdShapeHTML(sh)); return start({ t: 'shape', sh }); }
   if (rz) { e.preventDefault(); const host = rz.parentElement, isF = host.classList.contains('bd-fr'), k = isF ? host.dataset.f : host.dataset.k; bdSnap(); return start({ t: 'rz', k, isF, host, w0: host.offsetWidth, h0: host.offsetHeight }); }
   if (lk) { e.preventDefault(); return bdSelect('l:' + lk.dataset.l); }
-  if (it) { e.preventDefault(); const k = it.dataset.k; if (k === 'new') return; bdSnap(); return start({ t: 'move', k, was: BD.sel === k }); }
+  if (it) { e.preventDefault(); const k = it.dataset.k; if (k === 'new') return; bdSnap(); return start({ t: 'move', k, was: BD.sel === k, own: bdOwn(k) }); }
   if (fh) { e.preventDefault(); const k = fh.parentElement.dataset.f; bdSnap(); bdSelect(null); return start({ t: 'frame', k, grp: bdContents(k) }); }
   e.preventDefault(); bdSelect(null); start({ t: 'pan', cx: BD.cam.x, cy: BD.cam.y });
 }
@@ -4578,13 +4685,13 @@ function bdMove(e) {
     case 'draw': { const p = BD.drawing.p; if (Math.hypot(wx - p[p.length - 2], wy - p[p.length - 1]) * z < 2.5) return; p.push(Math.round(wx), Math.round(wy)); return bdInk(); }
     case 'erase': { const l = o.last || [o.wx, o.wy], st = Math.max(1, Math.ceil(Math.hypot(wx - l[0], wy - l[1]) * z / 4)); for (let i = 1; i <= st; i++) bdErase(l[0] + (wx - l[0]) * i / st, l[1] + (wy - l[1]) * i / st); o.last = [wx, wy]; return; } // apaga no caminho todo, mesmo com o mouse rápido
     case 'shape': { const sh = o.sh; sh.x = Math.round(Math.min(o.wx, wx)); sh.y = Math.round(Math.min(o.wy, wy)); sh.w = Math.round(Math.abs(wx - o.wx)); sh.h = Math.round(Math.abs(wy - o.wy)); if (e.shiftKey) sh.w = sh.h = Math.max(sh.w, sh.h); const el = bd.querySelector(`.bd-it[data-k="s:${sh.id}"]`); if (el) Object.assign(el.style, { left: sh.x + 'px', top: sh.y + 'px', width: sh.w + 'px', height: sh.h + 'px' }); return; }
-    case 'move': { if (!o.r0) { o.r0 = { ...BD.R[o.k] }; const el = bd.querySelector(`.bd-it[data-k="${o.k}"]`); if (el) el.classList.add('drag'); } bdPlace(o.k, o.r0.x + wdx, o.r0.y + wdy); bdLinks(); return; }
+    case 'move': { if (!o.r0) { o.r0 = { ...BD.R[o.k] }; const el = bd.querySelector(`.bd-it[data-k="${o.k}"]`); if (el) el.classList.add('drag'); } bdPlace(o.k, o.r0.x + wdx, o.r0.y + wdy); o.fit = bdFrames(o.k, o.own); bdApplyFit(o.fit); bdOverlaps(); if (B.strokes.some(x => x.on === o.k)) bdInk(); bdLinks(); return; }
     case 'frame': {
       if (!o.k0) o.k0 = { f: o.grp.frames.map(k => [k, { ...B.frames[k] }]), i: o.grp.items.map(k => [k, { ...BD.R[k] }]), st: o.grp.strokes.map(s => [s, s.p.slice()]) };
       for (const [k, r] of o.k0.f) { const F = B.frames[k]; if (!F) continue; F.x = Math.round(r.x + wdx); F.y = Math.round(r.y + wdy); BD.F[k] = { ...BD.F[k], x: F.x, y: F.y }; const el = bd.querySelector(`.bd-fr[data-f="${k}"]`); if (el) { el.style.left = F.x + 'px'; el.style.top = F.y + 'px'; } }
       for (const [k, r] of o.k0.i) bdPlace(k, r.x + wdx, r.y + wdy);
       for (const [s, p0] of o.k0.st) for (let i = 0; i < p0.length; i += 2) { s.p[i] = Math.round(p0[i] + wdx); s.p[i + 1] = Math.round(p0[i + 1] + wdy); }
-      if (o.k0.st.length) bdInk(); return bdLinks();
+      bdApplyFit(bdFrames()); bdInk(); bdOverlaps(); return bdLinks();
     }
     case 'rz': {
       const el = o.host, w = Math.round(Math.max(o.isF ? 240 : 110, o.w0 + wdx)), h = Math.round(Math.max(o.isF ? 120 : 46, o.h0 + wdy));
@@ -4594,18 +4701,22 @@ function bdMove(e) {
         F.w = Math.max(w, o.min.w); el.style.width = F.w + 'px'; if (!el.classList.contains('wid')) { F.h = Math.max(h, o.min.h); el.style.height = F.h + 'px'; }
       } else if (o.k.startsWith('s:')) { const sh = B.shapes.find(s => 's:' + s.id === o.k); if (sh) { sh.w = w; sh.h = h; el.style.width = w + 'px'; el.style.height = h + 'px'; } }
       else { o.res = { w, h }; el.style.width = w + 'px'; el.style.minHeight = h + 'px'; }
-      BD.R[o.k] = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; bdLinks(); return bdFloat();
+      BD.R[o.k] = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; if (!o.isF) { bdApplyFit(bdFrames()); bdOverlaps(); } bdLinks(); return bdFloat();
     }
   }
 }
 function bdUp(e) {
   const o = BD.op; if (!o || e.pointerId !== o.id) return; BD.op = null; const bd = bdEl(); if (bd) bd.classList.remove('panning'); const B = S.board;
-  if (o.t === 'draw') { const s = BD.drawing; BD.drawing = null; if (s && s.p.length >= 2) { B.strokes.push(s); save(); } bdInk(); }
+  if (o.t === 'draw') { const s = BD.drawing; BD.drawing = null; if (s && s.p.length >= 2) { bdAttach(s); B.strokes.push(s); save(); } bdInk(); }
   else if (o.t === 'erase') { if (o.erased) save(); }
   else if (o.t === 'shape') { const sh = o.sh; if (!o.moved || sh.w < 14 || sh.h < 14) Object.assign(sh, { w: 180, h: 110, x: Math.round(o.wx - 90), y: Math.round(o.wy - 55) }); BD.tool = 'sel'; BD.sel = 's:' + sh.id; save(); boardRender(); }
   else if (o.t === 'move') {
     if (!o.moved) { if (o.was) { clearTimeout(BD.editT); BD.editT = setTimeout(() => bdEditStart(o.k), 260); } else bdSelect(o.k); }
-    else { bdCommitPos(o.k); BD.sel = o.k; const busy = bdDrop(o.k); save(); if (!busy) boardRender(); }
+    else {
+      if (o.k.startsWith('pit:')) { const r = BD.R[o.k], at = r && bdCatAt(r.x + r.w / 2, r.y + r.h / 2); if (!at || !at.f || !at.f.skill) { bdPlace(o.k, o.r0.x, o.r0.y); o.fit = null; toast('O post-it fica dentro de uma habilidade'); } }
+      if (o.fit) for (const [k, R] of Object.entries(o.fit.out)) B.frames[k] = { ...R };
+      bdCommitPos(o.k); BD.sel = o.k; const busy = bdDrop(o.k); save(); if (!busy) boardRender();
+    }
   }
   else if (o.t === 'frame') { if (o.moved) { o.grp.items.forEach(k => bdCommitPos(k, true)); save(); } boardRender(); }
   else if (o.t === 'rz') { if (o.moved) { if (o.res) B.pos[o.k] = { ...(B.pos[o.k] || {}), w: o.res.w, h: o.res.h }; save(); } boardRender(); }
