@@ -655,7 +655,8 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .board.t-er{cursor:cell}
 #home .board.t-pen .bd-it,#home .board.t-hl .bd-it,#home .board.t-er .bd-it,#home .board.t-pen .bd-fh,#home .board.t-hl .bd-fh,#home .board.t-er .bd-fh{cursor:inherit}
 #home .board.linking .bd-it{cursor:copy}
-#home .bd-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#home .bd-world{position:absolute;left:0;top:0;transform-origin:0 0}
+#home .bd-world.mv{will-change:transform}
 #home .bd-fr{position:absolute;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--fc) 40%,transparent);background:color-mix(in srgb,var(--fc) 5%,var(--pp));border-radius:22px}
 #home .bd-fr.sub{border-style:dashed;border-radius:16px;background:color-mix(in srgb,var(--fc) 4%,var(--card))}
 #home .bd-fh{font-family:'Literata',Georgia,serif;font-size:30px;font-weight:600;color:var(--fc);padding:12px 22px 0;height:46px;box-sizing:border-box;cursor:grab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4466,7 +4467,9 @@ function bdLinks() {
 // ---------- câmera ----------
 function bdCam(c) {
   if (c) BD.cam = c; const bd = bdEl(); if (!bd || !BD.cam) return; const { x, y, z } = BD.cam;
-  bd.querySelector('.bd-world').style.transform = `translate(${x}px,${y}px) scale(${z})`;
+  // durante o movimento a camada fica "congelada" (rápido); parou, redesenha o texto nítido no zoom novo
+  const W = bd.querySelector('.bd-world'); W.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) scale(${z})`;
+  W.classList.add('mv'); clearTimeout(BD.crispT); BD.crispT = setTimeout(() => W.classList.remove('mv'), 140);
   bd.style.backgroundSize = `${24 * z}px ${24 * z}px`; bd.style.backgroundPosition = `${x}px ${y}px`;
   const zl = bd.querySelector('.bd-zl'); if (zl) zl.textContent = Math.round(z * 100) + '%';
   bdFloat(); clearTimeout(BD.camT); BD.camT = setTimeout(() => { try { localStorage.setItem('rede-board-cam', JSON.stringify(BD.cam)); } catch (e) {} }, 400);
