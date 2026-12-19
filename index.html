@@ -760,6 +760,22 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #dict .dkspin{width:38px;height:38px;margin:6px auto;border-radius:50%;border:4px solid var(--dl);border-top-color:#d64545;animation:dkSpin .8s linear infinite}
 @keyframes dkSpin{to{transform:rotate(360deg)}}
 #home .jrow .mic,#home .sheet .mic{font-size:15px}
+/* ---------- ilha no PC: troca entre Conexões e Diário ---------- */
+#island{position:fixed;left:50%;bottom:18px;z-index:50;display:none;align-items:center;padding:5px;border-radius:999px;background:#161412;box-shadow:0 12px 32px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.07);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;user-select:none;transform:translateX(-50%);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+body.desk.isl #island{display:flex}
+#island:hover{transform:translateX(-50%) scale(1.045)}
+#island.pop{animation:islPop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes islPop{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.1,.92)}100%{transform:translateX(-50%) scale(1)}}
+#island .pill{position:absolute;left:0;top:5px;bottom:5px;border-radius:999px;background:#f6f1e7;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .42s cubic-bezier(.3,1.25,.5,1),width .42s cubic-bezier(.3,1.25,.5,1)}
+#island button{position:relative;border:0;background:none;color:rgba(255,255,255,.6);font:600 14.5px/1 system-ui,-apple-system,'Segoe UI',sans-serif;padding:12px 22px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:color .25s}
+#island button b{font-size:16px;font-weight:400}
+#island button:not(.on):hover{color:#fff}
+#island button.on{color:#161412;cursor:default}
+body:not(.lite) #island{background:#2b2723;box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.1)}
+body:not(.lite) #island .pill{background:#ece6da}
+body:not(.lite) #island button.on{color:#1b1916}
+body.desk.isl #toast,body.desk.gnav.isl #toast{bottom:88px}
+@media (max-width:1200px){body.desk.gnav.isl #panel{bottom:80px}}
 </style>
 </head>
 <body>
@@ -2941,8 +2957,24 @@ function go(v, push = true) {
   if (push) history.pushState({ hv: v }, '');
   if (v.v === 'graph') { homeEl.classList.remove('on'); homeEl.classList.add('gm'); document.body.classList.add('gnav'); renderHome(); reheat(.3); }
   else { homeEl.classList.remove('gm'); document.body.classList.remove('gnav'); homeEl.classList.add('on'); select(null); closeMenu(); renderHome(); homeEl.scrollTop = 0; }
+  if (typeof islandSync === 'function') islandSync();
 }
 addEventListener('popstate', e => go((e.state && e.state.hv) || { v: 'home' }, false));
+// no PC, a ilha embaixo troca entre Conexões e Diário (no celular já tem as abas)
+const island = document.createElement('div'); island.id = 'island';
+island.innerHTML = `<i class="pill"></i><button data-v="graph" title="Conexões"><b>◎</b>Conexões</button><button data-v="diario" title="Diário"><b>☰</b>Diário</button>`;
+document.body.appendChild(island);
+island.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== HV.v) go({ v: b.dataset.v }); });
+function islandSync() {
+  const v = HV.v, on = isDesk() && (v === 'graph' || v === 'diario'), was = document.body.classList.contains('isl');
+  document.body.classList.toggle('isl', on); if (!on) { island.dataset.v = ''; return; }
+  let act = null; island.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === v); if (b.dataset.v === v) act = b; });
+  const p = island.querySelector('.pill'); if (!was) p.style.transition = 'none';
+  p.style.width = act.offsetWidth + 'px'; p.style.transform = `translateX(${act.offsetLeft}px)`;
+  if (!was) { void p.offsetWidth; p.style.transition = ''; }
+  else if (island.dataset.v && island.dataset.v !== v) { island.classList.remove('pop'); void island.offsetWidth; island.classList.add('pop'); }
+  island.dataset.v = v;
+}
 history.replaceState({ hv: HV }, '');
 const homeRefresh = () => { if (homeEl.classList.contains('on')) { const y = homeEl.scrollTop; renderHome(); homeEl.scrollTop = y; } };
 $('#top h1').innerHTML = '<i></i>‹ Ficha';
@@ -2961,7 +2993,7 @@ const deskMQ = matchMedia('(min-width:1000px)');
 const isDesk = () => deskMQ.matches;
 const applyDesk = () => document.body.classList.toggle('desk', isDesk());
 applyDesk();
-deskMQ.addEventListener('change', () => { applyDesk(); if (homeEl.classList.contains('on')) renderHome(); });
+deskMQ.addEventListener('change', () => { applyDesk(); if (homeEl.classList.contains('on')) renderHome(); islandSync(); });
 // caneta: cada traço passa 1 a 3 vezes, cada vez um pouco torto (geometria fixa por desenho, tremida muda por quadro)
 const SK = (() => {
   const mk = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
