@@ -1279,6 +1279,40 @@ function clusterOf(P, LS) {
   for (const l of LS) if (par.has(l.a) && par.has(l.b)) par.set(f(l.a), f(l.b));
   return new Map(P.map(p => [p.id, f(p.id)]));
 }
+// quem não é da ilha não fica dentro da volta dela: é empurrado pra fora (e a ilha cede um pouco).
+// Sem aplicar, só conta quantos intrusos tem (pra desembaraçar ao abrir a Rede).
+function groupKeepOut(m, P, RM, apply) {
+  const R = AURA_R, keepR = p => baseR(p) + (RM ? ringCount(p) * 4.6 : 0) + 24;
+  let cnt = 0;
+  for (const g of liveGroups()) {
+    if (g.min) continue; const ms = g.members.map(id => m.get(id)).filter(p => p && !hiddenNode(p)); if (ms.length < 2) continue;
+    const mem = new Set(ms.map(p => p.id)), h = hullOf(ms.map(p => [p.x, p.y])), n = h.length, pad = R + 80;
+    const x0 = Math.min(...h.map(q => q[0])) - pad, x1 = Math.max(...h.map(q => q[0])) + pad, y0 = Math.min(...h.map(q => q[1])) - pad, y1 = Math.max(...h.map(q => q[1])) + pad;
+    const cx = ms.reduce((a, q) => a + q.x, 0) / ms.length, cy = ms.reduce((a, q) => a + q.y, 0) / ms.length;
+    for (const p of P) {
+      if (mem.has(p.id) || p.center || p.fx || p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
+      let best = Infinity, qx = 0, qy = 0; // ponto mais perto da borda da envoltória
+      for (let i = 0; i < n; i++) {
+        const a = h[i], b = h[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+        const t = L2 ? clamp(((p.x - a[0]) * dx + (p.y - a[1]) * dy) / L2, 0, 1) : 0, ex = a[0] + t * dx, ey = a[1] + t * dy, d = Math.hypot(p.x - ex, p.y - ey);
+        if (d < best) { best = d; qx = ex; qy = ey; }
+      }
+      let inside = false;
+      if (n >= 3) { let pos = 0, neg = 0; for (let i = 0; i < n; i++) { const a = h[i], b = h[(i + 1) % n], c = (b[0] - a[0]) * (p.y - a[1]) - (b[1] - a[1]) * (p.x - a[0]); if (c > 0) pos++; else if (c < 0) neg++; } inside = !pos || !neg; }
+      const dist = inside ? -best : best, need = R + (apply ? keepR(p) : baseR(p)); if (dist >= need) continue; // pra contar, só quem está visivelmente dentro
+      cnt++; if (!apply) continue;
+      let ux, uy;
+      if (best > .5) { ux = (inside ? qx - p.x : p.x - qx) / best; uy = (inside ? qy - p.y : p.y - qy) / best; }
+      else { ux = p.x - cx; uy = p.y - cy; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; }
+      const f = Math.min((need - dist) * .2, 9);
+      p.vx += ux * f; p.vy += uy * f;
+      for (const q of ms) { q.vx -= ux * f * .35 / ms.length; q.vy -= uy * f * .35 / ms.length; }
+    }
+  }
+  return cnt;
+}
+// abriu a Rede com alguém dentro de uma ilha que não é dele: mexe mais forte até desembaraçar
+const untangle = () => { const n = groupKeepOut(M(), S.people.filter(p => !hiddenNode(p)), ringMode(), false); reheat(n ? .9 : .3); };
 function step() {
   calcMin();
   const P = S.people.filter(p => !hiddenNode(p)), LS = S.links.filter(l => !hiddenLink(l)), m = M();
@@ -1354,6 +1388,7 @@ function step() {
     const gx = ms.reduce((s, p) => s + p.x, 0) / ms.length, gy = ms.reduce((s, p) => s + p.y, 0) / ms.length;
     for (const p of ms) { p.vx += (gx - p.x) * .006; p.vy += (gy - p.y) * .006; }
   }
+  groupKeepOut(m, P, RM, true);
   const c = m.get(CENTER) || { x: 0, y: 0 };
   if (RM) {
     // cada grupinho é puxado pro meio como um bloco (não espreme o grupinho)
@@ -2955,7 +2990,7 @@ let HV = { v: 'home' }, sheet = null;
 function go(v, push = true) {
   HV = v; sheet = null;
   if (push) history.pushState({ hv: v }, '');
-  if (v.v === 'graph') { homeEl.classList.remove('on'); homeEl.classList.add('gm'); document.body.classList.add('gnav'); renderHome(); reheat(.3); }
+  if (v.v === 'graph') { homeEl.classList.remove('on'); homeEl.classList.add('gm'); document.body.classList.add('gnav'); renderHome(); untangle(); }
   else { homeEl.classList.remove('gm'); document.body.classList.remove('gnav'); homeEl.classList.add('on'); select(null); closeMenu(); renderHome(); homeEl.scrollTop = 0; }
   if (typeof islandSync === 'function') islandSync();
 }
