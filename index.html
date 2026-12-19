@@ -4073,17 +4073,24 @@ const aiKey = () => { try { return (localStorage.getItem(AIKEY) || '').trim(); }
 const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 const AI_MODELS = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'qwen/qwen3-32b', 'llama-3.1-8b-instant'];
 let DK = null;
+const DK_ANDROID = /Android/i.test(navigator.userAgent), DKSR = 'rede-dk-sr';
+// tela ligada enquanto o ditado está aberto (o Android desliga e corta o microfone)
+async function dkWake() { const D = DK; if (!D || D.wake || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return; try { D.wake = await navigator.wakeLock.request('screen'); D.wake.addEventListener('release', () => { if (DK === D) D.wake = null; }); if (DK !== D) D.wake.release(); } catch (e) {} }
+function dkSleep(D) { try { D && D.wake && D.wake.release(); } catch (e) {} if (D) D.wake = null; }
+document.addEventListener('visibilitychange', () => { if (DK && document.visibilityState === 'visible') dkWake(); });
 function dictate(done) {
   if (DK) return;
   const ov = document.createElement('div'); ov.id = 'dict'; if (homeEl.classList.contains('dark')) ov.classList.add('dark');
   document.body.appendChild(ov);
   DK = { ov, done, chunks: [], fin: '', live: '' };
   ov.addEventListener('click', dkClick);
-  dkStart();
+  dkWake(); dkStart();
 }
 async function dkStart() {
   const D = DK; if (!D) return;
-  D.mode = aiKey() ? 'ai' : SRec ? 'sr' : null; D.chunks = []; D.fin = ''; D.live = ''; D.blob = null; D.ended = false;
+  let srOk = false; try { srOk = localStorage.getItem(DKSR) === '1'; } catch (e) {}
+  // no celular o ditado do Chrome apita a cada pausa: sem chave, oferece gravar tudo de uma vez pela Groq
+  D.mode = aiKey() ? 'ai' : SRec && (!DK_ANDROID || srOk || D.useSr) ? 'sr' : null; D.chunks = []; D.fin = ''; D.live = ''; D.blob = null; D.ended = false;
   if (!D.mode) { D.state = 'setup'; D.keyOpen = true; return dkRender(); }
   D.state = 'rec'; D.t0 = Date.now(); dkRender();
   clearInterval(D.tick); D.tick = setInterval(dkTick, 120);
@@ -4101,7 +4108,7 @@ async function dkStart() {
       D.lvl = () => { an.getByteTimeDomainData(buf); let s = 0; for (const v of buf) s += (v - 128) ** 2; return Math.min(1, Math.sqrt(s / buf.length) / 28); };
     } catch (e) {}
   } else {
-    const sr = D.sr = new SRec(); sr.lang = 'pt-BR'; sr.continuous = !/Android/i.test(navigator.userAgent); // no Android o modo contínuo repete frases sr.interimResults = true;
+    const sr = D.sr = new SRec(); sr.lang = 'pt-BR'; sr.continuous = !DK_ANDROID; sr.interimResults = true; // no Android o modo contínuo repete frases
     sr.onresult = e => { let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) D.fin += r[0].transcript.trim() + ' '; else it += r[0].transcript; } D.live = it; dkLive(); };
     sr.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') dkErr('O navegador não deixou usar o microfone. Libere o microfone pra este site e tente de novo.'); };
     sr.onend = () => { if (DK === D && D.state === 'rec') { try { sr.start(); } catch (e) {} } else if (D.srEnd) D.srEnd(); }; // o Chrome para sozinho no silêncio: continua ouvindo
@@ -4169,7 +4176,7 @@ async function aiSummary(raw) {
 function dkFinish(raw, sum) { const d = DK.done; dkClose(); if (!raw) return toast('Não ouvi nada'); d({ text: sum || raw, raw, sum }); }
 function dkErr(msg) { const D = DK; if (!D) return; clearInterval(D.tick); try { D.stream && D.stream.getTracks().forEach(t => t.stop()); } catch (e) {} D.state = 'err'; D.msg = msg; dkRender(); }
 function dkClose() {
-  const D = DK; if (!D) return; DK = null; clearInterval(D.tick);
+  const D = DK; if (!D) return; DK = null; clearInterval(D.tick); dkSleep(D);
   try { D.sr && (D.sr.onend = null, D.sr.abort()); } catch (e) {}
   try { D.rec && D.rec.state !== 'inactive' && (D.rec.onstop = null, D.rec.stop()); } catch (e) {}
   try { D.stream && D.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { D.ac && D.ac.close(); } catch (e) {}
@@ -4177,13 +4184,14 @@ function dkClose() {
 }
 function dkRender() {
   const D = DK; if (!D) return; const s = D.state, k = aiKey();
-  const ai = s === 'busy' ? '' : k ? `<div class="dkai">Transcrição e resumo: Groq (grátis) ✓ · <a data-dk="key">trocar a chave</a></div>`
+  const ai = s === 'busy' || (s === 'setup' && SRec && DK_ANDROID) ? '' : k ? `<div class="dkai">Transcrição e resumo: Groq (grátis) ✓ · <a data-dk="key">trocar a chave</a></div>`
     : `<div class="dkai">${SRec ? 'Sem chave de IA: uso o ditado do próprio navegador e não faço resumo.' : 'Este navegador não tem ditado próprio: precisa da chave de IA (grátis).'} <a data-dk="key">Usar a IA grátis da Groq</a></div>`;
   const keyBox = D.keyOpen ? `<div class="dkai dkkey">1. Entre em <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> (grátis, dá pra entrar com o Google)<br>2. Clique em <b>Create API Key</b> e copie a chave<br>3. Cole aqui. Ela fica só neste aparelho.<input id="dkKey" type="password" placeholder="gsk_…" autocomplete="off" spellcheck="false"><div class="dkrow"><button class="save" data-dk="keysave">Salvar chave</button></div></div>` : '';
   let body;
   if (s === 'rec') body = `<div class="dkt">Pode falar…</div><button class="dkmic" data-dk="stop" title="Parar e anotar"><span></span></button><div class="dktime">0:00</div><div class="dklive">${esc((D.fin + D.live).trim())}</div><div class="dkrow"><button data-dk="cancel">Cancelar</button><button class="save" data-dk="stop">■ Parar e anotar</button></div>`;
   else if (s === 'busy') body = `<div class="dkt">${esc(D.msg || '')}</div><div class="dkspin"></div><div class="dkrow"><button data-dk="cancel">Cancelar</button></div>`;
   else if (s === 'err') body = `<div class="dkt">Ops</div><div class="dkmsg">${esc(D.msg || '')}</div><div class="dkrow"><button data-dk="cancel">Fechar</button>${D.blob && aiKey() ? '<button class="save" data-dk="retry">Tentar de novo</button>' : '<button class="save" data-dk="again">Gravar de novo</button>'}</div>`;
+  else if (SRec && DK_ANDROID) body = `<div class="dkt">Ditado</div><div class="dkmsg">No celular o ditado do Chrome apita toda vez que você pausa. Com a chave grátis da Groq eu gravo tudo de uma vez, em silêncio, e transcrevo no fim.</div><div class="dkrow"><button data-dk="cancel">Fechar</button><button data-dk="sr">Usar o do Chrome mesmo</button></div>`;
   else body = `<div class="dkt">Ditado</div><div class="dkrow"><button data-dk="cancel">Fechar</button></div>`;
   D.ov.innerHTML = `<div class="dkc">${body}${ai}${keyBox}</div>`;
 }
@@ -4193,6 +4201,7 @@ function dkClick(e) {
   if (a === 'cancel') return dkClose();
   if (a === 'retry') return dkSend();
   if (a === 'again') return dkStart();
+  if (a === 'sr') { try { localStorage.setItem(DKSR, '1'); } catch (er) {} DK.useSr = true; DK.keyOpen = false; return dkStart(); }
   if (a === 'key') { DK.keyOpen = !DK.keyOpen; dkRender(); const i = DK.ov.querySelector('#dkKey'); if (i) i.focus(); return; }
   if (a === 'keysave') {
     const v = (DK.ov.querySelector('#dkKey') || {}).value || ''; if (!v.trim()) return;
