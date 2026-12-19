@@ -3277,29 +3277,37 @@ function viewScene() {
     <foreignObject class="scnote-fo" x="530" y="18" width="540" height="250"><div xmlns="http://www.w3.org/1999/xhtml" class="scnote"></div></foreignObject></svg>
     <div class="scn-ui"><span>${esc(me ? me.name : 'Você')} · nível ${Math.floor(totalLevel())}</span>${syncBtn()}<button class="theme" data-h="theme" title="Tema: ${themeLabel()}">${themeIcon()}</button></div></div>`;
 }
-// de vez em quando uma anotação aleatória (solta ou de alguém) aparece no alto da árvore
-let scnNoteHide = 0, scnNoteCur = null, scnNoteHeld = 0;
-function scnNoteShow(ms) { const el = homeEl.querySelector('#scn .scnote'); if (!el) return; requestAnimationFrame(() => el.classList.add('on')); clearTimeout(scnNoteHide); scnNoteHide = setTimeout(() => { el.classList.remove('on'); const c = el.querySelector('.nc'); if (c) c.classList.remove('hold'); }, ms); }
-function scnNoteTick() {
-  const el = homeEl.querySelector('#scn .scnote'); if (!el || document.hidden || Date.now() < scnNoteHeld) return;
+// sempre tem uma anotação aleatória (solta, de alguém ou post-it) no alto da árvore; troca de tempos em tempos
+const SCN_NOTE_MS = 22000;
+let scnNoteSwap = 0, scnNoteCur = null, scnNoteHeld = 0, scnNoteNext = 0;
+function scnNoteShow(ms) { const el = homeEl.querySelector('#scn .scnote'); if (!el) return; requestAnimationFrame(() => el.classList.add('on')); scnNoteNext = Date.now() + ms; }
+function scnNoteTick(now) {
+  const el = homeEl.querySelector('#scn .scnote'); if (!el || (!now && (document.hidden || Date.now() < scnNoteHeld))) return;
   const pool = [...(S.journal || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), id: n.id })),
     ...S.people.filter(p => !p.center).flatMap(p => (p.notes || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), p: p.name, id: n.id }))),
     ...S.areas.flatMap(a => a.skills.flatMap(k => [...(k.dos || []).map(d => ({ t: d.t, sk: k.name, good: true, pit: d.id })), ...(k.donts || []).map(d => ({ t: d.t, sk: k.name, good: false, pit: d.id }))])).filter(x => x.t && x.t.trim())];
   if (!pool.length) return;
-  const x = scnNoteCur = pool[Math.floor(Math.random() * pool.length)], t = x.t.length > 230 ? x.t.slice(0, 227).trim() + '…' : x.t, tag = x.p || x.sk;
-  el.innerHTML = `<div class="nc${x.pit ? (x.good ? ' good' : ' bad') : ''}" title="Toque: abrir no diário · segure: fica mais tempo">${tag ? `<b>${esc(tag)}</b>` : ''}<div class="tx">${esc(t)}</div></div>`;
-  scnNoteShow(14000);
+  const prev = scnNoteCur, rest = pool.length > 1 && prev ? pool.filter(x => (x.id || x.pit) !== (prev.id || prev.pit)) : pool;
+  const x = rest[Math.floor(Math.random() * rest.length)];
+  const put = () => { scnNoteCur = x; const t = x.t.length > 230 ? x.t.slice(0, 227).trim() + '…' : x.t, tag = x.p || x.sk;
+    el.innerHTML = `<div class="nc${x.pit ? (x.good ? ' good' : ' bad') : ''}" title="Toque: abrir no diário · segure: fica mais tempo">${tag ? `<b>${esc(tag)}</b>` : ''}<div class="tx">${esc(t)}</div></div>`;
+    scnNoteShow(SCN_NOTE_MS); };
+  clearTimeout(scnNoteSwap); scnNoteNext = Date.now() + SCN_NOTE_MS;
+  if (!now && el.classList.contains('on') && el.firstElementChild) { el.classList.remove('on'); scnNoteSwap = setTimeout(() => { if (el.isConnected) put(); }, 1200); } // some devagar e a próxima aparece
+  else put();
 }
 // tocar e soltar abre a anotação no diário; segurar deixa ela mais tempo na tela pra dar de ler
 homeEl.addEventListener('pointerdown', e => {
   const c = e.target.closest('#scn .scnote.on .nc'); if (!c || e.button) return; e.preventDefault();
-  let held = false; const t = setTimeout(() => { held = true; c.classList.add('hold'); scnNoteHeld = Date.now() + 45000; scnNoteShow(45000); }, 380);
+  let held = false; const t = setTimeout(() => { held = true; c.classList.add('hold'); scnNoteHeld = Date.now() + 45000; scnNoteNext = scnNoteHeld; }, 380);
   const up = () => { clearTimeout(t); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     if (held || !scnNoteCur) return; const x = scnNoteCur; scnNoteHeld = 0;
     go(x.pit ? { v: 'diario', pitFocus: x.pit } : { v: 'diario', jFocus: x.id }); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
-setTimeout(scnNoteTick, 5000); setInterval(scnNoteTick, 45000);
+// a tela inicial acabou de aparecer (ou foi redesenhada): já mostra uma na hora; depois troca sozinha
+setInterval(() => { const el = homeEl.querySelector('#scn .scnote'); if (!el) return;
+  if (!el.firstElementChild) scnNoteTick(true); else if (Date.now() >= scnNoteNext) scnNoteTick(); }, 300);
 // traço "fervendo" como desenho animado (3 quadros) e troca de pose do bonequinho
 const scnCalm = matchMedia('(prefers-reduced-motion: reduce)');
 setInterval(() => {
