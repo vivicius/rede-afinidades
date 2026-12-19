@@ -648,6 +648,118 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
   #home .fab{right:16px}
   #home .sheet{border-radius:16px 16px 0 0}
 }
+/* ---------- Diário no PC: quadro livre ---------- */
+#home .board{position:absolute;inset:0;overflow:hidden;touch-action:none;background-color:var(--pp);background-image:radial-gradient(circle,color-mix(in srgb,var(--mut) 38%,transparent) 1.1px,transparent 1.3px);cursor:default}
+#home .board.panning,#home .board.panning *{cursor:grabbing!important}
+#home .board.t-txt{cursor:text}#home .board.t-pen,#home .board.t-hl,#home .board.t-rect,#home .board.t-ell,#home .board.t-dia{cursor:crosshair}
+#home .board.t-er{cursor:cell}
+#home .board.t-pen .bd-it,#home .board.t-hl .bd-it,#home .board.t-er .bd-it,#home .board.t-pen .bd-fh,#home .board.t-hl .bd-fh,#home .board.t-er .bd-fh{cursor:inherit}
+#home .board.linking .bd-it{cursor:copy}
+#home .bd-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#home .bd-fr{position:absolute;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--fc) 40%,transparent);background:color-mix(in srgb,var(--fc) 5%,var(--pp));border-radius:22px}
+#home .bd-fr.sub{border-style:dashed;border-radius:16px;background:color-mix(in srgb,var(--fc) 4%,var(--card))}
+#home .bd-fh{font-family:'Literata',Georgia,serif;font-size:30px;font-weight:600;color:var(--fc);padding:12px 22px 0;height:46px;box-sizing:border-box;cursor:grab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .bd-fr.sub>.bd-fh{font-size:18px;padding:10px 18px 0;height:32px}
+#home .bd-fh small{font-family:system-ui,sans-serif;font-size:.5em;font-weight:500;color:var(--mut);margin-left:10px}
+#home .bd-wbody{padding:4px 22px 22px;cursor:auto}
+#home .bd-wbody .nbpx{margin:0}
+#home .bd-it{position:absolute;box-sizing:border-box}
+#home .bd-card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:9px 13px 12px;box-shadow:0 2px 6px rgba(43,39,34,.07);cursor:grab}
+#home .bd-hd{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin-bottom:4px;min-height:18px;flex-wrap:wrap}
+#home .bd-who{background:color-mix(in srgb,#d4537e 13%,transparent);color:#b23d68;border-radius:10px;padding:1px 9px;font-weight:600;font-size:12px}
+#home.dark .bd-who{color:#f08db0}
+#home .bd-dt{margin-left:auto}
+#home .bd-sw{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+#home .bd-sw b{font-weight:500;padding:0 7px;cursor:pointer}#home .bd-sw b.on{background:var(--ink);color:var(--pp)}
+#home .bd-txt{font-family:'Literata',Georgia,serif;font-size:15.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;min-height:1.5em}
+#home .bd-txt[contenteditable=true]{user-select:text;-webkit-user-select:text;cursor:text}
+#home .bd-txt[contenteditable=true]:empty::before{content:'escreva aqui…';color:var(--mut)}
+#home .bd-pit{border-radius:4px;padding:14px 14px 16px;box-shadow:0 3px 8px rgba(43,39,34,.12);cursor:grab}
+#home .bd-pit.ok{background:#dcf2e2;color:#1f4d2e}#home .bd-pit.no{background:#fbe0de;color:#6b2420}
+#home.dark .bd-pit.ok{background:#25402e;color:#cdebd6}#home.dark .bd-pit.no{background:#4a2725;color:#f3d0cc}
+#home .bd-pit .bd-txt{font-family:system-ui,sans-serif;font-size:14.5px;font-weight:500}
+#home .bd-shape{border:2.5px solid var(--sc);background:color-mix(in srgb,var(--sc) 7%,transparent);display:flex;align-items:center;justify-content:center;padding:12px;cursor:grab}
+#home .bd-shape.rect{border-radius:8px}#home .bd-shape.ell{border-radius:50%}
+#home .bd-shape.dia{border:0;background:none}
+#home .bd-shape svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#home .bd-shape polygon{fill:color-mix(in srgb,var(--sc) 7%,transparent);stroke:var(--sc);stroke-width:2.5px;vector-effect:non-scaling-stroke}
+#home .bd-shape .bd-txt{position:relative;text-align:center;color:var(--sc);font-weight:600;max-width:100%}
+#home .bd-it.sel{outline:2px solid #3a7bd5;outline-offset:3px;z-index:99990!important}
+#home .bd-ink{z-index:100000}
+#home .bd-it.drag{box-shadow:0 14px 30px rgba(43,39,34,.22);z-index:99999!important;opacity:.93}
+#home .bd-it.flash{animation:bdFlash 2.2s ease}
+@keyframes bdFlash{0%,40%{outline:4px solid #e0a72c;outline-offset:6px}100%{outline:2px solid transparent;outline-offset:3px}}
+#home .rz{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;cursor:nwse-resize;opacity:0;transition:opacity .15s}
+#home .rz::after{content:'';position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);border-radius:0 0 3px 0}
+#home .bd-it:hover>.rz,#home .bd-it.sel>.rz,#home .bd-fr:hover>.rz{opacity:1}
+#home .bd-svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#home .bd-lk{fill:none;stroke:var(--mut);stroke-width:2.2px;opacity:.75;stroke-linecap:round}
+#home .bd-lk.sel{stroke:#3a7bd5;opacity:1;stroke-width:3px}
+#home .bd-lk.tmp{stroke-dasharray:6 6}
+#home .bd-lkh{fill:none;stroke:transparent;stroke-width:16px;pointer-events:stroke;cursor:pointer}
+#home .bd-ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#home .bd-ink path.hl{opacity:.42;mix-blend-mode:multiply;stroke-linecap:square}
+#home.dark .bd-ink path.hl{mix-blend-mode:screen;opacity:.35}
+#home .bd-top{position:absolute;top:12px;left:56px;right:14px;display:flex;gap:10px;align-items:center;pointer-events:none;z-index:6}
+#home .bd-top>*{pointer-events:auto}
+#home .bd-sp{flex:1;pointer-events:none}
+#home .bd-pill{display:flex;align-items:center;gap:2px;padding:4px;background:var(--card);border:1px solid var(--ln);border-radius:13px;box-shadow:0 3px 12px rgba(43,39,34,.1)}
+#home .bd-pill button{border:0;background:none;color:var(--ink);min-width:34px;height:34px;border-radius:9px;font-size:15px;padding:0 9px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+#home .bd-pill button:hover{background:var(--pp2)}
+#home .bd-pill button.on{background:var(--ink);color:var(--pp)}
+#home .bd-pill button.sw{min-width:0;width:20px;height:20px;padding:0;margin:0 4px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--ln)}
+#home .bd-pill button.sw.on{box-shadow:0 0 0 2.5px var(--ink)}
+#home .bd-pill button.sw.mk{border-radius:4px}
+#home .bd-pill .sep{width:1px;height:22px;background:var(--ln);margin:0 4px}
+#home .bd-title{font-family:'Literata',Georgia,serif;font-size:19px;padding:0 12px 0 2px}
+#home .bd-zoom{position:absolute;left:56px;bottom:16px;z-index:6}
+#home .bd-zl{min-width:48px;text-align:center;font-size:13px;color:var(--mut)}
+#home .bd-mic{position:absolute;right:24px;bottom:24px;z-index:6;width:62px;height:62px;border-radius:50%;border:0;background:#d64545;color:#fff;font-size:27px;cursor:pointer;box-shadow:0 8px 22px rgba(214,69,69,.38);transition:transform .15s}
+#home .bd-mic:hover{transform:scale(1.07)}
+#home .bd-fmt,#home .bd-mini{position:absolute;z-index:8;display:none}
+#home .bd-fmt.on,#home .bd-mini.on{display:flex}
+#home .bd-hint{position:absolute;top:68px;left:50%;transform:translateX(-50%);z-index:7;background:var(--ink);color:var(--pp);font-size:13.5px;padding:8px 16px;border-radius:20px;display:none;pointer-events:none}
+#home .bd-hint.on{display:block}
+#home .bd-toc{position:absolute;left:0;top:0;bottom:0;width:42px;z-index:9}
+#home .bd-toc::before{content:'☰  sumário';position:absolute;left:0;top:50%;width:34px;padding:12px 0;transform:translateY(-50%);writing-mode:vertical-rl;text-orientation:mixed;font-size:12.5px;letter-spacing:.5px;color:var(--mut);background:var(--card);border:1px solid var(--ln);border-left:0;border-radius:0 12px 12px 0;box-shadow:0 3px 12px rgba(43,39,34,.1);display:flex;align-items:center;justify-content:center}
+#home .bd-toc .in{position:absolute;left:0;top:0;bottom:0;width:290px;box-sizing:border-box;padding:66px 10px 20px;background:var(--card);border-right:1px solid var(--ln);box-shadow:8px 0 30px rgba(43,39,34,.14);overflow-y:auto;transform:translateX(-102%);transition:transform .18s ease .08s}
+#home .bd-toc:hover .in{transform:none;transition-delay:0s}
+#home .bd-toc .hd{font-family:'Literata',Georgia,serif;font-size:20px;padding:0 8px 8px}
+#home .bd-toc a{display:flex;align-items:center;gap:9px;padding:6px 9px;border-radius:8px;cursor:pointer;font-size:14.5px;color:var(--ink);text-decoration:none}
+#home .bd-toc a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#home .bd-toc a:hover{background:var(--pp2)}
+#home .bd-toc a.s{padding-left:28px;font-size:13.5px;color:var(--mut)}
+#home .bd-toc a i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--tc)}
+#home .bd-toc a.s i{width:6px;height:6px;opacity:.7}
+#home .bd-toc a small{margin-left:auto;color:var(--mut);font-size:12px}
+#home .bd-pick{position:absolute;z-index:9;width:260px;background:var(--card);border:1px solid var(--ln);border-radius:14px;box-shadow:0 10px 30px rgba(43,39,34,.2);padding:12px}
+#home .bd-pick input{width:100%;box-sizing:border-box;padding:7px 9px}
+#home .bd-pick .ls{max-height:260px;overflow-y:auto;margin-top:6px}
+#home .bd-pick .ls a{display:block;padding:6px 8px;border-radius:7px;cursor:pointer}
+#home .bd-pick .ls a:hover,#home .bd-pick .ls a:first-child{background:var(--pp2)}
+/* ---------- ditado ---------- */
+#dict{position:fixed;inset:0;z-index:10000;background:rgba(30,27,23,.45);display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;--dc:#fffdf8;--dt:#2b2722;--dm:#8a8173;--dl:#e4dccd}
+#dict.dark{--dc:#26231f;--dt:#ece6da;--dm:#a39a8b;--dl:#3a352f}
+#dict .dkc{background:var(--dc);color:var(--dt);border-radius:20px;padding:24px 22px 18px;width:min(440px,92vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#dict .dkt{font-family:'Literata',Georgia,serif;font-size:21px;margin-bottom:16px}
+#dict .dkmic{--lv:.15;width:96px;height:96px;border-radius:50%;border:0;background:#d64545;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 calc(6px + var(--lv) * 30px) rgba(214,69,69,.2);transition:box-shadow .12s}
+#dict .dkmic span{width:28px;height:28px;border-radius:6px;background:#fff}
+#dict .dktime{margin-top:14px;font-size:15px;color:var(--dm);font-variant-numeric:tabular-nums}
+#dict .dklive{margin:10px 0 0;max-height:150px;overflow-y:auto;text-align:left;font-family:'Literata',Georgia,serif;font-size:15px;line-height:1.5;color:var(--dt);white-space:pre-wrap}
+#dict .dklive:empty{display:none}
+#dict .dkmsg{font-size:15px;line-height:1.5;margin-bottom:4px}
+#dict .dkrow{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+#dict button{font:inherit;font-size:15px;border:1px solid var(--dl);background:none;color:var(--dt);padding:10px 18px;border-radius:22px;cursor:pointer}
+#dict button.save{background:var(--dt);color:var(--dc);border-color:var(--dt);font-weight:600}
+#dict .dkmic{padding:0;border:0}
+#dict .dkai{margin-top:16px;font-size:12.5px;line-height:1.5;color:var(--dm)}
+#dict .dkai a{color:#3a7bd5;text-decoration:underline;cursor:pointer}
+#dict .dkkey{text-align:left;background:color-mix(in srgb,var(--dt) 5%,transparent);border-radius:12px;padding:12px 14px;color:var(--dt);font-size:13.5px}
+#dict .dkkey input{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--dl);background:var(--dc);color:var(--dt);font:inherit}
+#dict .dkkey .dkrow{justify-content:flex-end;margin-top:10px}
+#dict .dkspin{width:38px;height:38px;margin:6px auto;border-radius:50%;border:4px solid var(--dl);border-top-color:#d64545;animation:dkSpin .8s linear infinite}
+@keyframes dkSpin{to{transform:rotate(360deg)}}
+#home .jrow .mic,#home .sheet .mic{font-size:15px}
 </style>
 </head>
 <body>
@@ -774,6 +886,11 @@ function fixup() {
   delete S.sugMine; delete S.sugHidden; delete S.sugCfg; delete S.sugEdit;
   S.sideFold = S.sideFold || {};
   S.sideOrder = S.sideOrder || [];
+  // quadro do diário no PC: posição de cada caixinha, molduras, ligações, formas e desenhos
+  S.board = Object.assign({ pos: {}, frames: {}, links: [], shapes: [], strokes: [] }, S.board || {});
+  const nid = n => { if (n && !n.id) n.id = uid(); };
+  S.journal = S.journal || []; S.journal.forEach(nid);
+  (S.areas || []).forEach(a => (a.skills || []).forEach(k => { k.notes = k.notes || []; k.dos = k.dos || []; k.donts = k.donts || []; k.notes.forEach(nid); k.dos.forEach(nid); k.donts.forEach(nid); }));
   if (matchMedia("(max-width:700px)").matches) S.side = false; // no celular o Resumo começa fechado
   if (!S.pinFix1) { S.people.forEach(p => delete p.pin); S.pinFix1 = true; } // arrastar fixava sem querer: solta todo mundo uma vez
   S.groups.forEach(g => { g.members = g.members || []; g.removed = g.removed || []; g.manual = g.manual || []; });
@@ -783,7 +900,7 @@ function fixup() {
     S.v = 2;
   }
   S.people.forEach(p => {
-    p.tags = p.tags || []; p.notes = p.notes || [];
+    p.tags = p.tags || []; p.notes = p.notes || []; p.notes.forEach(nid);
     if (!isFinite(p.x)) { p.x = (Math.random() - .5) * 300; p.y = (Math.random() - .5) * 300; }
     p.vx = 0; p.vy = 0; p._v = 1; p._s = 1;
   });
@@ -3079,7 +3196,16 @@ setInterval(() => {
 
 /* ---------- telas ---------- */
 function renderHome() {
-  const v = HV.v;
+  const v = HV.v, onBoard = v === 'diario' && isDesk();
+  if (BD.edit && !onBoard) bdEditEnd(); // saiu do quadro escrevendo: guarda antes
+  if (onBoard) {
+    homeEl.dataset.sig = ''; sheet = null;
+    if (!bdEl()) { Object.assign(BD, { edit: null, op: null, pick: null, linkFrom: null, drawing: null, pending: false }); homeEl.innerHTML = viewBoard(); bindBoard(); }
+    boardRender(); loadArt(); if (!CULT) loadCultura();
+    const fk = HV.jFocus ? 'n:' + HV.jFocus : HV.pitFocus ? 'pit:' + HV.pitFocus : null; HV.jFocus = HV.pitFocus = null;
+    if (fk) bdFocus(fk);
+    return;
+  }
   if (v === 'home' && isDesk()) {
     const sig = JSON.stringify([reviewDue(), S.areas.map(a => [a.id, a.name, a.kind, areaLevel(a)]), THEME, (byId(CENTER) || {}).name, Math.floor(totalLevel())]);
     if (homeEl.querySelector('#scn') && homeEl.dataset.sig === sig) return;
@@ -3175,7 +3301,7 @@ function viewDiario() {
     <div class="jbox"><textarea id="hJTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(HV.jTxt || '')}</textarea>
       <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
         ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
-        <button class="save" data-h="jsave">Anotar</button></div></div>
+        <button class="mic" data-h="micj" title="Falar em vez de digitar">🎤</button><button class="save" data-h="jsave">Anotar</button></div></div>
     <div class="nb${wide ? ' wide' : ''}">
       <div class="bms"><div class="bmsin">${chs.map((c, i) => `<a class="bm" data-h="nbjump" data-i="${i}" style="--bc:${c.col}">${esc(c.title)}</a>`).join('')}</div></div>
       ${toc}${chs.map(sec).join('')}
@@ -3306,7 +3432,7 @@ function sheetHTML() {
   return `<div class="shade" data-h="closesheet"><div class="sheet" data-stop="1">
     <div class="serif" style="font-size:20px">Anotar</div>
     <textarea id="hSheetTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(sheet.text || '')}</textarea>
-    <div class="sm">sobre o quê?</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="sm" style="flex:1">sobre o quê? escolha e digite, ou</div><button class="mic save" data-h="micsheet" title="Falar em vez de digitar: transcreve e já anota">🎤 Ditar</button></div>
     <div class="pk"><span data-pk="solto" class="${on('')}">✎ Solto</span>${top.map(id => chip(all.find(x => x.k.id === id))).join('')}</div>
     <div class="sec" style="margin-top:14px">Habilidades</div>
     ${S.areas.filter(a => a.skills.length).map(a => `<div class="pk" style="margin-bottom:4px">${a.skills.filter(k => !top.includes(k.id)).map(k => chip({ a, k })).join('')}</div>`).join('')}
@@ -3627,7 +3753,7 @@ function editNote(id) {
   const r = noteRef(id); if (!r) return false;
   const v = prompt('Editar anotação (deixe vazio pra apagar):', r.n.text); if (v == null) return false;
   if (!v.trim()) return delNote(id);
-  r.n.text = v.trim(); save(); toast('✎ Anotação editada'); return true;
+  r.n.text = v.trim(); delete r.n.html; if (r.n.show && r.n[r.n.show] != null) r.n[r.n.show] = r.n.text; save(); toast('✎ Anotação editada'); return true;
 }
 function delNote(id) {
   const r = noteRef(id); if (!r || !confirm('Apagar esta anotação?')) return false;
@@ -3745,6 +3871,8 @@ ${fams}`, artGen(r).join(', '));
     case 'spoff': if (!confirm('Desconectar o Spotify neste aparelho? O histórico já guardado fica.')) return; SP = {}; spSave(); return homeRefresh();
     case 'anotar': sheet = { to: S.review.focus && skillById(S.review.focus)[1] ? 'k:' + S.review.focus : '', text: '' }; return renderHome();
     case 'closesheet': if (e.target !== t) return; sheet = null; return renderHome();
+    case 'micsheet': { const to = sheet ? sheet.to : ''; return dictate(r => { if (!micEntry(to, r)) return; if (!(sheet && (sheet.text || '').trim())) sheet = null; homeRefresh(); }); }
+    case 'micj': { const sl = $('#hJTo'), to = sl ? sl.value : ''; return dictate(r => { const n = micEntry(to, r); if (n) { HV.jFocus = n.id; homeRefresh(); } }); }
     case 'savesheet': {
       const txt = (sheet.text || '').trim(); if (!txt) { $('#hSheetTxt').focus(); return toast('Escreva a anotação'); }
       if (!addEntry(sheet.to, txt)) return; sheet = null; return homeRefresh();
@@ -3824,6 +3952,710 @@ addEventListener('keydown', e => {
   if (HV.v !== 'home' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) history.back();
 });
 new MutationObserver(() => { const h = $('#hSync'); if (h) { h.className = 'sync ' + $('#bSync').className; h.title = $('#bSync').title; } }).observe($('#bSync'), { attributes: true });
+
+/* ================= ditado: grava, transcreve e resume (Groq, grátis; sem chave usa o ditado do Chrome) ================= */
+const AIKEY = 'rede-groq-key', AIMODEL = 'rede-groq-model';
+const aiKey = () => { try { return (localStorage.getItem(AIKEY) || '').trim(); } catch (e) { return ''; } };
+const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const AI_MODELS = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'qwen/qwen3-32b', 'llama-3.1-8b-instant'];
+let DK = null;
+function dictate(done) {
+  if (DK) return;
+  const ov = document.createElement('div'); ov.id = 'dict'; if (homeEl.classList.contains('dark')) ov.classList.add('dark');
+  document.body.appendChild(ov);
+  DK = { ov, done, chunks: [], fin: '', live: '' };
+  ov.addEventListener('click', dkClick);
+  dkStart();
+}
+async function dkStart() {
+  const D = DK; if (!D) return;
+  D.mode = aiKey() ? 'ai' : SRec ? 'sr' : null; D.chunks = []; D.fin = ''; D.live = ''; D.blob = null; D.ended = false;
+  if (!D.mode) { D.state = 'setup'; D.keyOpen = true; return dkRender(); }
+  D.state = 'rec'; D.t0 = Date.now(); dkRender();
+  clearInterval(D.tick); D.tick = setInterval(dkTick, 120);
+  if (D.mode === 'ai') {
+    try { D.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { return dkErr(e.name === 'NotAllowedError' ? 'O navegador não deixou usar o microfone. Libere o microfone pra este site e tente de novo.' : 'Não consegui abrir o microfone (' + e.message + ').'); }
+    if (DK !== D || D.state !== 'rec') { D.stream.getTracks().forEach(t => t.stop()); return; }
+    const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+    D.rec = new MediaRecorder(D.stream, mt ? { mimeType: mt, audioBitsPerSecond: 32000 } : {});
+    D.rec.ondataavailable = e => { if (e.data && e.data.size) D.chunks.push(e.data); };
+    D.rec.start(1000);
+    try { // medidor de volume: a bolinha pulsa com a voz
+      const ac = D.ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 512;
+      ac.createMediaStreamSource(D.stream).connect(an); const buf = new Uint8Array(an.fftSize);
+      D.lvl = () => { an.getByteTimeDomainData(buf); let s = 0; for (const v of buf) s += (v - 128) ** 2; return Math.min(1, Math.sqrt(s / buf.length) / 28); };
+    } catch (e) {}
+  } else {
+    const sr = D.sr = new SRec(); sr.lang = 'pt-BR'; sr.continuous = !/Android/i.test(navigator.userAgent); // no Android o modo contínuo repete frases sr.interimResults = true;
+    sr.onresult = e => { let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) D.fin += r[0].transcript.trim() + ' '; else it += r[0].transcript; } D.live = it; dkLive(); };
+    sr.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') dkErr('O navegador não deixou usar o microfone. Libere o microfone pra este site e tente de novo.'); };
+    sr.onend = () => { if (DK === D && D.state === 'rec') { try { sr.start(); } catch (e) {} } else if (D.srEnd) D.srEnd(); }; // o Chrome para sozinho no silêncio: continua ouvindo
+    try { sr.start(); } catch (e) { dkErr('O ditado do navegador não abriu (' + e.message + ').'); }
+  }
+}
+function dkTick() {
+  const D = DK; if (!D || D.state !== 'rec') return;
+  const s = Math.floor((Date.now() - D.t0) / 1000), tm = D.ov.querySelector('.dktime'); if (tm) tm.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const m = D.ov.querySelector('.dkmic'); if (m) m.style.setProperty('--lv', D.lvl ? D.lvl().toFixed(2) : (D.live ? .5 : .15));
+  if (s >= 1200) dkStop(); // 20 minutos: fecha sozinho
+}
+function dkLive() { const el = DK && DK.ov.querySelector('.dklive'); if (el) { el.textContent = (DK.fin + DK.live).trim(); el.scrollTop = el.scrollHeight; } }
+function dkStop() {
+  const D = DK; if (!D || D.state !== 'rec') return;
+  clearInterval(D.tick); D.state = 'busy';
+  if (D.mode === 'sr') {
+    D.msg = 'terminando…'; dkRender();
+    D.srEnd = () => { if (D.ended || DK !== D) return; D.ended = true; dkFinish((D.fin + ' ' + D.live).replace(/\s+/g, ' ').trim(), null); };
+    try { D.sr.stop(); } catch (e) { D.srEnd(); } setTimeout(() => D.srEnd && D.srEnd(), 2500); return;
+  }
+  D.msg = 'transcrevendo…'; dkRender();
+  if (!D.rec) return dkErr('O microfone não chegou a abrir.');
+  D.rec.onstop = () => { D.stream.getTracks().forEach(t => t.stop()); try { D.ac && D.ac.close(); } catch (e) {} D.blob = new Blob(D.chunks, { type: D.rec.mimeType || 'audio/webm' }); dkSend(); };
+  D.rec.stop();
+}
+async function dkSend() {
+  const D = DK; if (!D || !D.blob) return; D.state = 'busy'; D.msg = 'transcrevendo…'; dkRender();
+  try {
+    const raw = await aiTranscribe(D.blob); if (DK !== D) return;
+    if (!raw) throw new Error('não entendi nada no áudio');
+    let sum = null;
+    if (raw.split(/\s+/).length > 25) { D.msg = 'resumindo os pontos principais…'; dkRender(); try { sum = await aiSummary(raw); } catch (e) { toast('Não consegui resumir (' + e.message + '), guardei o texto cru'); } }
+    if (DK === D) dkFinish(raw, sum);
+  } catch (e) { if (DK === D) dkErr('Não deu certo: ' + e.message + '.'); }
+}
+async function aiTranscribe(blob) {
+  const fd = new FormData(), ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+  fd.append('file', blob, 'ditado.' + ext); fd.append('model', 'whisper-large-v3-turbo'); fd.append('language', 'pt'); fd.append('response_format', 'json'); fd.append('temperature', '0');
+  const names = S.people.filter(p => !p.center).map(p => p.name).slice(0, 40).join(', ');
+  if (names) fd.append('prompt', 'Anotação pessoal falada em português do Brasil. Nomes que podem aparecer: ' + names + '.');
+  let r; try { r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + aiKey() }, body: fd }); } catch (e) { throw new Error('sem internet'); }
+  if (r.status === 401) throw new Error('a chave da Groq foi recusada (confira se colou ela inteira)');
+  if (r.status === 429) throw new Error('o limite grátis acabou por agora, tente daqui a pouco');
+  if (r.status === 413) throw new Error('o áudio ficou grande demais');
+  if (!r.ok) throw new Error('a Groq respondeu ' + r.status);
+  return ((await r.json()).text || '').trim();
+}
+async function aiSummary(raw) {
+  let saved = null; try { saved = localStorage.getItem(AIMODEL); } catch (e) {}
+  for (const model of [...new Set([saved, ...AI_MODELS].filter(Boolean))]) {
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { Authorization: 'Bearer ' + aiKey(), 'Content-Type': 'application/json' }, body: JSON.stringify({ model, temperature: .2, max_tokens: 900, messages: [
+      { role: 'system', content: 'Você recebe a transcrição de um ditado pessoal em português do Brasil. Escreva só os pontos principais, em tópicos curtos, um por linha, cada um começando com "• ". Use as palavras e a primeira pessoa de quem falou. Não invente nada, não opine, não julgue e não dê conselhos. Sem título e sem introdução.' },
+      { role: 'user', content: raw }] }) });
+    if (r.status === 401) throw new Error('chave recusada');
+    if (r.status === 429) throw new Error('limite grátis atingido');
+    if (r.status === 400 || r.status === 404) continue; // esse modelo saiu do ar: tenta o próximo
+    if (!r.ok) throw new Error('Groq ' + r.status);
+    const j = await r.json(), m = ((j.choices || [])[0] || {}).message || {};
+    const t = (m.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+    if (t) { try { localStorage.setItem(AIMODEL, model); } catch (e) {} return t; }
+  }
+  throw new Error('nenhum modelo respondeu');
+}
+function dkFinish(raw, sum) { const d = DK.done; dkClose(); if (!raw) return toast('Não ouvi nada'); d({ text: sum || raw, raw, sum }); }
+function dkErr(msg) { const D = DK; if (!D) return; clearInterval(D.tick); try { D.stream && D.stream.getTracks().forEach(t => t.stop()); } catch (e) {} D.state = 'err'; D.msg = msg; dkRender(); }
+function dkClose() {
+  const D = DK; if (!D) return; DK = null; clearInterval(D.tick);
+  try { D.sr && (D.sr.onend = null, D.sr.abort()); } catch (e) {}
+  try { D.rec && D.rec.state !== 'inactive' && (D.rec.onstop = null, D.rec.stop()); } catch (e) {}
+  try { D.stream && D.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { D.ac && D.ac.close(); } catch (e) {}
+  D.ov.remove();
+}
+function dkRender() {
+  const D = DK; if (!D) return; const s = D.state, k = aiKey();
+  const ai = s === 'busy' ? '' : k ? `<div class="dkai">Transcrição e resumo: Groq (grátis) ✓ · <a data-dk="key">trocar a chave</a></div>`
+    : `<div class="dkai">${SRec ? 'Sem chave de IA: uso o ditado do próprio navegador e não faço resumo.' : 'Este navegador não tem ditado próprio: precisa da chave de IA (grátis).'} <a data-dk="key">Usar a IA grátis da Groq</a></div>`;
+  const keyBox = D.keyOpen ? `<div class="dkai dkkey">1. Entre em <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> (grátis, dá pra entrar com o Google)<br>2. Clique em <b>Create API Key</b> e copie a chave<br>3. Cole aqui. Ela fica só neste aparelho.<input id="dkKey" type="password" placeholder="gsk_…" autocomplete="off" spellcheck="false"><div class="dkrow"><button class="save" data-dk="keysave">Salvar chave</button></div></div>` : '';
+  let body;
+  if (s === 'rec') body = `<div class="dkt">Pode falar…</div><button class="dkmic" data-dk="stop" title="Parar e anotar"><span></span></button><div class="dktime">0:00</div><div class="dklive">${esc((D.fin + D.live).trim())}</div><div class="dkrow"><button data-dk="cancel">Cancelar</button><button class="save" data-dk="stop">■ Parar e anotar</button></div>`;
+  else if (s === 'busy') body = `<div class="dkt">${esc(D.msg || '')}</div><div class="dkspin"></div><div class="dkrow"><button data-dk="cancel">Cancelar</button></div>`;
+  else if (s === 'err') body = `<div class="dkt">Ops</div><div class="dkmsg">${esc(D.msg || '')}</div><div class="dkrow"><button data-dk="cancel">Fechar</button>${D.blob && aiKey() ? '<button class="save" data-dk="retry">Tentar de novo</button>' : '<button class="save" data-dk="again">Gravar de novo</button>'}</div>`;
+  else body = `<div class="dkt">Ditado</div><div class="dkrow"><button data-dk="cancel">Fechar</button></div>`;
+  D.ov.innerHTML = `<div class="dkc">${body}${ai}${keyBox}</div>`;
+}
+function dkClick(e) {
+  const b = e.target.closest('[data-dk]'); if (!b || !DK) return; const a = b.dataset.dk;
+  if (a === 'stop') return dkStop();
+  if (a === 'cancel') return dkClose();
+  if (a === 'retry') return dkSend();
+  if (a === 'again') return dkStart();
+  if (a === 'key') { DK.keyOpen = !DK.keyOpen; dkRender(); const i = DK.ov.querySelector('#dkKey'); if (i) i.focus(); return; }
+  if (a === 'keysave') {
+    const v = (DK.ov.querySelector('#dkKey') || {}).value || ''; if (!v.trim()) return;
+    try { localStorage.setItem(AIKEY, v.trim()); } catch (er) {} DK.keyOpen = false; toast('🎤 Chave salva neste aparelho');
+    if (DK.state === 'setup' || (DK.state === 'err' && !DK.blob)) return dkStart();
+    return dkRender();
+  }
+}
+// anotação ditada: guarda o texto cru e o resumo, mostra o resumo
+function micEntry(to, r) {
+  const n = addEntry(to, r.text); if (!n) return null;
+  n.raw = r.raw; if (r.sum) { n.sum = r.sum; n.show = 'sum'; }
+  save(); return n;
+}
+
+/* ================= Diário no PC: quadro livre (tipo Miro) ================= */
+const BD = { cam: null, tool: 'sel', color: 'ink', sel: null, edit: null, linkFrom: null, op: null, undo: [], R: {}, F: {}, tree: null, pending: false, space: false, flash: null, mouse: { x: 0, y: 0 } };
+try { BD.cam = JSON.parse(localStorage.getItem('rede-board-cam')); } catch (e) {}
+const BD_C = { ink: 'var(--ink)', red: '#d64545', blue: '#3a7bd5', green: '#2e9b5e', purple: '#8b5cc7', orange: '#e08a2c' };
+const BD_HL = { ink: '#ffd400', red: '#ff7a7a', blue: '#6db4ff', green: '#6ee08a', purple: '#c49bff', orange: '#ffb15c' };
+const BD_MK = ['rgba(255,214,0,.5)', 'rgba(80,220,120,.45)', 'rgba(255,105,180,.4)', 'rgba(80,170,255,.42)'];
+const BD_TOOLS = [['sel', '↖', 'Selecionar e mover (V)'], ['txt', 'T', 'Nova caixinha de texto (T) · ou clique 2x no fundo'], ['pen', '✎', 'Caneta (P)'], ['hl', '🖍', 'Marca-texto (H)'], ['er', '⌫', 'Borracha (E)'], ['rect', '▢', 'Retângulo (R)'], ['ell', '◯', 'Círculo (O)'], ['dia', '◇', 'Losango (D)']];
+const BD_W = 250, BD_PW = 200, BD_G = 16, BD_P = 22, BD_TH = 58, BD_STH = 42;
+const bdEl = () => homeEl.querySelector('#board');
+const bdDate = ts => new Date(ts).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '');
+const bdIn = (r, F) => { const cx = r.x + r.w / 2, cy = r.y + r.h / 2; return cx >= F.x && cx <= F.x + F.w && cy >= F.y && cy <= F.y + F.h; };
+// só deixa passar formatação simples (negrito, itálico, cor, marca-texto)
+function bdClean(html) {
+  const t = document.createElement('template'); t.innerHTML = html || '';
+  const ok = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, DIV: 1, P: 1, SPAN: 1, FONT: 1 };
+  const walk = el => { for (const c of [...el.childNodes]) {
+    if (c.nodeType === 3) continue;
+    if (c.nodeType !== 1) { c.remove(); continue; }
+    if (!ok[c.tagName]) { if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|svg|SVG|MATH)$/.test(c.tagName)) c.remove(); else { walk(c); c.replaceWith(...c.childNodes); } continue; }
+    const col = c.style.color, bg = c.style.backgroundColor, fc = c.tagName === 'FONT' ? c.getAttribute('color') : '', fw = /bold|[6-9]00/.test(c.style.fontWeight), fs = c.style.fontStyle === 'italic';
+    for (const a of [...c.attributes]) c.removeAttribute(a.name);
+    let e2 = c; if (c.tagName === 'FONT') { e2 = document.createElement('span'); e2.append(...c.childNodes); c.replaceWith(e2); }
+    if (col || fc) e2.style.color = col || fc; if (bg) e2.style.backgroundColor = bg; if (fw) e2.style.fontWeight = '700'; if (fs) e2.style.fontStyle = 'italic';
+    walk(e2);
+  } };
+  walk(t.content); return t.innerHTML;
+}
+const bdRich = h => /<(b|strong|i|em|u)\b|style=/i.test(h || '');
+const bdShow = n => n.html ? bdClean(n.html) : esc(n.text || '');
+const bdTodos = () => `${S.todos.filter(t => !t.done).sort((a, b) => b.ts - a.ts).map(todoHome).join('') || '<div class="sm">nada pendente</div>'}<a class="pka ok" data-h="todoadd" style="display:inline-block;margin-top:10px">+ pendência</a>`;
+// os capítulos do caderno viram molduras; dentro delas, uma moldura menor por pessoa / habilidade
+function bdTree() {
+  const T = [], note = (n, x) => ({ key: 'n:' + n.id, kind: 'note', n, ...x }), byNew = (a, b) => b.ts - a.ts;
+  T.push({ key: 'g:solto', title: 'Soltas', col: '#8f8577', cat: '', cols: 3, items: [...S.journal].sort(byNew).map(n => note(n, {})) });
+  const prox = S.people.filter(p => !p.center && (afinidade(p) ?? 0) >= 7).sort((a, b) => afinidade(b) - afinidade(a));
+  if (prox.length) T.push({ key: 'g:prox', title: 'Pessoas próximas', col: '#e0457b', widget: () => nbProximas(prox, true), ww: 980 });
+  T.push({ key: 'g:todo', title: 'Checklist', col: '#d4537e', widget: bdTodos, ww: 400 });
+  const seen = new Set(), ps = [];
+  for (const g of liveGroups().filter(g => g.members.length).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))) for (const id of g.members) { const p = byId(id); if (p && !p.center && !seen.has(p.id)) { seen.add(p.id); ps.push(p); } }
+  S.people.forEach(p => { if (!p.center && !seen.has(p.id)) ps.push(p); });
+  T.push({ key: 'g:pessoas', title: 'Pessoas', col: '#d4537e', subs: ps.filter(p => (p.notes || []).length).map(p => ({ key: 'f:p:' + p.id, title: (p.emoji || '👤') + ' ' + p.name, cat: 'p:' + p.id, person: p, items: [...p.notes].sort(byNew).map(n => note(n, { person: p })) })) });
+  for (const a of S.areas) if (a.skills.length) T.push({ key: 'g:a:' + a.id, title: a.name, col: a.color, area: a, subs: a.skills.map(k => ({ key: 'f:k:' + k.id, title: k.name, cat: 'k:' + k.id, skill: k,
+    items: [...k.dos.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: true, skill: k })), ...k.donts.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: false, skill: k })), ...[...k.notes].sort(byNew).map(n => note(n, { skill: k }))] })) });
+  T.push({ key: 'g:cult', title: 'Filmes, séries e livros', col: '#c2702e', widget: cultHTML, ww: 760 });
+  T.forEach(g => (g.subs || []).forEach(s => { s.col = g.col; s.parent = g; }));
+  return T;
+}
+function bdFrameHTML(f, R, sub) {
+  R = R || { x: -99999, y: 0, w: f.widget ? f.ww : 300, h: 200 };
+  const n = f.items ? f.items.length : f.subs ? f.subs.reduce((m, s) => m + s.items.length, 0) : 0;
+  return `<div class="bd-fr${sub ? ' sub' : ''}${f.widget ? ' wid' : ''}" data-f="${f.key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;${f.widget ? '' : `height:${R.h}px;`}--fc:${f.col}"><div class="bd-fh">${esc(f.title)}${n ? `<small>${n}</small>` : ''}</div>${f.widget ? `<div class="bd-wbody">${f.widget()}</div>` : ''}<i class="rz"></i></div>`;
+}
+function bdItemHTML(it, P) {
+  P = P || { x: -99999, y: 0 };
+  const w = P.w || (it.kind === 'pit' ? BD_PW : BD_W), st = `left:${P.x}px;top:${P.y}px;width:${w}px${P.h ? `;min-height:${P.h}px` : ''}${P.z ? `;z-index:${P.z}` : ''}`;
+  const cls = `bd-it${BD.sel === it.key ? ' sel' : ''}${BD.flash === it.key ? ' flash' : ''}`;
+  if (it.kind === 'pit') return `<div class="${cls} bd-pit ${it.good ? 'ok' : 'no'}" data-k="${it.key}" style="${st}"><div class="bd-txt">${esc(it.d.t)}</div><i class="rz"></i></div>`;
+  const n = it.n, p = it.person;
+  const sw = n.raw && n.sum ? `<span class="bd-sw" title="Ver o resumo ou tudo o que foi falado"><b class="${n.show !== 'raw' ? 'on' : ''}" data-bd="show" data-v="sum">resumo</b><b class="${n.show === 'raw' ? 'on' : ''}" data-bd="show" data-v="raw">cru</b></span>` : '';
+  return `<div class="${cls} bd-card" data-k="${it.key}" style="${st}"><div class="bd-hd">${p ? `<span class="bd-who">${p.emoji || '👤'} ${esc(p.name)}</span>` : ''}${p ? nbVote({ n, person: p.id }) : ''}<span class="bd-dt">${n.raw ? '🎤 ' : ''}${bdDate(n.ts)}</span>${sw}</div><div class="bd-txt">${bdShow(n)}</div><i class="rz"></i></div>`;
+}
+function bdShapeHTML(s) {
+  return `<div class="bd-it bd-shape ${s.t}${BD.sel === 's:' + s.id ? ' sel' : ''}" data-k="s:${s.id}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;--sc:${BD_C[s.c] || 'var(--ink)'}">${s.t === 'dia' ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,1 99,50 50,99 1,50"/></svg>' : ''}<div class="bd-txt">${s.html ? bdClean(s.html) : ''}</div><i class="rz"></i></div>`;
+}
+function bdStrokeSVG(s) {
+  const p = s.p; if (!p || p.length < 2) return '';
+  let d = `M${p[0]} ${p[1]}`; if (p.length === 2) d += 'l.1 0';
+  for (let i = 2; i < p.length - 2; i += 2) d += `Q${p[i]} ${p[i + 1]} ${(p[i] + p[i + 2]) / 2} ${(p[i + 1] + p[i + 3]) / 2}`;
+  if (p.length > 2) d += `L${p[p.length - 2]} ${p[p.length - 1]}`;
+  return `<path class="${s.hl ? 'hl' : ''}" d="${d}" style="stroke:${s.hl ? BD_HL[s.c] || '#ffd400' : BD_C[s.c] || 'var(--ink)'};stroke-width:${s.w}"/>`;
+}
+const bdInk = () => { const s = bdEl() && bdEl().querySelector('.bd-ink'); if (s) s.innerHTML = S.board.strokes.map(bdStrokeSVG).join('') + (BD.drawing ? bdStrokeSVG(BD.drawing) : ''); };
+function viewBoard() {
+  return `<div class="board t-${BD.tool}" id="board"><div class="bd-world"></div>
+    <aside class="bd-toc"><div class="in"></div></aside>
+    <div class="bd-top">
+      <div class="bd-pill"><button data-h="back" title="Voltar (Esc)">‹</button><span class="bd-title">Diário</span></div>
+      <div class="bd-pill bd-tools"></div>
+      <div class="bd-pill bd-cols"></div>
+      <span class="bd-sp"></span>
+      <div class="bd-pill"><button data-bd="copy" title="Copiar tudo o que está anotado, pra colar numa conversa e organizar os pensamentos">📋 Copiar tudo</button>${syncBtn()}<button class="theme" data-h="theme" title="Tema">${themeIcon()}</button></div>
+    </div>
+    <div class="bd-pill bd-zoom"><button data-bd="zout" title="Afastar">−</button><span class="bd-zl">100%</span><button data-bd="zin" title="Aproximar">+</button><button data-bd="fit" title="Ver tudo">⤢</button></div>
+    <button class="bd-mic" data-bd="mic" title="Ditar uma anotação">🎤</button>
+    <div class="bd-pill bd-fmt"></div><div class="bd-pill bd-mini"></div><div class="bd-hint"></div></div>`;
+}
+function bdTools() {
+  const bd = bdEl(); if (!bd) return;
+  bd.className = 'board t-' + BD.tool + (BD.linkFrom ? ' linking' : '');
+  bd.querySelector('.bd-tools').innerHTML = BD_TOOLS.map(([k, ic, tt]) => `<button class="${BD.tool === k ? 'on' : ''}" data-bd="tool" data-v="${k}" title="${tt}">${ic}</button>`).join('');
+  bd.querySelector('.bd-cols').innerHTML = Object.entries(BD_C).map(([k, c]) => `<button class="sw${BD.color === k ? ' on' : ''}" data-bd="col" data-v="${k}" style="background:${c}" title="Cor da caneta e das formas"></button>`).join('');
+}
+const bdHint = m => { const h = bdEl() && bdEl().querySelector('.bd-hint'); if (h) { h.textContent = m || ''; h.classList.toggle('on', !!m); } };
+// ---------- desenha tudo; o que é novo ganha lugar dentro da moldura certa ----------
+function boardRender(force) {
+  const bd = bdEl(); if (!bd) return;
+  if (!force && (BD.edit || BD.op || BD.pick)) { BD.pending = true; return; }
+  BD.pending = false;
+  const firstCam = !BD.cam; if (firstCam) BD.cam = { x: 80, y: 90, z: .5 };
+  const T = BD.tree = bdTree(), B = S.board, W = bd.querySelector('.bd-world');
+  const all = []; T.forEach(g => { all.push({ f: g }); (g.subs || []).forEach(s => all.push({ f: s, sub: 1 })); });
+  const items = all.flatMap(x => x.f.items || []);
+  // limpa o que já não existe (anotação apagada em outro aparelho, por exemplo)
+  let ch = false; const live = new Set(items.map(i => i.key)), lf = new Set(all.map(x => x.f.key));
+  for (const k of Object.keys(B.pos)) if (!live.has(k)) { delete B.pos[k]; ch = true; }
+  for (const k of Object.keys(B.frames)) if (!lf.has(k)) { delete B.frames[k]; ch = true; }
+  const ends = new Set([...live, ...B.shapes.map(s => 's:' + s.id)]), nl = B.links.filter(l => ends.has(l.a) && ends.has(l.b)); if (nl.length !== B.links.length) { B.links = nl; ch = true; }
+  const draw = () => { W.innerHTML = all.map(x => bdFrameHTML(x.f, B.frames[x.f.key], x.sub)).join('') + B.shapes.map(bdShapeHTML).join('') + '<svg class="bd-svg bd-links"></svg>' + items.map(it => bdItemHTML(it, B.pos[it.key])).join('') + `<svg class="bd-svg bd-ink"></svg>`; bdInk(); };
+  draw();
+  const M = {}; W.querySelectorAll('.bd-it[data-k]').forEach(e => { M[e.dataset.k] = e.offsetHeight; }); W.querySelectorAll('.bd-fr.wid').forEach(e => { M[e.dataset.f] = e.offsetHeight; });
+  if (bdLayout(T, M)) { ch = true; draw(); }
+  bdMeasure();
+  if (bdGrow()) { ch = true; for (const x of all) { const R = B.frames[x.f.key], e = W.querySelector(`.bd-fr[data-f="${x.f.key}"]`); if (R && e) { e.style.left = R.x + 'px'; e.style.top = R.y + 'px'; e.style.width = R.w + 'px'; if (!x.f.widget) e.style.height = R.h + 'px'; } } bdMeasure(); }
+  if (ch) save();
+  bdLinks(); bdTools(); if (firstCam) bdFit(bdAll(), 30, false); else bdCam();
+  bd.querySelector('.bd-top .theme').innerHTML = themeIcon();
+  bd.querySelector('.bd-toc .in').innerHTML = `<div class="hd">Sumário</div><a data-bd="fit"><i style="--tc:var(--mut)"></i>Ver tudo</a>` + T.map(g => `<a data-bd="focus" data-f="${g.key}"><i style="--tc:${g.col}"></i><span>${esc(g.title)}</span><small>${g.items ? g.items.length || '' : g.subs ? g.subs.reduce((m, s) => m + s.items.length, 0) || '' : ''}</small></a>${(g.subs || []).map(s => `<a class="s" data-bd="focus" data-f="${s.key}"><i style="--tc:${g.col}"></i><span>${esc(s.title)}</span><small>${s.items.length || ''}</small></a>`).join('')}`).join('');
+}
+function bdMeasure() {
+  const W = bdEl().querySelector('.bd-world'); BD.R = {}; BD.F = {};
+  W.querySelectorAll('.bd-it[data-k]').forEach(e => { BD.R[e.dataset.k] = { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }; });
+  W.querySelectorAll('.bd-fr').forEach(e => { BD.F[e.dataset.f] = { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }; });
+}
+function bdLayout(T, M) {
+  const B = S.board; let ch = false;
+  const W_ = it => (B.pos[it.key] && B.pos[it.key].w) || (it.kind === 'pit' ? BD_PW : BD_W);
+  const H_ = it => Math.max((B.pos[it.key] && B.pos[it.key].h) || 0, M[it.key] || 90);
+  const placed = it => !!B.pos[it.key];
+  const rectOf = it => ({ x: B.pos[it.key].x, y: B.pos[it.key].y, w: W_(it), h: H_(it) });
+  const hit = (a, b) => a.x < b.x + b.w + BD_G && b.x < a.x + a.w + BD_G && a.y < b.y + b.h + BD_G && b.y < a.y + a.h + BD_G;
+  // empilha em colunas, sempre na coluna mais baixa
+  const pack = (list, cols) => { const ys = Array(cols).fill(0), out = []; list.forEach(it => { const c = ys.indexOf(Math.min(...ys)); out.push([it, c * (BD_W + BD_G), ys[c]]); ys[c] += H_(it) + BD_G; }); return { out, w: cols * BD_W + (cols - 1) * BD_G, h: Math.max(0, Math.max(...ys) - BD_G) }; };
+  const putPack = (pk, x0, y0) => pk.out.forEach(([it, dx, dy]) => { B.pos[it.key] = { x: x0 + dx, y: y0 + dy, w: W_(it) }; ch = true; });
+  // primeiro lugar livre dentro da caixa, linha por linha; se não couber, embaixo de tudo
+  const spot = (box, w, h, occ) => {
+    for (let y = box.y; y <= box.y + Math.max(0, box.h - h); y += 20) for (let x = box.x; x <= box.x + Math.max(0, box.w - w); x += 20) { const r = { x, y, w, h }; if (!occ.some(o => hit(r, o))) return r; }
+    return { x: box.x, y: occ.reduce((m, o) => Math.max(m, o.y + o.h + BD_G), box.y), w, h };
+  };
+  const newSub = s => { const pk = pack(s.items.filter(it => !placed(it)), s.items.length > 5 ? 2 : 1); return { pk, w: Math.max(pk.w + 2 * BD_P, 240), h: Math.max(BD_STH + pk.h + BD_P, 110) }; };
+  const shapesR = B.shapes.map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h }));
+  // 1) moldura grande nova: monta por dentro e põe no mapa (na primeira vez, todas lado a lado)
+  const old = T.filter(g => B.frames[g.key]).map(g => B.frames[g.key]);
+  const left = old.length ? Math.min(...old.map(r => r.x)) : 0; let fx = left, fy = old.length ? Math.max(...old.map(r => r.y + r.h)) + 140 : 0, frow = 0;
+  for (const g of T) {
+    if (B.frames[g.key]) continue;
+    let w, h, inner = null;
+    if (g.widget) { w = g.ww; h = M[g.key] || 300; }
+    else if (g.subs) {
+      const maxW = g.key === 'g:pessoas' ? 1300 : 1600; let x = BD_P, y = BD_TH, rh = 0, mw = 0; inner = [];
+      for (const s of g.subs) { const ns = newSub(s); if (x > BD_P && x + ns.w > maxW) { x = BD_P; y += rh + BD_G; rh = 0; } inner.push([s, ns, x, y]); x += ns.w + BD_G; rh = Math.max(rh, ns.h); mw = Math.max(mw, x); }
+      w = Math.max(mw - BD_G + BD_P, 380); h = y + rh + BD_P;
+    } else { inner = pack(g.items.filter(it => !placed(it)), g.cols || 3); w = Math.max(inner.w + 2 * BD_P, 380); h = BD_TH + inner.h + BD_P; }
+    if (fx > left && fx + w > left + 4200) { fx = left; fy += frow + 140; frow = 0; }
+    B.frames[g.key] = { x: fx, y: fy, w, h: Math.max(h, 160) }; ch = true;
+    if (g.subs) inner.forEach(([s, ns, x, y]) => { B.frames[s.key] = { x: fx + x, y: fy + y, w: ns.w, h: ns.h }; putPack(ns.pk, fx + x + BD_P, fy + y + BD_STH); });
+    else if (inner) putPack(inner, fx + BD_P, fy + BD_TH);
+    fx += w + 140; frow = Math.max(frow, h);
+  }
+  // 2) moldura menor nova (alguém ganhou a primeira anotação, habilidade nova) dentro de uma que já existe
+  for (const g of T) for (const s of g.subs || []) {
+    if (B.frames[s.key]) continue;
+    const P = B.frames[g.key], ns = newSub(s), occ = g.subs.filter(o => o !== s && B.frames[o.key]).map(o => B.frames[o.key]);
+    const r = spot({ x: P.x + BD_P, y: P.y + BD_TH, w: P.w - 2 * BD_P, h: P.h - BD_TH - BD_P }, ns.w, ns.h, occ);
+    B.frames[s.key] = { x: r.x, y: r.y, w: ns.w, h: ns.h }; putPack(ns.pk, r.x + BD_P, r.y + BD_STH); ch = true;
+  }
+  // 3) caixinha nova (ex.: anotação feita no celular) entra no primeiro lugar livre da moldura dela
+  for (const g of T) for (const f of g.subs ? g.subs : g.items ? [g] : []) {
+    const R = B.frames[f.key], todo = f.items.filter(it => !placed(it)); if (!R || !todo.length) continue;
+    const top = f !== g ? BD_STH : BD_TH, occ = [...f.items.filter(placed).map(rectOf), ...shapesR.filter(r => bdIn(r, R))];
+    for (const it of todo) { const r = spot({ x: R.x + BD_P, y: R.y + top, w: R.w - 2 * BD_P, h: R.h - top - BD_P }, W_(it), H_(it), occ); B.pos[it.key] = { x: r.x, y: r.y, w: W_(it) }; occ.push(r); ch = true; }
+  }
+  return ch;
+}
+// a moldura cresce pra caber tudo o que é dela (nunca esconde uma anotação)
+function bdGrow() {
+  const B = S.board; let ch = false;
+  const grow = (key, rs, top) => { const F = B.frames[key]; if (!F) return;
+    let x0 = F.x, y0 = F.y, x1 = F.x + F.w, y1 = F.y + F.h;
+    for (const r of rs) { if (!r || !bdIn(r, F)) continue; x0 = Math.min(x0, r.x - BD_P); y0 = Math.min(y0, r.y - top); x1 = Math.max(x1, r.x + r.w + BD_P); y1 = Math.max(y1, r.y + r.h + BD_P); }
+    if (x0 !== F.x || y0 !== F.y || x1 !== F.x + F.w || y1 !== F.y + F.h) { Object.assign(F, { x: Math.floor(x0), y: Math.floor(y0), w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0) }); BD.F[key] = { ...F }; ch = true; } };
+  for (const g of BD.tree) { if (g.widget) continue;
+    for (const s of g.subs || []) grow(s.key, s.items.map(it => BD.R[it.key]), BD_STH);
+    grow(g.key, [...(g.subs || []).map(s => B.frames[s.key]), ...(g.items || []).map(it => BD.R[it.key])], BD_TH);
+  }
+  return ch;
+}
+const bdCurve = (a, b) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, k = .12; return `M${a[0]} ${a[1]}Q${mx - (b[1] - a[1]) * k} ${my + (b[0] - a[0]) * k} ${b[0]} ${b[1]}`; };
+function bdLinks() {
+  const svg = bdEl() && bdEl().querySelector('.bd-links'); if (!svg) return;
+  const c = k => { const r = BD.R[k]; return r && [r.x + r.w / 2, r.y + r.h / 2]; };
+  let h = '';
+  for (const l of S.board.links) { const a = c(l.a), b = c(l.b); if (!a || !b) continue; const d = bdCurve(a, b); h += `<path class="bd-lk${BD.sel === 'l:' + l.id ? ' sel' : ''}" d="${d}"/><path class="bd-lkh" data-l="${l.id}" d="${d}"/>`; }
+  if (BD.linkFrom) { const a = c(BD.linkFrom); if (a) h += `<path class="bd-lk tmp" d="M${a[0]} ${a[1]}L${BD.mouse.x} ${BD.mouse.y}"/>`; }
+  svg.innerHTML = h;
+}
+// ---------- câmera ----------
+function bdCam(c) {
+  if (c) BD.cam = c; const bd = bdEl(); if (!bd || !BD.cam) return; const { x, y, z } = BD.cam;
+  bd.querySelector('.bd-world').style.transform = `translate(${x}px,${y}px) scale(${z})`;
+  bd.style.backgroundSize = `${24 * z}px ${24 * z}px`; bd.style.backgroundPosition = `${x}px ${y}px`;
+  const zl = bd.querySelector('.bd-zl'); if (zl) zl.textContent = Math.round(z * 100) + '%';
+  bdFloat(); clearTimeout(BD.camT); BD.camT = setTimeout(() => { try { localStorage.setItem('rede-board-cam', JSON.stringify(BD.cam)); } catch (e) {} }, 400);
+}
+const bdW2S = (x, y) => [x * BD.cam.z + BD.cam.x, y * BD.cam.z + BD.cam.y];
+const bdS2W = (sx, sy) => { const r = bdEl().getBoundingClientRect(); return [(sx - r.left - BD.cam.x) / BD.cam.z, (sy - r.top - BD.cam.y) / BD.cam.z]; };
+function bdZoomAt(sx, sy, k) { const r = bdEl().getBoundingClientRect(), px = sx - r.left, py = sy - r.top, c = BD.cam, z = clamp(c.z * k, .06, 2.5); bdCam({ z, x: px - (px - c.x) * z / c.z, y: py - (py - c.y) * z / c.z }); }
+function bdFit(r, pad = 70, anim = true) {
+  const bd = bdEl(); if (!bd || !r) return; const vw = bd.clientWidth - 46, vh = bd.clientHeight - 60;
+  const z = clamp(Math.min((vw - 2 * pad) / r.w, (vh - 2 * pad) / r.h), .06, 1.1), t = { z, x: 46 + (vw - r.w * z) / 2 - r.x * z, y: 60 + (vh - r.h * z) / 2 - r.y * z };
+  if (!anim) return bdCam(t);
+  const s = { ...BD.cam }, t0 = performance.now(), st = now => { const k = Math.min(1, (now - t0) / 420), e = 1 - Math.pow(1 - k, 3); bdCam({ x: s.x + (t.x - s.x) * e, y: s.y + (t.y - s.y) * e, z: s.z + (t.z - s.z) * e }); if (k < 1) requestAnimationFrame(st); };
+  requestAnimationFrame(st);
+}
+const bdAll = () => { const rs = [...Object.values(BD.F), ...Object.values(BD.R)].filter(r => r.x > -9e4); if (!rs.length) return { x: 0, y: 0, w: 1200, h: 800 }; const x0 = Math.min(...rs.map(r => r.x)), y0 = Math.min(...rs.map(r => r.y)); return { x: x0, y: y0, w: Math.max(...rs.map(r => r.x + r.w)) - x0, h: Math.max(...rs.map(r => r.y + r.h)) - y0 }; };
+const bdVisible = r => { const bd = bdEl(), [x, y] = bdW2S(r.x, r.y); return x > 50 && y > 60 && x + r.w * BD.cam.z < bd.clientWidth && y + r.h * BD.cam.z < bd.clientHeight; };
+// ---------- barrinhas em cima da caixinha selecionada / sendo editada ----------
+function bdMiniHTML(k) {
+  if (k.startsWith('l:')) return `<button data-bd="del">✕ Desligar</button>`;
+  const sh = k.startsWith('s:') ? S.board.shapes.find(s => 's:' + s.id === k) : null, ref = k.startsWith('n:') ? noteRef(k.slice(2)) : null;
+  return `<button data-bd="edit" title="Editar o texto (Enter)">✎ Editar</button><button data-bd="link" title="Ligar com outra caixinha (ou clique 2x nela)">🔗 Ligar</button>${ref && ref.person ? `<button data-h="openp" data-id="${ref.person.id}" title="Abrir na Rede">◎ Rede</button>` : ''}${sh ? '<i class="sep"></i>' + Object.entries(BD_C).map(([c, v]) => `<button class="sw${sh.c === c ? ' on' : ''}" data-bd="shc" data-v="${c}" style="background:${v}"></button>`).join('') : ''}<i class="sep"></i><button data-bd="del" title="Apagar (Delete)">🗑</button>`;
+}
+function bdFmtHTML(k) {
+  const ref = k.startsWith('n:') ? noteRef(k.slice(2)) : null, n = ref && ref.n;
+  return (k.startsWith('pit:') ? '' : `<button data-fmt="bold" title="Negrito (Ctrl+B)"><b>B</b></button><button data-fmt="italic" title="Itálico (Ctrl+I)"><i>I</i></button><i class="sep"></i>${Object.entries(BD_C).filter(([c]) => c !== 'ink').map(([c, v]) => `<button class="sw" data-fmt="color" data-v="${v}" style="background:${v}" title="Cor da letra"></button>`).join('')}<i class="sep"></i>${BD_MK.map(v => `<button class="sw mk" data-fmt="hl" data-v="${v}" style="background:${v}" title="Marca-texto"></button>`).join('')}<button data-fmt="clear" title="Tirar a formatação do trecho">⌀</button><i class="sep"></i>`)
+    + (n && n.raw && n.sum ? `<button data-fmt="show" data-v="${n.show === 'raw' ? 'sum' : 'raw'}">${n.show === 'raw' ? 'ver resumo' : 'ver tudo (cru)'}</button><i class="sep"></i>` : '')
+    + `<button data-fmt="done" title="Pronto (Ctrl+Enter ou Esc)">✓ Pronto</button>`;
+}
+function bdLinkMid(k) { const l = S.board.links.find(x => 'l:' + x.id === k), a = l && BD.R[l.a], b = l && BD.R[l.b]; return a && b ? { x: (a.x + a.w / 2 + b.x + b.w / 2) / 2 - 40, y: (a.y + a.h / 2 + b.y + b.h / 2) / 2 - 10, w: 80, h: 20 } : null; }
+function bdFloat() {
+  const bd = bdEl(); if (!bd || !BD.cam) return; const fm = bd.querySelector('.bd-fmt'), mi = bd.querySelector('.bd-mini');
+  const k = BD.edit || BD.sel, r = k && (k.startsWith('l:') ? bdLinkMid(k) : BD.R[k]);
+  const off = r && (() => { const [x0, y0] = bdW2S(r.x, r.y), z = BD.cam.z; return x0 + r.w * z < 40 || y0 + r.h * z < 50 || x0 > bd.clientWidth || y0 > bd.clientHeight; })();
+  if (!k || !r || off || BD.op && BD.op.t !== 'rz') { fm.classList.remove('on'); mi.classList.remove('on'); return; }
+  const el = BD.edit ? fm : mi, sig = k + (BD.edit ? ':e' : ':s'); (BD.edit ? mi : fm).classList.remove('on');
+  if (el.dataset.sig !== sig) { el.innerHTML = BD.edit ? bdFmtHTML(k) : bdMiniHTML(k); el.dataset.sig = sig; }
+  el.classList.add('on'); const [sx, sy] = bdW2S(r.x, r.y);
+  el.style.left = clamp(sx, 56, bd.clientWidth - el.offsetWidth - 10) + 'px'; el.style.top = Math.max(66, sy - el.offsetHeight - 12) + 'px';
+}
+// abre o quadro já em cima de uma caixinha (ex.: tocou na anotação que aparece na árvore)
+function bdFocus(k) {
+  const r = BD.R[k]; if (!r) return; bdSelect(k); bdFit({ x: r.x - 320, y: r.y - 220, w: r.w + 640, h: r.h + 440 }, 0, false);
+  const el = bdEl().querySelector(`.bd-it[data-k="${k}"]`); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+function bdSelect(k) {
+  BD.sel = k; const bd = bdEl(); if (!bd) return;
+  bd.querySelectorAll('.bd-it').forEach(x => x.classList.toggle('sel', x.dataset.k === k)); bdLinks(); bdFloat();
+}
+// ---------- editar texto ----------
+function bdEditStart(k) {
+  clearTimeout(BD.editT); const it = bdEl() && bdEl().querySelector(`.bd-it[data-k="${k}"]`), el = it && it.querySelector('.bd-txt'); if (!el || k.startsWith('l:')) return;
+  BD.edit = k; bdSelect(k); el.contentEditable = 'true'; el.spellcheck = true; el.focus();
+  const rg = document.createRange(); rg.selectNodeContents(el); rg.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(rg);
+  try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+  el.oninput = () => { BD.R[k] = { x: it.offsetLeft, y: it.offsetTop, w: it.offsetWidth, h: it.offsetHeight }; bdLinks(); bdFloat(); };
+  bdFloat();
+}
+function bdEditEnd() {
+  const k = BD.edit; if (!k) return; BD.edit = null;
+  const it = bdEl() && bdEl().querySelector(`.bd-it[data-k="${k}"]`), el = it && it.querySelector('.bd-txt'); if (!el) return boardRender();
+  el.contentEditable = 'false';
+  const html = bdClean(el.innerHTML), text = el.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), rich = bdRich(html), B = S.board;
+  if (k === 'new') {
+    const r = { x: it.offsetLeft, y: it.offsetTop, w: it.offsetWidth, h: it.offsetHeight };
+    if (text) {
+      const at = bdCatAt(r.x + r.w / 2, r.y + r.h / 2), n = addEntry(at.cat === 'pick' ? '' : at.cat, text);
+      if (n) { if (rich) n.html = html; B.pos['n:' + n.id] = { x: Math.round(r.x), y: Math.round(r.y), w: BD_W }; if (at.snap) delete B.pos['n:' + n.id]; BD.sel = 'n:' + n.id; save();
+        if (at.cat === 'pick') { boardRender(); return bdPickPerson(r.x + r.w / 2, r.y, pid => { if (pid && moveNote(n.id, 'p:' + pid)) delete S.board.pos['n:' + n.id]; save(); boardRender(); }); } }
+    }
+  } else if (k.startsWith('n:')) {
+    const ref = noteRef(k.slice(2)); if (ref) {
+      if (!text) { if (!delNote(ref.n.id)) return boardRender(); BD.sel = null; }
+      else { ref.n.text = text; if (rich) ref.n.html = html; else delete ref.n.html; if (ref.n.show && ref.n[ref.n.show] != null) ref.n[ref.n.show] = text; }
+    }
+  } else if (k.startsWith('pit:')) {
+    const p = bdPit(k.slice(4)); if (p) { if (text) p.d.t = text; else if (confirm('Apagar este post-it?')) { p.sk[p.w] = p.sk[p.w].filter(x => x !== p.d); BD.sel = null; } }
+  } else if (k.startsWith('s:')) { const sh = B.shapes.find(s => 's:' + s.id === k); if (sh) { if (text) sh.html = html; else delete sh.html; } }
+  save(); boardRender();
+}
+const bdPit = id => { for (const a of S.areas) for (const k of a.skills) for (const w of ['dos', 'donts']) { const d = k[w].find(x => x.id === id); if (d) return { d, sk: k, w }; } return null; };
+function bdNewCard(wx, wy) {
+  const W = bdEl().querySelector('.bd-world'), x = Math.round(wx - BD_W / 2), y = Math.round(wy - 24);
+  W.insertAdjacentHTML('beforeend', `<div class="bd-it bd-card" data-k="new" style="left:${x}px;top:${y}px;width:${BD_W}px"><div class="bd-hd"><span class="bd-dt">agora</span></div><div class="bd-txt"></div></div>`);
+  BD.R.new = { x, y, w: BD_W, h: 70 }; BD.tool = 'sel'; bdTools(); bdEditStart('new');
+}
+// ---------- categoria: a moldura em que a caixinha está ----------
+function bdCatAt(x, y) {
+  const inR = r => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; let top = null, sub = null;
+  for (const g of BD.tree || []) { if (g.widget || !inR(BD.F[g.key])) continue; top = g; for (const s of g.subs || []) if (inR(BD.F[s.key])) sub = s; }
+  if (sub) return { cat: sub.cat, f: sub };
+  if (!top) return { cat: '', f: null };
+  if (top.key === 'g:solto') return { cat: '', f: top };
+  if (top.key === 'g:pessoas') return { cat: 'pick', f: top };
+  if (top.subs && top.subs.length) { let best = null, bd = Infinity; for (const s of top.subs) { const F = BD.F[s.key]; if (!F) continue; const d = Math.hypot(F.x + F.w / 2 - x, F.y + F.h / 2 - y); if (d < bd) { bd = d; best = s; } } if (best) return { cat: best.cat, f: best, snap: true }; }
+  return { cat: '', f: null };
+}
+const bdCatName = c => !c ? 'Soltas' : c.startsWith('k:') ? (skillById(c.slice(2))[1] || {}).name : nameOf(c.slice(2));
+function moveNote(id, to) {
+  const r = noteRef(id); if (!r) return false;
+  const cur = r.person ? 'p:' + r.person.id : r.key === 'journal' ? '' : 'k:' + r.own.id; if (cur === to) return false;
+  let dest;
+  if (to.startsWith('k:')) { const [, sk] = skillById(to.slice(2)); if (!sk) return false; dest = sk.notes; }
+  else if (to.startsWith('p:')) { const p = byId(to.slice(2)); if (!p) return false; p.notes = p.notes || []; dest = p.notes; }
+  else dest = S.journal;
+  if (r.person && r.n.vote) voteNote(r.person, id, r.n.vote); // tira o efeito do 👍/👎 na relação antiga
+  r.own[r.key] = r.own[r.key].filter(x => x !== r.n); delete r.n.vote; delete r.n.applied;
+  dest.push(r.n); save(); toast('↪ Agora em ' + bdCatName(to)); return true;
+}
+// soltou a caixinha: se caiu em outra moldura, muda de categoria
+function bdDrop(k) {
+  const r = BD.R[k]; if (!r) return false; const at = bdCatAt(r.x + r.w / 2, r.y + r.h / 2), B = S.board;
+  if (k.startsWith('n:')) {
+    const id = k.slice(2), ref = noteRef(id); if (!ref) return false;
+    const cur = ref.person ? 'p:' + ref.person.id : ref.key === 'journal' ? '' : 'k:' + ref.own.id;
+    if (at.cat === 'pick') { if (ref.person) return false; save(); bdPickPerson(r.x + r.w / 2, r.y, pid => { if (pid && moveNote(id, 'p:' + pid)) delete S.board.pos[k]; save(); boardRender(); }); return true; }
+    if (at.cat !== cur) moveNote(id, at.cat);
+    if (at.snap) delete B.pos[k]; // caiu no meio da área, fora das habilidades: entra na habilidade mais perto
+    return false;
+  }
+  if (k.startsWith('pit:') && at.f && at.f.skill) {
+    const p = bdPit(k.slice(4)); if (p && p.sk !== at.f.skill) { p.sk[p.w] = p.sk[p.w].filter(x => x !== p.d); at.f.skill[p.w].push(p.d); toast('↪ Post-it agora em ' + at.f.skill.name); }
+    if (at.snap) delete B.pos[k];
+  }
+  return false;
+}
+function bdPickPerson(wx, wy, cb) {
+  const bd = bdEl(), [sx, sy] = bdW2S(wx, wy), ps = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const el = document.createElement('div'); el.className = 'bd-pick';
+  el.style.left = clamp(sx - 125, 56, bd.clientWidth - 270) + 'px'; el.style.top = clamp(sy - 10, 66, bd.clientHeight - 350) + 'px';
+  el.innerHTML = `<div class="sm" style="margin:0 0 6px">De quem é essa anotação?</div><input placeholder="buscar pessoa…"><div class="ls"></div><div style="text-align:right;margin-top:6px"><button class="pc">Cancelar</button></div>`;
+  const ls = el.querySelector('.ls'), inp = el.querySelector('input');
+  const draw = q => { ls.innerHTML = ps.filter(p => !q || p.name.toLowerCase().includes(q.toLowerCase())).slice(0, 50).map(p => `<a data-p="${p.id}">${p.emoji || '👤'} ${esc(p.name)}</a>`).join('') || '<div class="sm">ninguém com esse nome</div>'; };
+  const done = pid => { if (BD.pick !== P) return; BD.pick = null; el.remove(); cb(pid); if (BD.pending) boardRender(); };
+  const P = { el, done }; BD.pick = P;
+  draw(''); inp.oninput = () => draw(inp.value.trim());
+  inp.onkeydown = e => { if (e.key === 'Enter') { const a = ls.querySelector('a'); if (a) done(a.dataset.p); } };
+  ls.onclick = e => { const a = e.target.closest('a'); if (a) done(a.dataset.p); };
+  el.querySelector('.pc').onclick = () => done(null);
+  bd.appendChild(el); setTimeout(() => inp.focus(), 0);
+}
+// ---------- ligar, apagar, desfazer ----------
+function bdLinkStart(k) { if (!k || k.startsWith('l:')) return; BD.linkFrom = k; bdSelect(k); bdTools(); bdHint('🔗 Clique em outra caixinha pra ligar · clicar numa já ligada desliga · Esc cancela'); }
+function bdLinkEnd() { BD.linkFrom = null; bdTools(); bdHint(''); bdLinks(); }
+function bdToggleLink(a, b) {
+  bdSnap(); const B = S.board, ex = B.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+  if (ex) { B.links = B.links.filter(l => l !== ex); toast('Desligadas'); } else { B.links.push({ id: uid(), a, b }); toast('🔗 Ligadas'); }
+  save(); bdLinks();
+}
+function bdDelete(k) {
+  if (!k) return; const B = S.board;
+  if (k.startsWith('l:')) { bdSnap(); B.links = B.links.filter(l => 'l:' + l.id !== k); }
+  else if (k.startsWith('s:')) { bdSnap(); B.shapes = B.shapes.filter(s => 's:' + s.id !== k); }
+  else if (k.startsWith('n:')) { if (!delNote(k.slice(2))) return; }
+  else if (k.startsWith('pit:')) { const p = bdPit(k.slice(4)); if (!p || !confirm('Apagar este post-it?')) return; p.sk[p.w] = p.sk[p.w].filter(x => x !== p.d); }
+  BD.sel = null; save(); boardRender();
+}
+function bdSnap() { const s = JSON.stringify(S.board); if (BD.undo[BD.undo.length - 1] !== s) BD.undo.push(s); if (BD.undo.length > 40) BD.undo.shift(); }
+function bdUndo() {
+  const cur = JSON.stringify(S.board); let s; while ((s = BD.undo.pop()) && s === cur);
+  if (!s) return toast('Nada pra desfazer'); S.board = JSON.parse(s); BD.sel = null; save(); boardRender(); toast('↶ Desfeito');
+}
+const bdSegD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0; return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
+function bdErase(x, y) {
+  const B = S.board, rad = 9 / BD.cam.z, n0 = B.strokes.length;
+  B.strokes = B.strokes.filter(s => { const p = s.p, lim = rad + s.w / 2; if (p.length === 2) return Math.hypot(x - p[0], y - p[1]) >= lim; for (let i = 0; i < p.length - 2; i += 2) if (bdSegD(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]) < lim) return false; return true; });
+  if (B.strokes.length !== n0) { if (BD.op) BD.op.erased = true; bdInk(); }
+}
+function bdContents(k) {
+  const F = BD.F[k]; if (!F) return { frames: [k], items: [], strokes: [] };
+  const frames = [k, ...Object.keys(BD.F).filter(f => f !== k && S.board.frames[f] && bdIn(BD.F[f], F) && BD.F[f].w * BD.F[f].h < F.w * F.h)];
+  const items = Object.keys(BD.R).filter(i => i !== 'new' && bdIn(BD.R[i], F));
+  const strokes = S.board.strokes.filter(s => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < s.p.length; i += 2) { x0 = Math.min(x0, s.p[i]); x1 = Math.max(x1, s.p[i]); y0 = Math.min(y0, s.p[i + 1]); y1 = Math.max(y1, s.p[i + 1]); } return bdIn({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, F); });
+  return { frames, items, strokes };
+}
+function bdPlace(k, x, y) { const e = bdEl().querySelector(`.bd-it[data-k="${k}"]`); if (e) { e.style.left = x + 'px'; e.style.top = y + 'px'; } if (BD.R[k]) { BD.R[k].x = x; BD.R[k].y = y; } }
+// a última caixinha mexida fica por cima das outras
+const bdTopZ = k => { const P = S.board.pos, top = Object.keys(P).reduce((m, x) => Math.max(m, P[x].z || 0), 0); return P[k] && P[k].z === top && top ? top : top + 1; };
+function bdCommitPos(k, keepZ) {
+  const r = BD.R[k]; if (!r) return; const B = S.board;
+  if (k.startsWith('s:')) { const sh = B.shapes.find(s => 's:' + s.id === k); if (sh) { sh.x = Math.round(r.x); sh.y = Math.round(r.y); } }
+  else B.pos[k] = { ...(B.pos[k] || {}), x: Math.round(r.x), y: Math.round(r.y), w: (B.pos[k] && B.pos[k].w) || Math.round(r.w), z: keepZ ? (B.pos[k] || {}).z : bdTopZ(k) };
+}
+// ---------- mouse ----------
+const BD_SKIP = '.bd-top, .bd-toc, .bd-zoom, .bd-mic, .bd-fmt, .bd-mini, .bd-pick';
+function bdDown(e) {
+  const bd = bdEl(), t = e.target; if (!bd) return;
+  if (BD.edit && !t.closest('.bd-fmt')) { const ed = bd.querySelector(`.bd-it[data-k="${BD.edit}"]`); if (ed && ed.contains(t)) return; bdEditEnd(); }
+  if (t.closest(BD_SKIP)) return;
+  const [wx, wy] = bdS2W(e.clientX, e.clientY); BD.mouse = { x: wx, y: wy };
+  const start = op => { BD.op = { ...op, sx: e.clientX, sy: e.clientY, wx, wy, moved: false, id: e.pointerId }; try { bd.setPointerCapture(e.pointerId); } catch (er) {} };
+  if (e.button === 1 || BD.space) { e.preventDefault(); return start({ t: 'pan', cx: BD.cam.x, cy: BD.cam.y }); }
+  if (e.button !== 0) return;
+  const tool = BD.tool;
+  if (tool === 'pen' || tool === 'hl') { e.preventDefault(); bdSnap(); BD.drawing = { id: uid(), c: BD.color, w: tool === 'hl' ? 18 : 3, p: [Math.round(wx), Math.round(wy)], ...(tool === 'hl' ? { hl: 1 } : {}) }; return start({ t: 'draw' }); }
+  if (tool === 'er') { e.preventDefault(); bdSnap(); start({ t: 'erase' }); return bdErase(wx, wy); }
+  if (t.closest('.bd-wbody, .nvote, [data-bd], [data-h], a, input, textarea, select, button')) return;
+  const it = t.closest('.bd-it'), fh = t.closest('.bd-fh'), rz = t.closest('.rz'), lk = t.closest('.bd-lkh');
+  if (BD.linkFrom) { e.preventDefault(); if (it && it.dataset.k !== BD.linkFrom && it.dataset.k !== 'new') bdToggleLink(BD.linkFrom, it.dataset.k); return bdLinkEnd(); }
+  if (tool === 'txt' && !it) { e.preventDefault(); return bdNewCard(wx, wy); }
+  if (/^(rect|ell|dia)$/.test(tool) && !rz) { e.preventDefault(); bdSnap(); const sh = { id: uid(), t: tool, x: Math.round(wx), y: Math.round(wy), w: 1, h: 1, c: BD.color }; S.board.shapes.push(sh); bd.querySelector('.bd-world').insertAdjacentHTML('beforeend', bdShapeHTML(sh)); return start({ t: 'shape', sh }); }
+  if (rz) { e.preventDefault(); const host = rz.parentElement, isF = host.classList.contains('bd-fr'), k = isF ? host.dataset.f : host.dataset.k; bdSnap(); return start({ t: 'rz', k, isF, host, w0: host.offsetWidth, h0: host.offsetHeight }); }
+  if (lk) { e.preventDefault(); return bdSelect('l:' + lk.dataset.l); }
+  if (it) { e.preventDefault(); const k = it.dataset.k; if (k === 'new') return; bdSnap(); return start({ t: 'move', k, was: BD.sel === k }); }
+  if (fh) { e.preventDefault(); const k = fh.parentElement.dataset.f; bdSnap(); bdSelect(null); return start({ t: 'frame', k, grp: bdContents(k) }); }
+  e.preventDefault(); bdSelect(null); start({ t: 'pan', cx: BD.cam.x, cy: BD.cam.y });
+}
+function bdMove(e) {
+  if (!bdEl() || !BD.cam) return;
+  const [wx, wy] = bdS2W(e.clientX, e.clientY); BD.mouse = { x: wx, y: wy };
+  if (BD.linkFrom && !BD.op) bdLinks();
+  const o = BD.op; if (!o || e.pointerId !== o.id) return;
+  const dx = e.clientX - o.sx, dy = e.clientY - o.sy; if (!o.moved && Math.hypot(dx, dy) < 4) return;
+  if (!o.moved) { o.moved = true; bdFloat(); } const z = BD.cam.z, wdx = dx / z, wdy = dy / z, B = S.board, bd = bdEl();
+  switch (o.t) {
+    case 'pan': bd.classList.add('panning'); return bdCam({ ...BD.cam, x: o.cx + dx, y: o.cy + dy });
+    case 'draw': { const p = BD.drawing.p; if (Math.hypot(wx - p[p.length - 2], wy - p[p.length - 1]) * z < 2.5) return; p.push(Math.round(wx), Math.round(wy)); return bdInk(); }
+    case 'erase': { const l = o.last || [o.wx, o.wy], st = Math.max(1, Math.ceil(Math.hypot(wx - l[0], wy - l[1]) * z / 4)); for (let i = 1; i <= st; i++) bdErase(l[0] + (wx - l[0]) * i / st, l[1] + (wy - l[1]) * i / st); o.last = [wx, wy]; return; } // apaga no caminho todo, mesmo com o mouse rápido
+    case 'shape': { const sh = o.sh; sh.x = Math.round(Math.min(o.wx, wx)); sh.y = Math.round(Math.min(o.wy, wy)); sh.w = Math.round(Math.abs(wx - o.wx)); sh.h = Math.round(Math.abs(wy - o.wy)); if (e.shiftKey) sh.w = sh.h = Math.max(sh.w, sh.h); const el = bd.querySelector(`.bd-it[data-k="s:${sh.id}"]`); if (el) Object.assign(el.style, { left: sh.x + 'px', top: sh.y + 'px', width: sh.w + 'px', height: sh.h + 'px' }); return; }
+    case 'move': { if (!o.r0) { o.r0 = { ...BD.R[o.k] }; const el = bd.querySelector(`.bd-it[data-k="${o.k}"]`); if (el) el.classList.add('drag'); } bdPlace(o.k, o.r0.x + wdx, o.r0.y + wdy); bdLinks(); return; }
+    case 'frame': {
+      if (!o.k0) o.k0 = { f: o.grp.frames.map(k => [k, { ...B.frames[k] }]), i: o.grp.items.map(k => [k, { ...BD.R[k] }]), st: o.grp.strokes.map(s => [s, s.p.slice()]) };
+      for (const [k, r] of o.k0.f) { const F = B.frames[k]; if (!F) continue; F.x = Math.round(r.x + wdx); F.y = Math.round(r.y + wdy); BD.F[k] = { ...BD.F[k], x: F.x, y: F.y }; const el = bd.querySelector(`.bd-fr[data-f="${k}"]`); if (el) { el.style.left = F.x + 'px'; el.style.top = F.y + 'px'; } }
+      for (const [k, r] of o.k0.i) bdPlace(k, r.x + wdx, r.y + wdy);
+      for (const [s, p0] of o.k0.st) for (let i = 0; i < p0.length; i += 2) { s.p[i] = Math.round(p0[i] + wdx); s.p[i + 1] = Math.round(p0[i + 1] + wdy); }
+      if (o.k0.st.length) bdInk(); return bdLinks();
+    }
+    case 'rz': {
+      const el = o.host, w = Math.round(Math.max(o.isF ? 240 : 110, o.w0 + wdx)), h = Math.round(Math.max(o.isF ? 120 : 46, o.h0 + wdy));
+      if (o.isF) {
+        const F = B.frames[o.k]; if (!F) return;
+        if (!o.min) { const c = bdContents(o.k), rs = [...c.items.map(i => BD.R[i]), ...c.frames.filter(f => f !== o.k).map(f => BD.F[f])]; o.min = { w: rs.reduce((m, r) => Math.max(m, r.x + r.w + BD_P - F.x), 240), h: rs.reduce((m, r) => Math.max(m, r.y + r.h + BD_P - F.y), 120) }; }
+        F.w = Math.max(w, o.min.w); el.style.width = F.w + 'px'; if (!el.classList.contains('wid')) { F.h = Math.max(h, o.min.h); el.style.height = F.h + 'px'; }
+      } else if (o.k.startsWith('s:')) { const sh = B.shapes.find(s => 's:' + s.id === o.k); if (sh) { sh.w = w; sh.h = h; el.style.width = w + 'px'; el.style.height = h + 'px'; } }
+      else { o.res = { w, h }; el.style.width = w + 'px'; el.style.minHeight = h + 'px'; }
+      BD.R[o.k] = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; bdLinks(); return bdFloat();
+    }
+  }
+}
+function bdUp(e) {
+  const o = BD.op; if (!o || e.pointerId !== o.id) return; BD.op = null; const bd = bdEl(); if (bd) bd.classList.remove('panning'); const B = S.board;
+  if (o.t === 'draw') { const s = BD.drawing; BD.drawing = null; if (s && s.p.length >= 2) { B.strokes.push(s); save(); } bdInk(); }
+  else if (o.t === 'erase') { if (o.erased) save(); }
+  else if (o.t === 'shape') { const sh = o.sh; if (!o.moved || sh.w < 14 || sh.h < 14) Object.assign(sh, { w: 180, h: 110, x: Math.round(o.wx - 90), y: Math.round(o.wy - 55) }); BD.tool = 'sel'; BD.sel = 's:' + sh.id; save(); boardRender(); }
+  else if (o.t === 'move') {
+    if (!o.moved) { if (o.was) { clearTimeout(BD.editT); BD.editT = setTimeout(() => bdEditStart(o.k), 260); } else bdSelect(o.k); }
+    else { bdCommitPos(o.k); BD.sel = o.k; const busy = bdDrop(o.k); save(); if (!busy) boardRender(); }
+  }
+  else if (o.t === 'frame') { if (o.moved) { o.grp.items.forEach(k => bdCommitPos(k, true)); save(); } boardRender(); }
+  else if (o.t === 'rz') { if (o.moved) { if (o.res) B.pos[o.k] = { ...(B.pos[o.k] || {}), w: o.res.w, h: o.res.h }; save(); } boardRender(); }
+  if (BD.pending && !BD.op) boardRender();
+  bdFloat();
+}
+function bdDbl(e) {
+  if (BD.edit || BD.tool !== 'sel') return;
+  const t = document.elementFromPoint(e.clientX, e.clientY) || e.target; if (!t || t.closest(BD_SKIP + ', .bd-wbody, [data-bd], [data-h], .nvote')) return;
+  clearTimeout(BD.editT);
+  const it = t.closest('.bd-it'); if (it) { if (it.dataset.k !== 'new') bdLinkStart(it.dataset.k); return; }
+  if (t.closest('.bd-fh, .bd-lkh')) return;
+  const [wx, wy] = bdS2W(e.clientX, e.clientY); bdNewCard(wx, wy);
+}
+function bdWheel(e) {
+  if (e.target.closest('.bd-toc, .bd-pick, .bd-fmt, .bd-mini')) return;
+  e.preventDefault();
+  const pad = !e.ctrlKey && e.deltaMode === 0 && (Math.abs(e.deltaX) > 0 || (Math.abs(e.deltaY) < 40 && !Number.isInteger(e.deltaY)));
+  if (pad) return bdCam({ ...BD.cam, x: BD.cam.x - e.deltaX, y: BD.cam.y - e.deltaY }); // dois dedos no touchpad: anda
+  bdZoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0016) * (e.ctrlKey ? 5 : 1)));
+}
+function bdClick(e) {
+  const b = e.target.closest('[data-bd]'); if (!b || !bdEl()) return; const a = b.dataset.bd, bd = bdEl();
+  switch (a) {
+    case 'tool': BD.tool = b.dataset.v; if (BD.linkFrom) bdLinkEnd(); return bdTools();
+    case 'col': BD.color = b.dataset.v; return bdTools();
+    case 'zin': case 'zout': { const r = bd.getBoundingClientRect(); return bdZoomAt(r.left + r.width / 2, r.top + r.height / 2, a === 'zin' ? 1.25 : .8); }
+    case 'fit': return bdFit(bdAll(), 40);
+    case 'focus': return bdFit(BD.F[b.dataset.f], 40);
+    case 'copy': return bdCopyAll();
+    case 'mic': return bdMic();
+    case 'edit': return BD.sel && bdEditStart(BD.sel);
+    case 'link': return BD.sel && bdLinkStart(BD.sel);
+    case 'del': return bdDelete(BD.sel);
+    case 'shc': { const sh = S.board.shapes.find(s => 's:' + s.id === BD.sel); if (sh) { sh.c = b.dataset.v; save(); boardRender(); } return; }
+    case 'show': { const it = b.closest('.bd-it'), ref = it && noteRef(it.dataset.k.slice(2)); if (ref) bdShowVer(ref.n, b.dataset.v); return; }
+  }
+}
+function bdShowVer(n, v) { if (!n[v]) return; n.show = v; n.text = n[v]; delete n.html; save(); boardRender(); }
+function bdFmt(e) {
+  const b = e.target.closest('[data-fmt]'); if (!b || !BD.edit) return; const f = b.dataset.fmt;
+  try { document.execCommand('styleWithCSS', false, true); } catch (er) {}
+  if (f === 'bold' || f === 'italic') document.execCommand(f);
+  else if (f === 'color') document.execCommand('foreColor', false, b.dataset.v);
+  else if (f === 'hl') document.execCommand('hiliteColor', false, b.dataset.v);
+  else if (f === 'clear') document.execCommand('removeFormat');
+  else if (f === 'done') return bdEditEnd();
+  else if (f === 'show') { const k = BD.edit, ref = noteRef(k.slice(2)); bdEditEnd(); if (ref) bdShowVer(ref.n, b.dataset.v); }
+}
+function bindBoard() {
+  const bd = bdEl(); if (!bd || bd._b) return; bd._b = 1;
+  bd.addEventListener('wheel', bdWheel, { passive: false });
+  bd.addEventListener('pointerdown', bdDown); bd.addEventListener('pointermove', bdMove);
+  bd.addEventListener('pointerup', bdUp); bd.addEventListener('pointercancel', bdUp);
+  bd.addEventListener('dblclick', bdDbl); bd.addEventListener('click', bdClick);
+  const fm = bd.querySelector('.bd-fmt'); fm.addEventListener('mousedown', e => e.preventDefault()); fm.addEventListener('click', bdFmt);
+}
+// ---------- microfone no PC: a caixinha nasce onde você está olhando ----------
+function bdMic() {
+  dictate(r => {
+    const bd = bdEl(); if (!bd) { micEntry('', r); return; }
+    const br = bd.getBoundingClientRect(), [cx, cy] = bdS2W(br.left + bd.clientWidth / 2, br.top + bd.clientHeight / 2), at = bdCatAt(cx, cy);
+    const n = micEntry(at.cat === 'pick' ? '' : at.cat, r); if (!n) return; const k = 'n:' + n.id;
+    if (at.cat !== 'pick' && !at.snap) { // lugar livre mais perto do meio da tela, no mesmo grupo
+      const occ = [...Object.values(BD.R), ...BD.tree.filter(g => g.widget).map(g => BD.F[g.key]).filter(Boolean)], h = 160; let best = null;
+      for (let i = 0; i < 1500 && !best; i++) { const a = i * .5, rr = 8 * Math.sqrt(i) * 6, x = cx - BD_W / 2 + Math.cos(a) * rr, y = cy - h / 2 + Math.sin(a) * rr, c = { x, y, w: BD_W, h }; if (!occ.some(o => x < o.x + o.w + 12 && o.x < x + BD_W + 12 && y < o.y + o.h + 12 && o.y < y + h + 12) && bdCatAt(x + BD_W / 2, y + h / 2).cat === at.cat) best = c; }
+      if (best) S.board.pos[k] = { x: Math.round(best.x), y: Math.round(best.y), w: BD_W };
+    }
+    BD.sel = k; BD.flash = k; save(); boardRender(); setTimeout(() => { BD.flash = null; }, 2500);
+    const r2 = BD.R[k]; if (r2 && !bdVisible(r2)) bdFit(r2, 260);
+  });
+}
+// ---------- copiar tudo, pra colar numa conversa e organizar os pensamentos ----------
+function bdCopyAll() {
+  const L = [], d = ts => new Date(ts).toLocaleDateString('pt-BR'), full = n => ((n.raw && n.sum ? n.raw : n.text) || '').trim().replace(/\n+/g, ' / ');
+  let cnt = 0; const line = n => { cnt++; return `- (${d(n.ts)}) ${full(n)}`; };
+  L.push('Estas são as minhas anotações pessoais (diário, pessoas e habilidades), copiadas em ' + d(Date.now()) + '.', 'Organize meus pensamentos e destaque os pontos principais de tudo. Não julgue e não dê opinião sobre o conteúdo: só organize e resuma.', '');
+  const sol = [...S.journal].sort((a, b) => a.ts - b.ts); if (sol.length) L.push('## Anotações soltas', ...sol.map(line), '');
+  const ps = S.people.filter(p => !p.center && (p.notes || []).length);
+  if (ps.length) { L.push('## Pessoas'); ps.forEach(p => { const af = afinidade(p); L.push('', `### ${p.name}${af != null ? ` (afinidade ${fmtLv(af)}/10)` : ''}${p.tags.length ? ` · curte: ${p.tags.join(', ')}` : ''}`, ...[...p.notes].sort((a, b) => a.ts - b.ts).map(line)); }); L.push(''); }
+  for (const a of S.areas) {
+    const ks = a.skills.filter(k => k.notes.length || k.dos.length || k.donts.length); if (!ks.length) continue;
+    L.push(`## ${a.name}`); ks.forEach(k => { L.push('', `### ${k.name}${k.level != null ? ` (nota ${fmtLv(k.level)})` : ''}`); k.dos.forEach(x => L.push(`- Fazer: ${x.t}`)); k.donts.forEach(x => L.push(`- Evitar: ${x.t}`)); [...k.notes].sort((x, y) => x.ts - y.ts).forEach(n => L.push(line(n))); }); L.push('');
+  }
+  const sh = S.board.shapes.filter(s => s.html).map(s => { const t = document.createElement('div'); t.innerHTML = bdClean(s.html); return t.innerText.trim(); }).filter(Boolean);
+  if (sh.length) L.push('## Textos soltos no quadro', ...sh.map(t => '- ' + t.replace(/\n+/g, ' / ')), '');
+  const td = S.todos.filter(t => !t.done); if (td.length) L.push('## Pendências', ...td.map(t => `- ${t.text}${t.person ? ` (${nameOf(t.person)})` : ''}`), '');
+  const s = L.join('\n').trim(), ok = () => toast(`📋 Copiei ${cnt} anotações. É só colar na conversa`);
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('Não consegui copiar'); } ta.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(ok, fb); else fb();
+}
+// ---------- teclado ----------
+addEventListener('keydown', e => {
+  if (DK) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return dkClose(); }
+    if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'dkKey') { e.preventDefault(); e.stopPropagation(); const b = DK.ov.querySelector('[data-dk="keysave"]'); if (b) b.click(); return; }
+    if (e.key === 'Enter' && DK.state === 'rec') { e.preventDefault(); e.stopPropagation(); return dkStop(); }
+    return;
+  }
+  if (!bdEl() || HV.v !== 'diario' || !homeEl.classList.contains('on')) return;
+  if (BD.edit) { if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); e.stopPropagation(); bdEditEnd(); } return; }
+  if (BD.pick) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); BD.pick.done(null); } return; }
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
+  if (e.key === 'Escape') {
+    if (BD.linkFrom) bdLinkEnd(); else if (BD.sel) bdSelect(null); else if (BD.tool !== 'sel') { BD.tool = 'sel'; bdTools(); } else return;
+    e.preventDefault(); e.stopPropagation(); return;
+  }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && BD.sel) { e.preventDefault(); return bdDelete(BD.sel); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return bdUndo(); }
+  if (e.key === 'Enter' && BD.sel && !BD.sel.startsWith('l:')) { e.preventDefault(); return bdEditStart(BD.sel); }
+  if (e.key === ' ') { e.preventDefault(); BD.space = true; return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tl = { v: 'sel', t: 'txt', p: 'pen', h: 'hl', e: 'er', r: 'rect', o: 'ell', d: 'dia' }[e.key.toLowerCase()];
+  if (tl) { BD.tool = tl; if (BD.linkFrom) bdLinkEnd(); bdTools(); }
+}, true);
+addEventListener('keyup', e => { if (e.key === ' ') BD.space = false; });
+addEventListener('resize', () => { if (bdEl()) bdFloat(); });
 
 /* ================= início ================= */
 autoGroups();
