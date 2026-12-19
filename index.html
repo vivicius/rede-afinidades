@@ -3867,7 +3867,7 @@ function editNote(id) {
   const r = noteRef(id); if (!r) return false;
   const v = prompt('Editar anotação (deixe vazio pra apagar):', r.n.text); if (v == null) return false;
   if (!v.trim()) return delNote(id);
-  r.n.text = v.trim(); delete r.n.html; if (r.n.show && r.n[r.n.show] != null) r.n[r.n.show] = r.n.text; save(); toast('✎ Anotação editada'); return true;
+  const was = r.n.raw; r.n.text = v.trim(); delete r.n.html; if (r.n.show && r.n[r.n.show] != null) r.n[r.n.show] = r.n.text; save(); toast('✎ Anotação editada'); reSum(r.n, was); return true;
 }
 function delNote(id) {
   const r = noteRef(id); if (!r || !confirm('Apagar esta anotação?')) return false;
@@ -4551,7 +4551,7 @@ function bdEditEnd() {
   } else if (k.startsWith('n:')) {
     const ref = noteRef(k.slice(2)); if (ref) {
       if (!text) { if (!delNote(ref.n.id)) return boardRender(); BD.sel = null; }
-      else { ref.n.text = text; if (rich) ref.n.html = html; else delete ref.n.html; if (ref.n.show && ref.n[ref.n.show] != null) ref.n[ref.n.show] = text; }
+      else { const was = ref.n.raw; ref.n.text = text; if (rich) ref.n.html = html; else delete ref.n.html; if (ref.n.show && ref.n[ref.n.show] != null) ref.n[ref.n.show] = text; reSum(ref.n, was); }
     }
   } else if (k.startsWith('pit:')) {
     const p = bdPit(k.slice(4)); if (p) { if (text) p.d.t = text; else if (confirm('Apagar este post-it?')) { p.sk[p.w] = p.sk[p.w].filter(x => x !== p.d); BD.sel = null; } }
@@ -4764,10 +4764,23 @@ function bdClick(e) {
     case 'link': return BD.sel && bdLinkStart(BD.sel);
     case 'del': return bdDelete(BD.sel);
     case 'shc': { const sh = S.board.shapes.find(s => 's:' + s.id === BD.sel); if (sh) { sh.c = b.dataset.v; save(); boardRender(); } return; }
-    case 'show': { const it = b.closest('.bd-it'), ref = it && noteRef(it.dataset.k.slice(2)); if (ref) bdShowVer(ref.n, b.dataset.v); return; }
+    case 'show': { const it = b.closest('.bd-it'), ref = it && noteRef(it.dataset.k.slice(2)); if (BD.edit) bdEditEnd(); if (ref) bdShowVer(ref.n, b.dataset.v); return; }
   }
 }
-function bdShowVer(n, v) { if (!n[v]) return; n.show = v; n.text = n[v]; delete n.html; save(); boardRender(); }
+// mudou o texto cru de um ditado: o resumo velho não vale mais, refaz pela IA
+function reSum(n, was) {
+  if (!n || n.show !== 'raw' || !n.sum || !n.raw || n.raw === was) return;
+  n.stale = 1; save(); reSumNow(n);
+}
+const RESUM = new Set();
+function reSumNow(n) {
+  if (!aiKey()) return toast('O resumo ficou desatualizado: sem a chave da IA neste aparelho não consigo refazer');
+  if (RESUM.has(n.id)) return; RESUM.add(n.id);
+  const raw = n.raw; toast('Refazendo o resumo…');
+  aiSummary(raw).then(s => { if (n.raw !== raw || !s) return; n.sum = s; delete n.stale; if (n.show !== 'raw') { n.text = s; delete n.html; } save(); if (bdEl()) boardRender(); toast('✓ Resumo refeito'); })
+    .catch(e => toast('Não consegui refazer o resumo (' + e.message + ')')).finally(() => { RESUM.delete(n.id); if (n.stale && n.raw !== raw) reSumNow(n); });
+}
+function bdShowVer(n, v) { if (!n[v]) return; if (v === 'sum' && n.stale) reSumNow(n); n.show = v; n.text = n[v]; delete n.html; save(); boardRender(); }
 function bdFmt(e) {
   const b = e.target.closest('[data-fmt]'); if (!b || !BD.edit) return; const f = b.dataset.fmt;
   try { document.execCommand('styleWithCSS', false, true); } catch (er) {}
