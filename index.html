@@ -685,6 +685,7 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .bd-shape svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #home .bd-shape polygon{fill:color-mix(in srgb,var(--sc) 7%,transparent);stroke:var(--sc);stroke-width:2.5px;vector-effect:non-scaling-stroke}
 #home .bd-shape .bd-txt{position:relative;text-align:center;color:var(--sc);font-weight:600;max-width:100%}
+#home .bd-shape:not(.card) .bd-txt b{font-size:1.12em;font-weight:800}
 #home .bd-it.sel{outline:2px solid #3a7bd5;outline-offset:3px;z-index:99990!important}
 #home .bd-ink{z-index:100000}
 #home .bd-ovl{z-index:99995}
@@ -698,6 +699,39 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .rz::after{content:'';position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);border-radius:0 0 3px 0}
 #home .bd-it:hover>.rz,#home .bd-it.sel>.rz,#home .bd-fr:hover>.rz{opacity:1}
 #home .bd-svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+#home .bd-pc,#home .bd-npc{border-left:5px solid var(--pc)}
+#home .bd-tag{font-weight:700;font-size:12.5px;color:var(--pc)}
+#home .bd-npc .bd-txt::first-line{font-weight:700}
+#home .bd-pc .bd-txt:empty::before{content:'personagem, classe, gancho…';color:var(--mut);font-style:italic}
+#home .bd-shape.card{display:block;background:var(--card);border:1px solid var(--ln);border-left:5px solid var(--sc);border-radius:12px;padding:10px 13px 12px;box-shadow:0 2px 6px rgba(43,39,34,.07)}
+#home .bd-shape.card .bd-txt{text-align:left;color:var(--ink);font-weight:400;font-size:15px}
+#home .bd-shape.card .bd-txt b{color:var(--sc)}
+#home .bd-lk.arr{marker-end:url(#bdArr)}
+#home .bd-links marker path{fill:var(--mut)}
+#home .bd-msel{border:0;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;margin-right:4px}
+#home .bd-title[data-bd]{cursor:pointer}
+#home .rpgnet{display:block;overflow:visible}
+#home .rpgnet text{fill:var(--ink);font-family:system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+#home .rpgnet .em{font-size:15px;font-weight:700;dominant-baseline:central;fill:#2b2722}
+#home .rpgnet .nm{font-size:14px;font-weight:600}
+#home .rpgnet line{cursor:help}
+#rpgpk .rls{max-height:44vh;overflow-y:auto;text-align:left;margin:6px 0 4px}
+#rpgpk .rls a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;cursor:pointer;font-size:15px}
+#rpgpk .rls a:hover{background:color-mix(in srgb,var(--dt) 6%,transparent)}
+#rpgpk .rls a i{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#2b2722;flex:none}
+#rpgpk .rls a.on{background:color-mix(in srgb,#3a7bd5 16%,transparent);font-weight:600}
+#rpgpk .rls a.on::after{content:'✓';margin-left:auto;color:#3a7bd5;font-weight:700}
+#rpgpk .rct{font-size:12.5px;color:var(--dm);text-align:left;margin-top:8px}
+#rpgpk input.rnm,#rpgpk input.rq{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--dl);background:var(--dc);color:var(--dt);font:inherit;font-size:15px}
+#rpgpk input.rnm{font-family:'Literata',Georgia,serif;font-size:17px}
+#rpgpk .rsd{display:flex;gap:8px;text-align:left;font-size:13.5px;line-height:1.45;color:var(--dm);align-items:flex-start;margin-top:12px;cursor:pointer}
+#rpgpk{position:fixed;inset:0;z-index:10000;background:rgba(30,27,23,.45);display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;--dc:#fffdf8;--dt:#2b2722;--dm:#8a8173;--dl:#e4dccd}
+#rpgpk.dark{--dc:#26231f;--dt:#ece6da;--dm:#a39a8b;--dl:#3a352f}
+#rpgpk .dkc{background:var(--dc);color:var(--dt);border-radius:20px;padding:24px 22px 18px;width:min(440px,92vw);max-height:90vh;overflow-y:auto;box-sizing:border-box;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#rpgpk .dkt{font-family:'Literata',Georgia,serif;font-size:21px;margin-bottom:16px}
+#rpgpk .dkrow{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+#rpgpk button{font:inherit;font-size:15px;border:1px solid var(--dl);background:none;color:var(--dt);padding:10px 18px;border-radius:22px;cursor:pointer}
+#rpgpk button.save{background:var(--dt);color:var(--dc);border-color:var(--dt);font-weight:600}
 #home .bd-lk{fill:none;stroke:var(--mut);stroke-width:2.2px;opacity:.75;stroke-linecap:round}
 #home .bd-lk.sel{stroke:#3a7bd5;opacity:1;stroke-width:3px}
 #home .bd-lk.tmp{stroke-dasharray:6 6}
@@ -909,6 +943,9 @@ function fixup() {
   S.sideOrder = S.sideOrder || [];
   // quadro do diário no PC: posição de cada caixinha, molduras, ligações, formas e desenhos
   S.board = Object.assign({ pos: {}, frames: {}, links: [], shapes: [], strokes: [] }, S.board || {});
+  // mesas de RPG: cada uma tem jogadores (pessoas da Rede), NPCs e um quadro próprio
+  S.rpg = S.rpg || {}; S.rpg.mesas = S.rpg.mesas || [];
+  S.rpg.mesas.forEach(m => { m.players = m.players || []; m.npcs = m.npcs || []; m.pcs = m.pcs || {}; m.board = Object.assign({ pos: {}, frames: {}, links: [], shapes: [], strokes: [], att1: 1 }, m.board || {}); });
   const nid = n => { if (n && !n.id) n.id = uid(); };
   S.journal = S.journal || []; S.journal.forEach(nid);
   (S.areas || []).forEach(a => (a.skills || []).forEach(k => { k.notes = k.notes || []; k.dos = k.dos || []; k.donts = k.donts || []; k.notes.forEach(nid); k.dos.forEach(nid); k.donts.forEach(nid); }));
@@ -3044,11 +3081,12 @@ function go(v, push = true) {
 addEventListener('popstate', e => go((e.state && e.state.hv) || { v: 'home' }, false));
 // no PC, a ilha embaixo troca entre Conexões e Diário (no celular já tem as abas)
 const island = document.createElement('div'); island.id = 'island';
-island.innerHTML = `<i class="pill"></i><button data-v="graph" title="Conexões"><b>◎</b>Conexões</button><button data-v="diario" title="Diário"><b>☰</b>Diário</button>`;
+island.innerHTML = `<i class="pill"></i><button data-v="graph" title="Conexões"><b>◎</b>Conexões</button><button data-v="diario" title="Diário"><b>☰</b>Diário</button><button data-v="rpg" title="Mesa de RPG" hidden><b>🎲</b>RPG</button>`;
 document.body.appendChild(island);
 island.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== HV.v) go({ v: b.dataset.v }); });
 function islandSync() {
-  const v = HV.v, on = isDesk() && (v === 'graph' || v === 'diario'), was = document.body.classList.contains('isl');
+  const v = HV.v, on = isDesk() && (v === 'graph' || v === 'diario' || v === 'rpg'), was = document.body.classList.contains('isl');
+  island.querySelector('[data-v="rpg"]').hidden = !S.rpg.mesas.length;
   document.body.classList.toggle('isl', on); if (!on) { island.dataset.v = ''; return; }
   let act = null; island.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === v); if (b.dataset.v === v) act = b; });
   const p = island.querySelector('.pill'); if (!was) p.style.transition = 'none';
@@ -3275,7 +3313,7 @@ function viewScene() {
     ${SCN_ST.tt}${SCN_ST.box}${STK.map(scnStk).join('')}
     ${fr.map(f => f.lbl).join('')}<style>${fr.map(f => f.css).join('')}</style>
     <foreignObject class="scnote-fo" x="530" y="18" width="540" height="250"><div xmlns="http://www.w3.org/1999/xhtml" class="scnote"></div></foreignObject></svg>
-    <div class="scn-ui"><span>${esc(me ? me.name : 'Você')} · nível ${Math.floor(totalLevel())}</span>${syncBtn()}<button class="theme" data-h="theme" title="Tema: ${themeLabel()}">${themeIcon()}</button></div></div>`;
+    <div class="scn-ui"><span>${esc(me ? me.name : 'Você')} · nível ${Math.floor(totalLevel())}</span><button data-h="${S.rpg.mesas.length ? 'rpg' : 'rpgnew'}" title="${S.rpg.mesas.length ? 'Mesa de RPG' : 'Criar mesa de RPG'}">🎲</button>${syncBtn()}<button class="theme" data-h="theme" title="Tema: ${themeLabel()}">${themeIcon()}</button></div></div>`;
 }
 // sempre tem uma anotação aleatória (solta, de alguém ou post-it) no alto da árvore; troca de tempos em tempos
 const SCN_NOTE_MS = 22000;
@@ -3318,10 +3356,14 @@ setInterval(() => {
 
 /* ---------- telas ---------- */
 function renderHome() {
-  const v = HV.v, onBoard = v === 'diario' && isDesk();
-  if (BD.edit && !onBoard) bdEditEnd(); // saiu do quadro escrevendo: guarda antes
+  const v = HV.v, onBoard = (v === 'diario' || (v === 'rpg' && !!MESA())) && isDesk(), mk = v === 'rpg' && MESA() ? 'rpg:' + MESA().id : 'diario';
+  if (BD.edit && (!onBoard || BD.modeKey !== mk)) bdEditEnd(); // saiu do quadro escrevendo: guarda antes
   if (onBoard) {
     homeEl.dataset.sig = ''; sheet = null;
+    if (BD.modeKey !== mk) { // diário ↔ mesa (ou outra mesa): cada quadro com a sua câmera e o seu desfazer
+      if (bdEl()) homeEl.innerHTML = ''; BD.modeKey = mk; BD.mode = v === 'rpg' ? 'rpg' : 'diario';
+      Object.assign(BD, { sel: null, undo: [], tree: null, R: {}, F: {}, linkFrom: null, tool: 'sel' }); try { BD.cam = JSON.parse(localStorage.getItem(bdCamKey())); } catch (e) { BD.cam = null; }
+    }
     if (!bdEl()) { Object.assign(BD, { edit: null, op: null, pick: null, linkFrom: null, drawing: null, pending: false }); homeEl.innerHTML = viewBoard(); bindBoard(); }
     boardRender(); loadArt(); if (!CULT) loadCultura();
     const fk = HV.jFocus ? 'n:' + HV.jFocus : HV.pitFocus ? 'pit:' + HV.pitFocus : null; HV.jFocus = HV.pitFocus = null;
@@ -3336,7 +3378,7 @@ function renderHome() {
   homeEl.dataset.sig = '';
   const tab = (id, ic, lb, on) => `<a data-tab="${id}" class="${on ? 'on' : ''}"><b>${ic}</b>${lb}</a>`;
   const onDiario = v === 'diario';
-  homeEl.innerHTML = `<div class="wrap">${v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : v === 'diario' ? viewDiario() : v === 'ficha' ? back('Ficha') + viewMain() : viewMain()}</div>
+  homeEl.innerHTML = `<div class="wrap">${v === 'rpg' ? viewRpgMobile() : v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : v === 'diario' ? viewDiario() : v === 'ficha' ? back('Ficha') + viewMain() : viewMain()}</div>
     ${v !== 'skill' && v !== 'review' && v !== 'diario' ? '<button class="fab" data-h="anotar">✎ Anotar</button>' : ''}
     <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || v === 'ficha' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', v === 'graph')}${tab('diario', '☰', 'Diário', onDiario)}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
     ${sheet ? sheetHTML() : ''}`;
@@ -3351,7 +3393,7 @@ function viewMain() {
     ${fk ? `<div class="focus" data-skill="${fk.id}"><div class="k">Foco da semana</div><div class="serif" style="font-size:18px">${esc(fk.name)}</div>${fk.dos[0] ? `<div class="fx" style="font-size:13px;color:#6b6255">${esc(fk.dos[0].t)}</div>` : ''}</div>` : ''}
     ${S.areas.map(a => { const lv = areaLevel(a); return `<div class="row" data-area="${a.id}"><span class="dot" style="background:${a.color}"></span>
       <div class="nm"><b>${esc(a.name)}</b><i>${areaSub(a)}</i>${line(lv, a.color)}</div>${lvCell(lv)}</div>`; }).join('')}
-    <div style="margin-top:16px"><button data-h="addarea" style="border-style:dashed;color:var(--mut)">+ Nova área</button></div>`;
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button data-h="addarea" style="border-style:dashed;color:var(--mut)">+ Nova área</button>${S.rpg.mesas.length ? `<button data-h="rpg">🎲 Mesa de RPG</button><button data-h="rpgnew" style="border-style:dashed;color:var(--mut)">+ outra mesa</button>` : '<button data-h="rpgnew">🎲 Criar mesa de RPG</button>'}</div>`;
 }
 /* ---------- diário em forma de caderno: capítulos, sumário e marca-páginas ---------- */
 const byTs = (a, b) => b.n.ts - a.n.ts;
@@ -3959,6 +4001,9 @@ homeEl.addEventListener('click', e => {
   switch (t.dataset.h) {
     case 'back': return history.back();
     case 'ficha': return go({ v: 'ficha' });
+    case 'rpg': return S.rpg.mesas.length ? go({ v: 'rpg' }) : rpgPick(null);
+    case 'rpgnew': return rpgPick(null);
+    case 'rpgpl': return rpgPick(MESA());
     case 'graph': return go({ v: 'graph' });
     case 'sync': return $('#bSync').click();
     case 'review': return go({ v: 'review' });
@@ -4226,7 +4271,11 @@ function micEntry(to, r) {
 }
 
 /* ================= Diário no PC: quadro livre (tipo Miro) ================= */
-const BD = { cam: null, tool: 'sel', color: 'ink', sel: null, edit: null, linkFrom: null, op: null, undo: [], R: {}, F: {}, tree: null, pending: false, space: false, flash: null, mouse: { x: 0, y: 0 } };
+const MESA = () => (S.rpg.mesas.find(m => m.id === S.rpg.cur) || S.rpg.mesas[0]);
+const BB = () => BD.mode === 'rpg' && MESA() ? MESA().board : S.board;
+const setBB = b => { if (BD.mode === 'rpg' && MESA()) MESA().board = b; else S.board = b; };
+const bdCamKey = () => BD.mode === 'rpg' ? 'rede-rpg-cam-' + (MESA() || {}).id : 'rede-board-cam';
+const BD = { mode: 'diario', modeKey: 'diario', cam: null, tool: 'sel', color: 'ink', sel: null, edit: null, linkFrom: null, op: null, undo: [], R: {}, F: {}, tree: null, pending: false, space: false, flash: null, mouse: { x: 0, y: 0 } };
 try { BD.cam = JSON.parse(localStorage.getItem('rede-board-cam')); } catch (e) {}
 const BD_C = { ink: 'var(--ink)', red: '#d64545', blue: '#3a7bd5', green: '#2e9b5e', purple: '#8b5cc7', orange: '#e08a2c' };
 const BD_HL = { ink: '#ffd400', red: '#ff7a7a', blue: '#6db4ff', green: '#6ee08a', purple: '#c49bff', orange: '#ffb15c' };
@@ -4256,7 +4305,29 @@ const bdRich = h => /<(b|strong|i|em|u)\b|style=/i.test(h || '');
 const bdShow = n => n.html ? bdClean(n.html) : esc(n.text || '');
 const bdTodos = () => `${S.todos.filter(t => !t.done).sort((a, b) => b.ts - a.ts).map(todoHome).join('') || '<div class="sm">nada pendente</div>'}<a class="pka ok" data-h="todoadd" style="display:inline-block;margin-top:10px">+ pendência</a>`;
 // os capítulos do caderno viram molduras; dentro delas, uma moldura menor por pessoa / habilidade
+function rpgTree() {
+  const m = MESA(), T = []; if (!m) return T;
+  T.push({ key: 'g:jog', title: 'Jogadores', col: '#3a7bd5', cols: 3, items: m.players.map(byId).filter(Boolean).map(p => ({ key: 'pc:' + p.id, kind: 'pc', p })) });
+  T.push({ key: 'g:npc', title: 'NPCs', col: '#8b5cc7', cols: 2, items: m.npcs.map(c => ({ key: 'npc:' + c.id, kind: 'npc', c })) });
+  T.push({ key: 'g:rede', title: 'Conexões entre os jogadores', col: '#e0457b', widget: rpgNet, ww: 580 });
+  return T;
+}
+// só as ligações entre os jogadores (as suas com eles ficam de fora)
+function rpgNet() {
+  const m = MESA(), ps = m ? m.players.map(byId).filter(Boolean) : [];
+  if (ps.length < 2) return '<div class="sm">Escolha pelo menos 2 jogadores pra ver as conexões entre eles.</div>';
+  const W = 536, H = 340, cx = W / 2, cy = H / 2, rx = 200, ry = 122;
+  const P = ps.map((p, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / ps.length; return { p, x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry }; });
+  let L = '', n = 0;
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+    const l = linkBetween(P[i].p.id, P[j].p.id); if (!l) continue; n++; const v = linkVal(l), A = P[i], B2 = P[j];
+    L += `<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B2.x.toFixed(1)}" y2="${B2.y.toFixed(1)}" stroke="${vc(v)}" stroke-width="${Math.min(8, ew(v) + 1).toFixed(1)}" stroke-linecap="round"${v < N ? ' stroke-dasharray="8 6"' : ''}><title>${esc(A.p.name)} e ${esc(B2.p.name)}: ${WORDS[clamp(Math.round(v), 0, 10)]}</title></line>`;
+  }
+  const nodes = P.map(o => `<g><circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="23" fill="${pfill(o.p)}" stroke="${pcol(o.p, 42)}" stroke-width="2"/><text class="em" x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}">${esc(o.p.emoji || initials(o.p.name))}</text><text class="nm" x="${o.x.toFixed(1)}" y="${(o.y + (o.y > cy + 1 ? 40 : -32)).toFixed(1)}">${esc(o.p.name)}</text></g>`).join('');
+  return `<svg class="rpgnet" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${L}${nodes}</svg><div class="sm">${n ? `${n} ${n > 1 ? 'ligações' : 'ligação'} entre eles · verde é amizade, vermelho/tracejado é atrito` : 'Nenhum deles tem ligação com outro ainda (dá pra criar na Rede).'}</div>`;
+}
 function bdTree() {
+  if (BD.mode === 'rpg') return rpgTree();
   const T = [], note = (n, x) => ({ key: 'n:' + n.id, kind: 'note', n, ...x }), byNew = (a, b) => b.ts - a.ts;
   T.push({ key: 'g:solto', title: 'Soltas', col: '#8f8577', cat: '', cols: 3, items: [...S.journal].sort(byNew).map(n => note(n, {})) });
   const prox = S.people.filter(p => !p.center && (afinidade(p) ?? 0) >= 7).sort((a, b) => afinidade(b) - afinidade(a));
@@ -4281,22 +4352,24 @@ function bdItemHTML(it, P) {
   P = P || { x: -99999, y: 0 };
   const w = P.w || (it.kind === 'pit' ? BD_PW : BD_W), st = `left:${P.x}px;top:${P.y}px;width:${w}px${P.h ? `;min-height:${P.h}px` : ''}${P.z ? `;z-index:${P.z}` : ''}`;
   const cls = `bd-it${BD.sel === it.key ? ' sel' : ''}${BD.flash === it.key ? ' flash' : ''}`;
+  if (it.kind === 'pc') { const p = it.p, d = (MESA().pcs || {})[p.id] || {}; return `<div class="${cls} bd-card bd-pc" data-k="${it.key}" style="${st};--pc:${pcol(p, 50)}"><div class="bd-hd"><span class="bd-tag">${esc(p.emoji || '🎲')} ${esc(p.name)}</span><span class="bd-dt">jogador</span></div><div class="bd-txt">${d.html ? bdClean(d.html) : esc(d.t || '')}</div><i class="rz"></i></div>`; }
+  if (it.kind === 'npc') { const c = it.c; return `<div class="${cls} bd-card bd-npc" data-k="${it.key}" style="${st};--pc:${BD_C[c.c] || BD_C.purple}"><div class="bd-hd"><span class="bd-tag">NPC</span></div><div class="bd-txt">${c.html ? bdClean(c.html) : esc(c.t || '')}</div><i class="rz"></i></div>`; }
   if (it.kind === 'pit') return `<div class="${cls} bd-pit ${it.good ? 'ok' : 'no'}" data-k="${it.key}" style="${st}"><div class="bd-txt">${esc(it.d.t)}</div><i class="rz"></i></div>`;
   const n = it.n, p = it.person;
   const sw = n.raw && n.sum ? `<span class="bd-sw" title="Ver o resumo ou tudo o que foi falado"><b class="${n.show !== 'raw' ? 'on' : ''}" data-bd="show" data-v="sum">resumo</b><b class="${n.show === 'raw' ? 'on' : ''}" data-bd="show" data-v="raw">cru</b></span>` : '';
   return `<div class="${cls} bd-card" data-k="${it.key}" style="${st}"><div class="bd-hd">${p ? nbVote({ n, person: p.id }) : ''}<span class="bd-dt">${n.raw ? '🎤 ' : ''}${bdDate(n.ts)}</span>${sw}</div><div class="bd-txt">${bdShow(n)}</div><i class="rz"></i></div>`;
 }
 function bdShapeHTML(s) {
-  return `<div class="bd-it bd-shape ${s.t}${BD.sel === 's:' + s.id ? ' sel' : ''}" data-k="s:${s.id}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;--sc:${BD_C[s.c] || 'var(--ink)'}">${s.t === 'dia' ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,1 99,50 50,99 1,50"/></svg>' : ''}<div class="bd-txt">${s.html ? bdClean(s.html) : ''}</div><i class="rz"></i></div>`;
+  return `<div class="bd-it bd-shape ${s.t}${BD.sel === 's:' + s.id ? ' sel' : ''}" data-k="s:${s.id}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;${s.t === 'card' ? (s.h ? `min-height:${s.h}px;` : '') : `height:${s.h}px;`}--sc:${BD_C[s.c] || 'var(--ink)'}">${s.t === 'dia' ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,1 99,50 50,99 1,50"/></svg>' : ''}<div class="bd-txt">${s.html ? bdClean(s.html) : ''}</div><i class="rz"></i></div>`;
 }
 // traço feito em cima de um cartão fica preso a ele (guarda a posição relativa e anda junto)
-const bdAbs = s => { if (!s.on) return s.p; const r = BD.R[s.on] || S.board.pos[s.on] || (s.on.startsWith('s:') ? S.board.shapes.find(x => 's:' + x.id === s.on) : null); return r ? s.p.map((v, i) => v + (i % 2 ? r.y : r.x)) : null; };
+const bdAbs = s => { if (!s.on) return s.p; const r = BD.R[s.on] || BB().pos[s.on] || (s.on.startsWith('s:') ? BB().shapes.find(x => 's:' + x.id === s.on) : null); return r ? s.p.map((v, i) => v + (i % 2 ? r.y : r.x)) : null; };
 function bdAttach(s) {
   const n = s.p.length / 2; let best = null, bc = 0, bz = -9;
   for (const k of Object.keys(BD.R)) {
     if (k === 'new') continue; const r = BD.R[k]; let c = 0;
     for (let i = 0; i < s.p.length; i += 2) if (s.p[i] >= r.x - 4 && s.p[i] <= r.x + r.w + 4 && s.p[i + 1] >= r.y - 4 && s.p[i + 1] <= r.y + r.h + 4) c++;
-    const z = k.startsWith('s:') ? -1 : ((S.board.pos[k] || {}).z || 0) + (BD.sel === k ? 1e6 : 0);
+    const z = k.startsWith('s:') ? -1 : ((BB().pos[k] || {}).z || 0) + (BD.sel === k ? 1e6 : 0);
     if (c > bc || (c && c === bc && z > bz)) { best = k; bc = c; bz = z; }
   }
   if (!best || bc < n * .6) return;
@@ -4309,16 +4382,17 @@ function bdStrokeSVG(s) {
   if (p.length > 2) d += `L${p[p.length - 2]} ${p[p.length - 1]}`;
   return `<path class="${s.hl ? 'hl' : ''}" d="${d}" style="stroke:${s.hl ? BD_HL[s.c] || '#ffd400' : BD_C[s.c] || 'var(--ink)'};stroke-width:${s.w}"/>`;
 }
-const bdInk = () => { const s = bdEl() && bdEl().querySelector('.bd-ink'); if (s) s.innerHTML = S.board.strokes.map(bdStrokeSVG).join('') + (BD.drawing ? bdStrokeSVG(BD.drawing) : ''); };
+const bdInk = () => { const s = bdEl() && bdEl().querySelector('.bd-ink'); if (s) s.innerHTML = BB().strokes.map(bdStrokeSVG).join('') + (BD.drawing ? bdStrokeSVG(BD.drawing) : ''); };
 function viewBoard() {
   return `<div class="board t-${BD.tool}" id="board"><div class="bd-world"></div>
     <aside class="bd-toc"><div class="in"></div></aside>
     <div class="bd-top">
-      <div class="bd-pill"><button data-h="back" title="Voltar (Esc)">‹</button><span class="bd-title">Diário</span></div>
+      <div class="bd-pill"><button data-h="back" title="Voltar (Esc)">‹</button>${BD.mode === 'rpg' ? `<span class="bd-title" data-bd="rpgname" title="Clique pra renomear a mesa">🎲 ${esc(MESA().name)}</span>${S.rpg.mesas.length > 1 ? `<select class="bd-msel" title="Trocar de mesa">${S.rpg.mesas.map(m => `<option value="${m.id}"${m === MESA() ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}` : '<span class="bd-title">Diário</span>'}</div>
+      ${BD.mode === 'rpg' ? '<div class="bd-pill"><button data-bd="rpgpl" title="Escolher quem joga">👥 Jogadores</button><button data-bd="npc" title="Novo NPC no meio da tela">+ NPC</button></div>' : ''}
       <div class="bd-pill bd-tools"></div>
       <div class="bd-pill bd-cols"></div>
       <span class="bd-sp"></span>
-      <div class="bd-pill"><button data-bd="copy" title="Copiar tudo o que está anotado, pra colar numa conversa e organizar os pensamentos">📋 Copiar tudo</button>${syncBtn()}<button class="theme" data-h="theme" title="Tema">${themeIcon()}</button></div>
+      <div class="bd-pill"><button data-bd="copy" title="${BD.mode === 'rpg' ? 'Copiar a mesa inteira em texto, pra colar numa conversa e continuar a história' : 'Copiar tudo o que está anotado, pra colar numa conversa e organizar os pensamentos'}">📋 Copiar tudo</button>${BD.mode === 'rpg' ? '<button data-bd="rpgdel" title="Apagar esta mesa">🗑</button>' : ''}${syncBtn()}<button class="theme" data-h="theme" title="Tema">${themeIcon()}</button></div>
     </div>
     <div class="bd-pill bd-zoom"><button data-bd="zout" title="Afastar">−</button><span class="bd-zl">100%</span><button data-bd="zin" title="Aproximar">+</button><button data-bd="fit" title="Ver tudo">⤢</button></div>
     <button class="bd-mic" data-bd="mic" title="Ditar uma anotação">🎤</button>
@@ -4337,7 +4411,7 @@ function boardRender(force) {
   if (!force && (BD.edit || BD.op || BD.pick)) { BD.pending = true; return; }
   BD.pending = false;
   const firstCam = !BD.cam; if (firstCam) BD.cam = { x: 80, y: 90, z: .5 };
-  const T = BD.tree = bdTree(), B = S.board, W = bd.querySelector('.bd-world');
+  const T = BD.tree = bdTree(), B = BB(), W = bd.querySelector('.bd-world');
   const all = []; T.forEach(g => { all.push({ f: g }); (g.subs || []).forEach(s => all.push({ f: s, sub: 1 })); });
   const items = all.flatMap(x => x.f.items || []);
   // limpa o que já não existe (anotação apagada em outro aparelho, por exemplo)
@@ -4366,7 +4440,7 @@ function bdMeasure() {
   W.querySelectorAll('.bd-fr').forEach(e => { BD.F[e.dataset.f] = { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }; });
 }
 function bdLayout(T, M) {
-  const B = S.board; let ch = false;
+  const B = BB(); let ch = false;
   const W_ = it => (B.pos[it.key] && B.pos[it.key].w) || (it.kind === 'pit' ? BD_PW : BD_W);
   const H_ = it => Math.max((B.pos[it.key] && B.pos[it.key].h) || 0, M[it.key] || 90);
   const placed = it => !!B.pos[it.key];
@@ -4429,12 +4503,12 @@ function bdMeasureTitles() {
 const bdCtr = (r, F, m = 0) => { const cx = r.x + r.w / 2, cy = r.y + r.h / 2; return cx >= F.x - m && cx <= F.x + F.w + m && cy >= F.y - m && cy <= F.y + F.h + m; };
 function bdOwn(k) {
   const T = BD.tree || []; for (const g of T) for (const s of g.subs || []) if (s.items.some(it => it.key === k)) return s.key;
-  const sol = T.find(g => g.key === 'g:solto'), SF = S.board.frames['g:solto'], r = BD.R[k];
-  return sol && SF && r && sol.items.some(it => it.key === k) && bdCtr(r, SF) ? 'g:solto' : null;
+  const r = BD.R[k]; for (const g of T) { const GF = BB().frames[g.key]; if (g.items && !g.widget && GF && r && g.items.some(it => it.key === k) && bdCtr(r, GF)) return g.key; }
+  return null;
 }
 function bdFrames(drag, own) {
-  const B = S.board, T = BD.tree || [], out = {}, mem = {}, top = {}, fr = {};
-  const dr = drag && /^(n|pit):/.test(drag) && BD.R[drag];
+  const B = BB(), T = BD.tree || [], out = {}, mem = {}, top = {}, fr = {};
+  const dr = drag && /^(n|pit|pc|npc):/.test(drag) && BD.R[drag];
   const box = key => {
     const f = fr[key], sub = top[key] === BD_STH, F0 = B.frames[key] || { x: 0, y: 0 }, mw = bdTitleW(f, sub), mh = sub ? 110 : 160, rs = mem[key].filter(Boolean);
     if (!rs.length) return { x: F0.x, y: F0.y, w: mw, h: mh };
@@ -4443,15 +4517,15 @@ function bdFrames(drag, own) {
     const cw = x1 - x0 + 2 * BD_P;
     return { x: Math.round(x0 - BD_P), y: Math.round(y0 - top[key]), w: Math.round(Math.max(sub ? Math.min(mw, cw + 60) : mw, cw)), h: Math.round(Math.max(mh, y1 - y0 + top[key] + BD_P)) };
   };
-  const subs = T.flatMap(g => g.subs || []), sol = T.find(g => g.key === 'g:solto'), SF = B.frames['g:solto'];
+  const subs = T.flatMap(g => g.subs || []), flats = T.filter(g => g.items && !g.widget);
   for (const s of subs) { fr[s.key] = s; top[s.key] = BD_STH; mem[s.key] = s.items.filter(it => it.key !== drag).map(it => BD.R[it.key]); out[s.key] = box(s.key); }
-  if (sol) { fr[sol.key] = sol; top[sol.key] = BD_TH; mem[sol.key] = sol.items.filter(it => it.key !== drag && SF && BD.R[it.key] && bdCtr(BD.R[it.key], SF)).map(it => BD.R[it.key]); out[sol.key] = box(sol.key); }
+  for (const g of flats) { const GF = B.frames[g.key]; fr[g.key] = g; top[g.key] = BD_TH; mem[g.key] = g.items.filter(it => it.key !== drag && GF && BD.R[it.key] && bdCtr(BD.R[it.key], GF)).map(it => BD.R[it.key]); out[g.key] = box(g.key); }
   let tgt = null;
   if (dr) {
     const other = subs.find(s => s.key !== own && bdCtr(dr, out[s.key]));
     if (other) tgt = other.key;
     else if (own && out[own] && bdCtr(dr, out[own], BD_KEEP)) tgt = own;
-    else if (sol && bdCtr(dr, out[sol.key])) tgt = sol.key;
+    else { const fl = flats.find(g => (g.key === 'g:solto' || g.items.some(it => it.key === drag)) && bdCtr(dr, out[g.key])); if (fl) tgt = fl.key; }
     if (tgt) { mem[tgt].push(dr); out[tgt] = box(tgt); }
   }
   for (const g of T) if (g.subs && !g.widget) { fr[g.key] = g; top[g.key] = BD_TH; mem[g.key] = g.subs.map(s => out[s.key]); out[g.key] = box(g.key); }
@@ -4464,7 +4538,7 @@ function bdApplyFit(fit) {
 // cartões encavalados: os dois ganham contorno tracejado por cima de tudo, dá pra ver a borda de um entrando no outro
 function bdOverlaps() {
   const bd = bdEl(), svg = bd && bd.querySelector('.bd-ovl'); if (!svg) return;
-  const ks = Object.keys(BD.R).filter(k => /^(n|pit):/.test(k) || k === 'new'), hit = new Set();
+  const ks = Object.keys(BD.R).filter(k => /^(n|pit|pc|npc):/.test(k) || k === 'new'), hit = new Set();
   for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
     const a = BD.R[ks[i]], b = BD.R[ks[j]];
     if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 3 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 3) { hit.add(ks[i]); hit.add(ks[j]); }
@@ -4477,7 +4551,10 @@ function bdLinks() {
   const svg = bdEl() && bdEl().querySelector('.bd-links'); if (!svg) return;
   const c = k => { const r = BD.R[k]; return r && [r.x + r.w / 2, r.y + r.h / 2]; };
   let h = '';
-  for (const l of S.board.links) { const a = c(l.a), b = c(l.b); if (!a || !b) continue; const d = bdCurve(a, b); h += `<path class="bd-lk${BD.sel === 'l:' + l.id ? ' sel' : ''}" d="${d}"/><path class="bd-lkh" data-l="${l.id}" d="${d}"/>`; }
+  const arr = BD.mode === 'rpg', edge = (r, from, to) => { const dx = to[0] - from[0], dy = to[1] - from[1], t = Math.min(Math.abs(dx) > .01 ? (r.w / 2 + 7) / Math.abs(dx) : 1e9, Math.abs(dy) > .01 ? (r.h / 2 + 7) / Math.abs(dy) : 1e9); return t >= 1 ? from : [to[0] - dx * t, to[1] - dy * t]; };
+  if (arr) h += '<defs><marker id="bdArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>';
+  for (const l of BB().links) { const a = c(l.a), b = c(l.b); if (!a || !b) continue; let d = bdCurve(a, b);
+    if (arr) { const k = .12, q = [(a[0] + b[0]) / 2 - (b[1] - a[1]) * k, (a[1] + b[1]) / 2 + (b[0] - a[0]) * k], a2 = edge(BD.R[l.a], q, a), b2 = edge(BD.R[l.b], q, b); d = `M${a2[0]} ${a2[1]}Q${q[0]} ${q[1]} ${b2[0]} ${b2[1]}`; } h += `<path class="bd-lk${BD.sel === 'l:' + l.id ? ' sel' : ''}${arr ? ' arr' : ''}" d="${d}"/><path class="bd-lkh" data-l="${l.id}" d="${d}"/>`; }
   if (BD.linkFrom) { const a = c(BD.linkFrom); if (a) h += `<path class="bd-lk tmp" d="M${a[0]} ${a[1]}L${BD.mouse.x} ${BD.mouse.y}"/>`; }
   svg.innerHTML = h;
 }
@@ -4489,7 +4566,7 @@ function bdCam(c) {
   W.classList.add('mv'); clearTimeout(BD.crispT); BD.crispT = setTimeout(() => W.classList.remove('mv'), 140);
   bd.style.backgroundSize = `${24 * z}px ${24 * z}px`; bd.style.backgroundPosition = `${x}px ${y}px`;
   const zl = bd.querySelector('.bd-zl'); if (zl) zl.textContent = Math.round(z * 100) + '%';
-  bdFloat(); clearTimeout(BD.camT); BD.camT = setTimeout(() => { try { localStorage.setItem('rede-board-cam', JSON.stringify(BD.cam)); } catch (e) {} }, 400);
+  bdFloat(); clearTimeout(BD.camT); BD.camT = setTimeout(() => { try { localStorage.setItem(bdCamKey(), JSON.stringify(BD.cam)); } catch (e) {} }, 400);
 }
 const bdW2S = (x, y) => [x * BD.cam.z + BD.cam.x, y * BD.cam.z + BD.cam.y];
 const bdS2W = (sx, sy) => { const r = bdEl().getBoundingClientRect(); return [(sx - r.left - BD.cam.x) / BD.cam.z, (sy - r.top - BD.cam.y) / BD.cam.z]; };
@@ -4504,10 +4581,12 @@ function bdFit(r, pad = 70, anim = true) {
 const bdAll = () => { const rs = [...Object.values(BD.F), ...Object.values(BD.R)].filter(r => r.x > -9e4); if (!rs.length) return { x: 0, y: 0, w: 1200, h: 800 }; const x0 = Math.min(...rs.map(r => r.x)), y0 = Math.min(...rs.map(r => r.y)); return { x: x0, y: y0, w: Math.max(...rs.map(r => r.x + r.w)) - x0, h: Math.max(...rs.map(r => r.y + r.h)) - y0 }; };
 const bdVisible = r => { const bd = bdEl(), [x, y] = bdW2S(r.x, r.y); return x > 50 && y > 60 && x + r.w * BD.cam.z < bd.clientWidth && y + r.h * BD.cam.z < bd.clientHeight; };
 // ---------- barrinhas em cima da caixinha selecionada / sendo editada ----------
+// forma, cartão livre ou NPC: o que dá pra pintar
+const bdColored = k => k.startsWith('s:') ? BB().shapes.find(s => 's:' + s.id === k) : k.startsWith('npc:') && BD.mode === 'rpg' && MESA() ? MESA().npcs.find(c => 'npc:' + c.id === k) : null;
 function bdMiniHTML(k) {
   if (k.startsWith('l:')) return `<button data-bd="del">✕ Desligar</button>`;
-  const sh = k.startsWith('s:') ? S.board.shapes.find(s => 's:' + s.id === k) : null, ref = k.startsWith('n:') ? noteRef(k.slice(2)) : null;
-  return `<button data-bd="edit" title="Editar o texto (Enter)">✎ Editar</button><button data-bd="link" title="Ligar com outra caixinha (ou clique 2x nela)">🔗 Ligar</button>${ref && ref.person ? `<button data-h="openp" data-id="${ref.person.id}" title="Abrir na Rede">◎ Rede</button>` : ''}${sh ? '<i class="sep"></i>' + Object.entries(BD_C).map(([c, v]) => `<button class="sw${sh.c === c ? ' on' : ''}" data-bd="shc" data-v="${c}" style="background:${v}"></button>`).join('') : ''}<i class="sep"></i><button data-bd="del" title="Apagar (Delete)">🗑</button>`;
+  const sh = bdColored(k), ref = k.startsWith('n:') ? noteRef(k.slice(2)) : null, pid = k.startsWith('pc:') ? k.slice(3) : ref && ref.person ? ref.person.id : null;
+  return `<button data-bd="edit" title="Editar o texto (Enter)">✎ Editar</button><button data-bd="link" title="Ligar com outra caixinha (ou clique 2x nela)">🔗 Ligar</button>${pid ? `<button data-h="openp" data-id="${pid}" title="Abrir na Rede">◎ Rede</button>` : ''}${sh ? '<i class="sep"></i>' + Object.entries(BD_C).map(([c, v]) => `<button class="sw${sh.c === c ? ' on' : ''}" data-bd="shc" data-v="${c}" style="background:${v}"></button>`).join('') : ''}<i class="sep"></i><button data-bd="del" title="Apagar (Delete)">🗑</button>`;
 }
 function bdFmtHTML(k) {
   const ref = k.startsWith('n:') ? noteRef(k.slice(2)) : null, n = ref && ref.n;
@@ -4515,7 +4594,7 @@ function bdFmtHTML(k) {
     + (n && n.raw && n.sum ? `<button data-fmt="show" data-v="${n.show === 'raw' ? 'sum' : 'raw'}">${n.show === 'raw' ? 'ver resumo' : 'ver tudo (cru)'}</button><i class="sep"></i>` : '')
     + `<button data-fmt="done" title="Pronto (Ctrl+Enter ou Esc)">✓ Pronto</button>`;
 }
-function bdLinkMid(k) { const l = S.board.links.find(x => 'l:' + x.id === k), a = l && BD.R[l.a], b = l && BD.R[l.b]; return a && b ? { x: (a.x + a.w / 2 + b.x + b.w / 2) / 2 - 40, y: (a.y + a.h / 2 + b.y + b.h / 2) / 2 - 10, w: 80, h: 20 } : null; }
+function bdLinkMid(k) { const l = BB().links.find(x => 'l:' + x.id === k), a = l && BD.R[l.a], b = l && BD.R[l.b]; return a && b ? { x: (a.x + a.w / 2 + b.x + b.w / 2) / 2 - 40, y: (a.y + a.h / 2 + b.y + b.h / 2) / 2 - 10, w: 80, h: 20 } : null; }
 function bdFloat() {
   const bd = bdEl(); if (!bd || !BD.cam) return; const fm = bd.querySelector('.bd-fmt'), mi = bd.querySelector('.bd-mini');
   const k = BD.edit || BD.sel, r = k && (k.startsWith('l:') ? bdLinkMid(k) : BD.R[k]);
@@ -4548,13 +4627,15 @@ function bdEditEnd() {
   const k = BD.edit; if (!k) return; BD.edit = null;
   const it = bdEl() && bdEl().querySelector(`.bd-it[data-k="${k}"]`), el = it && it.querySelector('.bd-txt'); if (!el) return boardRender();
   el.contentEditable = 'false';
-  const html = bdClean(el.innerHTML), text = el.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), rich = bdRich(html), B = S.board;
-  if (k === 'new') {
+  const html = bdClean(el.innerHTML), text = el.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), rich = bdRich(html), B = BB();
+  if (k === 'new' && BD.mode === 'rpg') { // na mesa, caixinha nova é um cartão livre do quadro
+    if (text) { bdSnap(); const sh = { id: uid(), t: 'card', x: Math.round(it.offsetLeft), y: Math.round(it.offsetTop), w: BD_W, h: 0, c: BD.color, html }; B.shapes.push(sh); BD.sel = 's:' + sh.id; }
+  } else if (k === 'new') {
     const r = { x: it.offsetLeft, y: it.offsetTop, w: it.offsetWidth, h: it.offsetHeight };
     if (text) {
       const at = bdCatAt(r.x + r.w / 2, r.y + r.h / 2), n = addEntry(at.cat === 'pick' ? '' : at.cat, text);
       if (n) { if (rich) n.html = html; B.pos['n:' + n.id] = { x: Math.round(r.x), y: Math.round(r.y), w: BD_W }; if (at.snap) delete B.pos['n:' + n.id]; BD.sel = 'n:' + n.id; save();
-        if (at.cat === 'pick') { boardRender(); return bdPickPerson(r.x + r.w / 2, r.y, pid => { if (pid && moveNote(n.id, 'p:' + pid)) delete S.board.pos['n:' + n.id]; save(); boardRender(); }); } }
+        if (at.cat === 'pick') { boardRender(); return bdPickPerson(r.x + r.w / 2, r.y, pid => { if (pid && moveNote(n.id, 'p:' + pid)) delete BB().pos['n:' + n.id]; save(); boardRender(); }); } }
     }
   } else if (k.startsWith('n:')) {
     const ref = noteRef(k.slice(2)); if (ref) {
@@ -4563,7 +4644,9 @@ function bdEditEnd() {
     }
   } else if (k.startsWith('pit:')) {
     const p = bdPit(k.slice(4)); if (p) { if (text) p.d.t = text; else if (confirm('Apagar este post-it?')) { p.sk[p.w] = p.sk[p.w].filter(x => x !== p.d); BD.sel = null; } }
-  } else if (k.startsWith('s:')) { const sh = B.shapes.find(s => 's:' + s.id === k); if (sh) { if (text) sh.html = html; else delete sh.html; } }
+  } else if (k.startsWith('s:')) { const sh = B.shapes.find(s => 's:' + s.id === k); if (sh) { if (text) sh.html = html; else if (sh.t === 'card') { B.shapes = B.shapes.filter(x => x !== sh); BD.sel = null; } else delete sh.html; } }
+  else if (k.startsWith('pc:') && MESA()) { const m = MESA(), id = k.slice(3); if (text) m.pcs[id] = rich ? { t: text, html } : { t: text }; else delete m.pcs[id]; }
+  else if (k.startsWith('npc:') && MESA()) { const m = MESA(), c = m.npcs.find(x => 'npc:' + x.id === k); if (c) { if (text) { c.t = text; if (rich) c.html = html; else delete c.html; } else if (confirm('Apagar este NPC?')) { m.npcs = m.npcs.filter(x => x !== c); BD.sel = null; } } }
   save(); boardRender();
 }
 const bdPit = id => { for (const a of S.areas) for (const k of a.skills) for (const w of ['dos', 'donts']) { const d = k[w].find(x => x.id === id); if (d) return { d, sk: k, w }; } return null; };
@@ -4574,6 +4657,7 @@ function bdNewCard(wx, wy) {
 }
 // ---------- categoria: a moldura em que a caixinha está ----------
 function bdCatAt(x, y) {
+  if (BD.mode === 'rpg') return { cat: '', f: null };
   const inR = r => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; let top = null, sub = null;
   for (const g of BD.tree || []) { if (g.widget || !inR(BD.F[g.key])) continue; top = g; for (const s of g.subs || []) if (inR(BD.F[s.key])) sub = s; }
   if (sub) return { cat: sub.cat, f: sub };
@@ -4597,11 +4681,12 @@ function moveNote(id, to) {
 }
 // soltou a caixinha: se caiu em outra moldura, muda de categoria
 function bdDrop(k) {
-  const r = BD.R[k]; if (!r) return false; const at = bdCatAt(r.x + r.w / 2, r.y + r.h / 2), B = S.board;
+  if (BD.mode === 'rpg') return false;
+  const r = BD.R[k]; if (!r) return false; const at = bdCatAt(r.x + r.w / 2, r.y + r.h / 2), B = BB();
   if (k.startsWith('n:')) {
     const id = k.slice(2), ref = noteRef(id); if (!ref) return false;
     const cur = ref.person ? 'p:' + ref.person.id : ref.key === 'journal' ? '' : 'k:' + ref.own.id;
-    if (at.cat === 'pick') { if (ref.person) return false; save(); bdPickPerson(r.x + r.w / 2, r.y, pid => { if (pid && moveNote(id, 'p:' + pid)) delete S.board.pos[k]; save(); boardRender(); }); return true; }
+    if (at.cat === 'pick') { if (ref.person) return false; save(); bdPickPerson(r.x + r.w / 2, r.y, pid => { if (pid && moveNote(id, 'p:' + pid)) delete BB().pos[k]; save(); boardRender(); }); return true; }
     if (at.cat !== cur) moveNote(id, at.cat);
     if (at.snap) delete B.pos[k]; // caiu no meio da área, fora das habilidades: entra na habilidade mais perto
     return false;
@@ -4631,41 +4716,45 @@ function bdPickPerson(wx, wy, cb) {
 function bdLinkStart(k) { if (!k || k.startsWith('l:')) return; BD.linkFrom = k; bdSelect(k); bdTools(); bdHint('🔗 Clique em outra caixinha pra ligar · clicar numa já ligada desliga · Esc cancela'); }
 function bdLinkEnd() { BD.linkFrom = null; bdTools(); bdHint(''); bdLinks(); }
 function bdToggleLink(a, b) {
-  bdSnap(); const B = S.board, ex = B.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+  bdSnap(); const B = BB(), ex = B.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
   if (ex) { B.links = B.links.filter(l => l !== ex); toast('Desligadas'); } else { B.links.push({ id: uid(), a, b }); toast('🔗 Ligadas'); }
   save(); bdLinks();
 }
 function bdDelete(k) {
-  if (!k) return; const B = S.board;
+  if (!k) return; const B = BB();
   if (k.startsWith('l:')) { bdSnap(); B.links = B.links.filter(l => 'l:' + l.id !== k); }
   else if (k.startsWith('s:')) { bdSnap(); B.shapes = B.shapes.filter(s => 's:' + s.id !== k); }
   else if (k.startsWith('n:')) { if (!delNote(k.slice(2))) return; }
   else if (k.startsWith('pit:')) { const p = bdPit(k.slice(4)); if (!p || !confirm('Apagar este post-it?')) return; p.sk[p.w] = p.sk[p.w].filter(x => x !== p.d); }
+  else if (k.startsWith('pc:') && MESA()) { const m = MESA(), id = k.slice(3); if (!confirm(`Tirar ${nameOf(id)} da mesa?`)) return; bdSnap(); m.players = m.players.filter(x => x !== id); delete m.pcs[id]; }
+  else if (k.startsWith('npc:') && MESA()) { const m = MESA(); if (!confirm('Apagar este NPC?')) return; bdSnap(); m.npcs = m.npcs.filter(x => 'npc:' + x.id !== k); }
   BD.sel = null; save(); boardRender();
 }
-function bdSnap() { const s = JSON.stringify(S.board); if (BD.undo[BD.undo.length - 1] !== s) BD.undo.push(s); if (BD.undo.length > 40) BD.undo.shift(); }
+// na mesa, desfazer cobre o quadro e também NPCs, jogadores e personagens
+const bdSnapObj = () => { const m = BD.mode === 'rpg' && MESA(); return m ? { board: m.board, npcs: m.npcs, players: m.players, pcs: m.pcs } : BB(); };
+function bdSnap() { const s = JSON.stringify(bdSnapObj()); if (BD.undo[BD.undo.length - 1] !== s) BD.undo.push(s); if (BD.undo.length > 40) BD.undo.shift(); }
 function bdUndo() {
-  const cur = JSON.stringify(S.board); let s; while ((s = BD.undo.pop()) && s === cur);
-  if (!s) return toast('Nada pra desfazer'); S.board = JSON.parse(s); BD.sel = null; save(); boardRender(); toast('↶ Desfeito');
+  const cur = JSON.stringify(bdSnapObj()); let s; while ((s = BD.undo.pop()) && s === cur);
+  if (!s) return toast('Nada pra desfazer'); if (BD.mode === 'rpg' && MESA()) Object.assign(MESA(), JSON.parse(s)); else setBB(JSON.parse(s)); BD.sel = null; save(); boardRender(); toast('↶ Desfeito');
 }
 const bdSegD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0; return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
 function bdErase(x, y) {
-  const B = S.board, rad = 9 / BD.cam.z, n0 = B.strokes.length;
+  const B = BB(), rad = 9 / BD.cam.z, n0 = B.strokes.length;
   B.strokes = B.strokes.filter(s => { const p = bdAbs(s), lim = rad + s.w / 2; if (!p) return true; if (p.length === 2) return Math.hypot(x - p[0], y - p[1]) >= lim; for (let i = 0; i < p.length - 2; i += 2) if (bdSegD(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]) < lim) return false; return true; });
   if (B.strokes.length !== n0) { if (BD.op) BD.op.erased = true; bdInk(); }
 }
 function bdContents(k) {
   const F = BD.F[k]; if (!F) return { frames: [k], items: [], strokes: [] };
-  const frames = [k, ...Object.keys(BD.F).filter(f => f !== k && S.board.frames[f] && bdIn(BD.F[f], F) && BD.F[f].w * BD.F[f].h < F.w * F.h)];
+  const frames = [k, ...Object.keys(BD.F).filter(f => f !== k && BB().frames[f] && bdIn(BD.F[f], F) && BD.F[f].w * BD.F[f].h < F.w * F.h)];
   const items = Object.keys(BD.R).filter(i => i !== 'new' && bdIn(BD.R[i], F));
-  const strokes = S.board.strokes.filter(s => { if (s.on) return false; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < s.p.length; i += 2) { x0 = Math.min(x0, s.p[i]); x1 = Math.max(x1, s.p[i]); y0 = Math.min(y0, s.p[i + 1]); y1 = Math.max(y1, s.p[i + 1]); } return bdIn({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, F); });
+  const strokes = BB().strokes.filter(s => { if (s.on) return false; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < s.p.length; i += 2) { x0 = Math.min(x0, s.p[i]); x1 = Math.max(x1, s.p[i]); y0 = Math.min(y0, s.p[i + 1]); y1 = Math.max(y1, s.p[i + 1]); } return bdIn({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, F); });
   return { frames, items, strokes };
 }
 function bdPlace(k, x, y) { const e = bdEl().querySelector(`.bd-it[data-k="${k}"]`); if (e) { e.style.left = x + 'px'; e.style.top = y + 'px'; } if (BD.R[k]) { BD.R[k].x = x; BD.R[k].y = y; } }
 // a última caixinha mexida fica por cima das outras
-const bdTopZ = k => { const P = S.board.pos, top = Object.keys(P).reduce((m, x) => Math.max(m, P[x].z || 0), 0); return P[k] && P[k].z === top && top ? top : top + 1; };
+const bdTopZ = k => { const P = BB().pos, top = Object.keys(P).reduce((m, x) => Math.max(m, P[x].z || 0), 0); return P[k] && P[k].z === top && top ? top : top + 1; };
 function bdCommitPos(k, keepZ) {
-  const r = BD.R[k]; if (!r) return; const B = S.board;
+  const r = BD.R[k]; if (!r) return; const B = BB();
   if (k.startsWith('s:')) { const sh = B.shapes.find(s => 's:' + s.id === k); if (sh) { sh.x = Math.round(r.x); sh.y = Math.round(r.y); } }
   else B.pos[k] = { ...(B.pos[k] || {}), x: Math.round(r.x), y: Math.round(r.y), w: (B.pos[k] && B.pos[k].w) || Math.round(r.w), z: keepZ ? (B.pos[k] || {}).z : bdTopZ(k) };
 }
@@ -4686,7 +4775,7 @@ function bdDown(e) {
   const it = t.closest('.bd-it'), fh = t.closest('.bd-fh'), rz = t.closest('.rz'), lk = t.closest('.bd-lkh');
   if (BD.linkFrom) { e.preventDefault(); if (it && it.dataset.k !== BD.linkFrom && it.dataset.k !== 'new') bdToggleLink(BD.linkFrom, it.dataset.k); return bdLinkEnd(); }
   if (tool === 'txt' && !it) { e.preventDefault(); return bdNewCard(wx, wy); }
-  if (/^(rect|ell|dia)$/.test(tool) && !rz) { e.preventDefault(); bdSnap(); const sh = { id: uid(), t: tool, x: Math.round(wx), y: Math.round(wy), w: 1, h: 1, c: BD.color }; S.board.shapes.push(sh); bd.querySelector('.bd-world').insertAdjacentHTML('beforeend', bdShapeHTML(sh)); return start({ t: 'shape', sh }); }
+  if (/^(rect|ell|dia)$/.test(tool) && !rz) { e.preventDefault(); bdSnap(); const sh = { id: uid(), t: tool, x: Math.round(wx), y: Math.round(wy), w: 1, h: 1, c: BD.color }; BB().shapes.push(sh); bd.querySelector('.bd-world').insertAdjacentHTML('beforeend', bdShapeHTML(sh)); return start({ t: 'shape', sh }); }
   if (rz) { e.preventDefault(); const host = rz.parentElement, isF = host.classList.contains('bd-fr'), k = isF ? host.dataset.f : host.dataset.k; bdSnap(); return start({ t: 'rz', k, isF, host, w0: host.offsetWidth, h0: host.offsetHeight }); }
   if (lk) { e.preventDefault(); return bdSelect('l:' + lk.dataset.l); }
   if (it) { e.preventDefault(); const k = it.dataset.k; if (k === 'new') return; bdSnap(); return start({ t: 'move', k, was: BD.sel === k, own: bdOwn(k) }); }
@@ -4699,7 +4788,7 @@ function bdMove(e) {
   if (BD.linkFrom && !BD.op) bdLinks();
   const o = BD.op; if (!o || e.pointerId !== o.id) return;
   const dx = e.clientX - o.sx, dy = e.clientY - o.sy; if (!o.moved && Math.hypot(dx, dy) < 4) return;
-  if (!o.moved) { o.moved = true; bdFloat(); } const z = BD.cam.z, wdx = dx / z, wdy = dy / z, B = S.board, bd = bdEl();
+  if (!o.moved) { o.moved = true; bdFloat(); } const z = BD.cam.z, wdx = dx / z, wdy = dy / z, B = BB(), bd = bdEl();
   switch (o.t) {
     case 'pan': bd.classList.add('panning'); return bdCam({ ...BD.cam, x: o.cx + dx, y: o.cy + dy });
     case 'draw': { const p = BD.drawing.p; if (Math.hypot(wx - p[p.length - 2], wy - p[p.length - 1]) * z < 2.5) return; p.push(Math.round(wx), Math.round(wy)); return bdInk(); }
@@ -4719,14 +4808,14 @@ function bdMove(e) {
         const F = B.frames[o.k]; if (!F) return;
         if (!o.min) { const c = bdContents(o.k), rs = [...c.items.map(i => BD.R[i]), ...c.frames.filter(f => f !== o.k).map(f => BD.F[f])]; o.min = { w: rs.reduce((m, r) => Math.max(m, r.x + r.w + BD_P - F.x), 240), h: rs.reduce((m, r) => Math.max(m, r.y + r.h + BD_P - F.y), 120) }; }
         F.w = Math.max(w, o.min.w); el.style.width = F.w + 'px'; if (!el.classList.contains('wid')) { F.h = Math.max(h, o.min.h); el.style.height = F.h + 'px'; }
-      } else if (o.k.startsWith('s:')) { const sh = B.shapes.find(s => 's:' + s.id === o.k); if (sh) { sh.w = w; sh.h = h; el.style.width = w + 'px'; el.style.height = h + 'px'; } }
+      } else if (o.k.startsWith('s:')) { const sh = B.shapes.find(s => 's:' + s.id === o.k); if (sh) { sh.w = w; sh.h = h; el.style.width = w + 'px'; el.style[sh.t === 'card' ? 'minHeight' : 'height'] = h + 'px'; } }
       else { o.res = { w, h }; el.style.width = w + 'px'; el.style.minHeight = h + 'px'; }
       BD.R[o.k] = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; if (!o.isF) { bdApplyFit(bdFrames()); bdOverlaps(); } bdLinks(); return bdFloat();
     }
   }
 }
 function bdUp(e) {
-  const o = BD.op; if (!o || e.pointerId !== o.id) return; BD.op = null; const bd = bdEl(); if (bd) bd.classList.remove('panning'); const B = S.board;
+  const o = BD.op; if (!o || e.pointerId !== o.id) return; BD.op = null; const bd = bdEl(); if (bd) bd.classList.remove('panning'); const B = BB();
   if (o.t === 'draw') { const s = BD.drawing; BD.drawing = null; if (s && s.p.length >= 2) { bdAttach(s); B.strokes.push(s); save(); } bdInk(); }
   else if (o.t === 'erase') { if (o.erased) save(); }
   else if (o.t === 'shape') { const sh = o.sh; if (!o.moved || sh.w < 14 || sh.h < 14) Object.assign(sh, { w: 180, h: 110, x: Math.round(o.wx - 90), y: Math.round(o.wy - 55) }); BD.tool = 'sel'; BD.sel = 's:' + sh.id; save(); boardRender(); }
@@ -4766,12 +4855,17 @@ function bdClick(e) {
     case 'zin': case 'zout': { const r = bd.getBoundingClientRect(); return bdZoomAt(r.left + r.width / 2, r.top + r.height / 2, a === 'zin' ? 1.25 : .8); }
     case 'fit': return bdFit(bdAll(), 40);
     case 'focus': return bdFit(BD.F[b.dataset.f], 40);
-    case 'copy': return bdCopyAll();
+    case 'copy': return BD.mode === 'rpg' ? rpgCopy() : bdCopyAll();
     case 'mic': return bdMic();
     case 'edit': return BD.sel && bdEditStart(BD.sel);
     case 'link': return BD.sel && bdLinkStart(BD.sel);
     case 'del': return bdDelete(BD.sel);
-    case 'shc': { const sh = S.board.shapes.find(s => 's:' + s.id === BD.sel); if (sh) { sh.c = b.dataset.v; save(); boardRender(); } return; }
+    case 'shc': { const sh = BD.sel && bdColored(BD.sel); if (sh) { bdSnap(); sh.c = b.dataset.v; save(); boardRender(); } return; }
+    case 'rpgpl': return rpgPick(MESA());
+    case 'npc': { const m = MESA(); if (!m) return; const br = bd.getBoundingClientRect(), [cx, cy] = bdS2W(br.left + bd.clientWidth / 2, br.top + bd.clientHeight / 2), c = { id: uid(), t: 'Novo NPC\nquem é, o que quer', c: 'purple' };
+      bdSnap(); m.npcs.push(c); BB().pos['npc:' + c.id] = { x: Math.round(cx - BD_W / 2), y: Math.round(cy - 50), w: BD_W }; BD.sel = 'npc:' + c.id; save(); boardRender(); return bdEditStart('npc:' + c.id); }
+    case 'rpgname': { const m = MESA(), v = m && prompt('Nome da mesa:', m.name); if (v && v.trim()) { m.name = v.trim(); save(); bd.querySelector('[data-bd="rpgname"]').textContent = '🎲 ' + m.name; } return; }
+    case 'rpgdel': { const m = MESA(); if (!m || !confirm(`Apagar a mesa "${m.name}"? Some o quadro inteiro dela (as pessoas continuam na Rede).`)) return; S.rpg.mesas = S.rpg.mesas.filter(x => x !== m); S.rpg.cur = (S.rpg.mesas[0] || {}).id; save(); toast('Mesa apagada'); return go(S.rpg.mesas.length ? { v: 'rpg' } : { v: 'home' }); }
     case 'show': { const it = b.closest('.bd-it'), ref = it && noteRef(it.dataset.k.slice(2)); if (BD.edit) bdEditEnd(); if (ref) bdShowVer(ref.n, b.dataset.v); return; }
   }
 }
@@ -4806,9 +4900,12 @@ function bindBoard() {
   bd.addEventListener('pointerup', bdUp); bd.addEventListener('pointercancel', bdUp);
   bd.addEventListener('dblclick', bdDbl); bd.addEventListener('click', bdClick);
   const fm = bd.querySelector('.bd-fmt'); fm.addEventListener('mousedown', e => e.preventDefault()); fm.addEventListener('click', bdFmt);
+  const ms = bd.querySelector('.bd-msel'); if (ms) ms.onchange = () => { S.rpg.cur = ms.value; save(); renderHome(); };
 }
 // ---------- microfone no PC: a caixinha nasce onde você está olhando ----------
 function bdMic() {
+  if (BD.mode === 'rpg') return dictate(r => { const bd = bdEl(); if (!bd || !r.text) return; const br = bd.getBoundingClientRect(), [cx, cy] = bdS2W(br.left + bd.clientWidth / 2, br.top + bd.clientHeight / 2);
+    bdSnap(); const sh = { id: uid(), t: 'card', x: Math.round(cx - BD_W / 2), y: Math.round(cy - 60), w: BD_W, h: 0, c: BD.color, html: esc(r.text).replace(/\n/g, '<br>') }; BB().shapes.push(sh); BD.sel = BD.flash = 's:' + sh.id; save(); boardRender(); setTimeout(() => { BD.flash = null; }, 2500); });
   dictate(r => {
     const bd = bdEl(); if (!bd) { micEntry('', r); return; }
     const br = bd.getBoundingClientRect(), [cx, cy] = bdS2W(br.left + bd.clientWidth / 2, br.top + bd.clientHeight / 2), at = bdCatAt(cx, cy);
@@ -4816,11 +4913,98 @@ function bdMic() {
     if (at.cat !== 'pick' && !at.snap) { // lugar livre mais perto do meio da tela, no mesmo grupo
       const occ = [...Object.values(BD.R), ...BD.tree.filter(g => g.widget).map(g => BD.F[g.key]).filter(Boolean)], h = 160; let best = null;
       for (let i = 0; i < 1500 && !best; i++) { const a = i * .5, rr = 8 * Math.sqrt(i) * 6, x = cx - BD_W / 2 + Math.cos(a) * rr, y = cy - h / 2 + Math.sin(a) * rr, c = { x, y, w: BD_W, h }; if (!occ.some(o => x < o.x + o.w + 12 && o.x < x + BD_W + 12 && y < o.y + o.h + 12 && o.y < y + h + 12) && bdCatAt(x + BD_W / 2, y + h / 2).cat === at.cat) best = c; }
-      if (best) S.board.pos[k] = { x: Math.round(best.x), y: Math.round(best.y), w: BD_W };
+      if (best) BB().pos[k] = { x: Math.round(best.x), y: Math.round(best.y), w: BD_W };
     }
     BD.sel = k; BD.flash = k; save(); boardRender(); setTimeout(() => { BD.flash = null; }, 2500);
     const r2 = BD.R[k]; if (r2 && !bdVisible(r2)) bdFit(r2, 260);
   });
+}
+// ---------- mesa de RPG: criar e escolher quem joga ----------
+function rpgPick(m) {
+  if (document.getElementById('rpgpk')) return;
+  const ov = document.createElement('div'); ov.id = 'rpgpk'; if (homeEl.classList.contains('dark')) ov.classList.add('dark');
+  const ps = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')), sel = new Set(m ? m.players : []);
+  ov.innerHTML = `<div class="dkc"><div class="dkt">${m ? 'Quem joga nesta mesa' : '🎲 Nova mesa de RPG'}</div>
+    ${m ? '' : '<input class="rnm" value="One-shot da corrente" placeholder="nome da mesa" maxlength="60">'}
+    <input class="rq" placeholder="buscar pessoa…"><div class="rct"></div><div class="rls"></div>
+    ${m || S.rpg.mesas.some(x => x.seeded) ? '' : '<label class="rsd"><input type="checkbox" checked> Começar com o esboço da aventura da corrente (carroça, Bar do Seu Quincas, Pântano da Dona Marizia)</label>'}
+    <div class="dkrow"><button data-r="x">Cancelar</button><button class="save" data-r="ok">${m ? 'Salvar' : 'Criar mesa'}</button></div></div>`;
+  const ls = ov.querySelector('.rls'), q = ov.querySelector('.rq'), ct = ov.querySelector('.rct');
+  const draw = () => { const f = norm(q.value.trim()); ls.innerHTML = ps.filter(p => !f || norm(p.name).includes(f)).map(p => `<a data-p="${p.id}" class="${sel.has(p.id) ? 'on' : ''}"><i style="background:${pfill(p)}">${esc(p.emoji || initials(p.name))}</i>${esc(p.name)}</a>`).join('') || '<div class="sm">ninguém com esse nome</div>'; ct.textContent = sel.size ? `${sel.size} ${sel.size > 1 ? 'escolhidos' : 'escolhido'}` : 'toque nas pessoas que vão jogar'; };
+  const close = () => ov.remove();
+  ls.onclick = e => { const a = e.target.closest('a[data-p]'); if (!a) return; sel.has(a.dataset.p) ? sel.delete(a.dataset.p) : sel.add(a.dataset.p); draw(); };
+  q.oninput = draw;
+  ov.onclick = e => {
+    if (e.target === ov) return close(); const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r === 'x') return close();
+    if (!sel.size) return toast('Escolha pelo menos uma pessoa');
+    if (m) { m.players = ps.filter(p => sel.has(p.id)).map(p => p.id); save(); close(); toast('👥 Jogadores atualizados'); return renderHome(); }
+    const nm = (ov.querySelector('.rnm').value || '').trim() || 'Mesa de RPG', cb = ov.querySelector('.rsd input'), seedIt = cb && cb.checked;
+    const nm2 = { id: uid(), name: nm, ts: Date.now(), players: ps.filter(p => sel.has(p.id)).map(p => p.id), npcs: [], pcs: {}, board: { pos: {}, frames: {}, links: [], shapes: [], strokes: [], att1: 1 } };
+    if (seedIt) rpgSeed(nm2);
+    S.rpg.mesas.push(nm2); S.rpg.cur = nm2.id; save(); close(); toast('🎲 Mesa criada'); go({ v: 'rpg' });
+  };
+  document.body.appendChild(ov); draw(); setTimeout(() => (ov.querySelector('.rnm') || q).focus(), 0);
+}
+// no celular o quadro não cabe: mostra o resumo da mesa
+function viewRpgMobile() {
+  const m = MESA(); if (!m) return back('Ficha') + '<div class="sm">Nenhuma mesa ainda.</div>';
+  const ps = m.players.map(byId).filter(Boolean);
+  return back('Ficha') + `<div class="serif" style="font-size:24px;margin:6px 0 4px">🎲 ${esc(m.name)}</div><div class="sm" style="margin-bottom:14px">O quadro da mesa abre no computador. Aqui vai o resumo.</div>
+    <div class="k" style="margin:10px 0 6px">Jogadores</div>${ps.map(p => `<div class="row" data-h="openp" data-id="${p.id}"><span class="dot" style="background:${pcol(p)}"></span><div class="nm"><b>${esc(p.name)}</b><i>${esc(((m.pcs[p.id] || {}).t || '').split('\n')[0])}</i></div></div>`).join('') || '<div class="sm">ninguém</div>'}
+    <div class="k" style="margin:16px 0 6px">NPCs</div>${m.npcs.map(c => { const [h, ...r] = (c.t || '').split('\n'); return `<div class="row"><span class="dot" style="background:${BD_C[c.c] || BD_C.purple}"></span><div class="nm"><b>${esc(h)}</b><i>${esc(r.join(' '))}</i></div></div>`; }).join('') || '<div class="sm">nenhum</div>'}
+    <div style="margin-top:16px"><button data-h="rpgpl">👥 Jogadores</button></div>`;
+}
+// a mesa inteira em texto, pra colar numa conversa e continuar a história
+function rpgCopy() {
+  const m = MESA(); if (!m) return; const B = m.board, L = [], txt = h => { const d = document.createElement('div'); d.innerHTML = bdClean(h || ''); return d.innerText.trim().replace(/\n+/g, ' / '); };
+  const ps = m.players.map(byId).filter(Boolean), nm = {};
+  L.push(`Mesa de RPG: ${m.name}`, '', '## Jogadores'); ps.forEach(p => { nm['pc:' + p.id] = p.name; L.push(`- ${p.name}${(m.pcs[p.id] || {}).t ? ': ' + m.pcs[p.id].t.replace(/\n+/g, ' / ') : ''}`); });
+  const rel = []; for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { const l = linkBetween(ps[i].id, ps[j].id); if (l) rel.push(`- ${ps[i].name} e ${ps[j].name}: ${WORDS[clamp(Math.round(linkVal(l)), 0, 10)]}`); }
+  if (rel.length) L.push('', '## Como os jogadores se dão', ...rel);
+  if (m.npcs.length) { L.push('', '## NPCs'); m.npcs.forEach(c => { nm['npc:' + c.id] = (c.t || '').split('\n')[0]; L.push('- ' + (c.t || '').replace(/\n+/g, ' / ')); }); }
+  const sh = B.shapes.filter(s => s.html); if (sh.length) { L.push('', '## Cenas, lugares e caminhos no quadro'); sh.forEach(s => { nm['s:' + s.id] = txt(s.html).split(' / ')[0]; L.push('- ' + txt(s.html)); }); }
+  const lk = B.links.filter(l => nm[l.a] && nm[l.b]); if (lk.length) L.push('', '## Como a história se liga (setas)', ...lk.map(l => `- ${nm[l.a]} → ${nm[l.b]}`));
+  const s = L.join('\n'), ok = () => toast('📋 Copiei a mesa. É só colar na conversa');
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('Não consegui copiar'); } ta.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(ok, fb); else fb();
+}
+// esboço da one-shot: carroça → ataque → corrente → Bar do Seu Quincas ou Pântano da Dona Marizia (daí pra frente é com você)
+function rpgSeed(m) {
+  const B = m.board, K = {}, Y = 320, html = s => s.split('\n').map((l, i) => i ? esc(l) : `<b>${esc(l)}</b>`).join('<br>');
+  const shp = (k, t, c, x, y, w, h, s) => { const o = { id: uid(), t, c, x, y: y + Y, w, h, html: html(s) }; B.shapes.push(o); K[k] = 's:' + o.id; };
+  const npc = (k, c, x, y, s) => { const o = { id: uid(), t: s, c }; m.npcs.push(o); B.pos['npc:' + o.id] = { x, y: y + Y, w: 260 }; K[k] = 'npc:' + o.id; };
+  // abertura
+  shp('s1', 'rect', 'blue', 0, 600, 270, 180, 'Cena 1 · A carroça\nPresos a caminho do julgamento, todos na mesma corrente mágica\n🎵 estrada, rodas rangendo');
+  shp('s2', 'dia', 'red', 340, 585, 270, 210, '⚔ Ataque!\nbandidos ou goblins\n🎵 combate');
+  shp('s3', 'rect', 'red', 680, 600, 260, 180, 'Deixados pra trás\nOs atacantes reviram os presos, acham que não valem nada e somem');
+  shp('s4', 'ell', 'ink', 1010, 585, 300, 210, '🔗 O problema\nA corrente continua. Ninguém tem magia pra quebrar');
+  shp('s5', 'dia', 'orange', 1380, 600, 230, 180, 'Pra onde?\nescolha dos jogadores');
+  shp('gancho', 'card', 'orange', 340, 850, 270, 0, '🎒 Gancho\nNa confusão, os atacantes levam o baú do carcereiro. Pode ser o item que a bruxa quer.');
+  shp('leg', 'card', 'ink', 0, 850, 290, 0, 'Legenda\n▢ azul: cena · ◇ vermelho: perigo\n◯ preto: o problema · ◇ laranja: escolha\nverde: Bar · roxo: Pântano\ncartão laranja: caminho que dá pra seguir\n🎵 música da hora (sem mapa complexo, tabuleiro simples)');
+  // Bar do Seu Quincas
+  shp('bar', 'rect', 'green', 1700, 330, 340, 200, '🍺 Bar do Seu Quincas\nCentenas de aventureiros, magos, bruxos e pilantras por dia. Sorte: ajuda de verdade ou golpe?\n🎵 taverna cheia');
+  npc('quincas', 'green', 2130, 150, 'Seu Quincas\nDono do bar. Sabe de tudo o que passa por ali. Troca informação por um favor: expulsar um cliente encrenqueiro.');
+  npc('faisca', 'green', 2130, 350, 'Bartolomeu Faísca\nMago bêbado. Jura que quebra a corrente; o feitiço sai torto.');
+  npc('lia', 'green', 2130, 550, 'Lia Unha-Leve\nLadra simpática. Abre a corrente com uma gazua mágica, mas antes quer ajuda num roubo.');
+  npc('vargas', 'green', 2130, 750, 'Vargas, caçador de recompensas\nReconhece os presos. Quer levar todo mundo de volta, acorrentado mesmo.');
+  shp('c1', 'card', 'orange', 2480, 150, 250, 0, 'Caminho: o favor\nResolver a encrenca do bar: Quincas aponta quem pode ajudar');
+  shp('c2', 'card', 'orange', 2480, 350, 250, 0, 'Caminho: o feitiço torto\nrola 1d6 · 1-2 piora · 3-4 nada · 5-6 afrouxa um elo');
+  shp('c3', 'card', 'orange', 2480, 550, 250, 0, 'Caminho: o golpe\nRoubar o cofre de um mago, todo mundo preso junto');
+  shp('c4', 'card', 'orange', 2480, 750, 250, 0, 'Caminho: a fuga\nVargas fecha a porta: lutar, enganar ou correr acorrentados');
+  shp('boato', 'card', 'green', 1740, 640, 270, 0, '👂 Boato no balcão\n"A bruxa do pântano desfaz qualquer feitiço, se você levar o presente certo."');
+  // Pântano da Dona Marizia
+  shp('pan', 'rect', 'purple', 1700, 980, 340, 200, '🐸 Pântano da Dona Marizia\nBruxa sem muitos amigos. Desfaz o feitiço se receber o item certo em troca\n🎵 névoa, sapos');
+  npc('ze', 'purple', 2130, 960, 'Zé Lodo, barqueiro\nCobra uma moeda por cabeça. Acorrentados contam como um só? Dá pra negociar.');
+  npc('marizia', 'purple', 2130, 1160, 'Dona Marizia\nRabugenta e sozinha. Não ajuda de graça, mas uma visita educada amolece o coração.');
+  npc('sapo', 'purple', 2130, 1360, 'O sapo que fala\nMora na porta da bruxa. Sabe qual item ela quer, se alguém tiver paciência de escutar.');
+  shp('c5', 'card', 'orange', 2480, 960, 250, 0, 'Caminho: a travessia\nBarco pequeno, corrente pesada: alguém pode cair na água');
+  shp('lodo', 'ell', 'purple', 2480, 1140, 250, 160, 'Lodo que prende\ncasas do tabuleiro onde a corrente enrosca');
+  shp('item', 'dia', 'orange', 2480, 1340, 250, 200, '🎁 O item certo\n(a definir)');
+  const L = (a, b) => B.links.push({ id: uid(), a: K[a], b: K[b] });
+  [['s1', 's2'], ['s2', 's3'], ['s3', 's4'], ['s4', 's5'], ['s2', 'gancho'], ['s5', 'bar'], ['s5', 'pan'],
+   ['bar', 'quincas'], ['bar', 'faisca'], ['bar', 'lia'], ['bar', 'vargas'], ['quincas', 'c1'], ['faisca', 'c2'], ['lia', 'c3'], ['vargas', 'c4'], ['bar', 'boato'], ['c1', 'boato'], ['boato', 'pan'],
+   ['pan', 'ze'], ['pan', 'marizia'], ['pan', 'sapo'], ['ze', 'c5'], ['c5', 'lodo'], ['marizia', 'item'], ['sapo', 'item'], ['gancho', 'item']].forEach(([a, b]) => L(a, b));
+  m.seeded = 1;
 }
 // ---------- copiar tudo, pra colar numa conversa e organizar os pensamentos ----------
 function bdCopyAll() {
@@ -4834,7 +5018,7 @@ function bdCopyAll() {
     const ks = a.skills.filter(k => k.notes.length || k.dos.length || k.donts.length); if (!ks.length) continue;
     L.push(`## ${a.name}`); ks.forEach(k => { L.push('', `### ${k.name}${k.level != null ? ` (nota ${fmtLv(k.level)})` : ''}`); k.dos.forEach(x => L.push(`- Fazer: ${x.t}`)); k.donts.forEach(x => L.push(`- Evitar: ${x.t}`)); [...k.notes].sort((x, y) => x.ts - y.ts).forEach(n => L.push(line(n))); }); L.push('');
   }
-  const sh = S.board.shapes.filter(s => s.html).map(s => { const t = document.createElement('div'); t.innerHTML = bdClean(s.html); return t.innerText.trim(); }).filter(Boolean);
+  const sh = BB().shapes.filter(s => s.html).map(s => { const t = document.createElement('div'); t.innerHTML = bdClean(s.html); return t.innerText.trim(); }).filter(Boolean);
   if (sh.length) L.push('## Textos soltos no quadro', ...sh.map(t => '- ' + t.replace(/\n+/g, ' / ')), '');
   const td = S.todos.filter(t => !t.done); if (td.length) L.push('## Pendências', ...td.map(t => `- ${t.text}${t.person ? ` (${nameOf(t.person)})` : ''}`), '');
   const s = L.join('\n').trim(), ok = () => toast(`📋 Copiei ${cnt} anotações. É só colar na conversa`);
@@ -4849,7 +5033,7 @@ addEventListener('keydown', e => {
     if (e.key === 'Enter' && DK.state === 'rec') { e.preventDefault(); e.stopPropagation(); return dkStop(); }
     return;
   }
-  if (!bdEl() || HV.v !== 'diario' || !homeEl.classList.contains('on')) return;
+  if (!bdEl() || (HV.v !== 'diario' && HV.v !== 'rpg') || !homeEl.classList.contains('on')) return;
   if (BD.edit) { if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); e.stopPropagation(); bdEditEnd(); } return; }
   if (BD.pick) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); BD.pick.done(null); } return; }
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
