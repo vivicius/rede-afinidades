@@ -551,7 +551,7 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nbgs{line-height:32px}#home .nbgs>.sm{display:inline-block;line-height:32px;vertical-align:top}#home .nbgs .gchip{padding:0 10px 0 8px;margin:4px 6px 4px 0;height:24px;box-sizing:border-box;font-size:13.5px;line-height:20px;vertical-align:top;font-family:system-ui,sans-serif;font-weight:400}
 #home .nbpxl{line-height:1.5;padding:6px 0;font-size:15px;color:var(--ink);white-space:pre-wrap;word-wrap:break-word}
 #home .nbpxl+.nbpxl{border-top:1px dashed var(--ln)}
-#home .nbpxg{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+#home .nbpxg{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:start}#home .nbpxg>div{min-width:0}
 #home .pits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:6px 0 20px}
 #home .pit{display:block;padding:8px 10px 11px;font-size:13.5px;line-height:1.35;border-radius:2px 2px 8px 2px;box-shadow:0 3px 6px rgba(0,0,0,.18);cursor:pointer}
 #home .pit b{font-size:15px;margin-right:2px}
@@ -659,11 +659,14 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .bd-world.mv{will-change:transform}
 #home .bd-fr{position:absolute;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--fc) 40%,transparent);background:color-mix(in srgb,var(--fc) 5%,var(--pp));border-radius:22px}
 #home .bd-fr.sub{border-style:dashed;border-radius:16px;background:color-mix(in srgb,var(--fc) 4%,var(--card))}
-#home .bd-fh{font-family:'Literata',Georgia,serif;font-size:30px;font-weight:600;color:var(--fc);padding:12px 22px 0;height:46px;box-sizing:border-box;cursor:grab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#home .bd-fr.sub>.bd-fh{font-size:18px;padding:10px 18px 0;height:32px}
+#home .bd-fh{font-family:'Literata',Georgia,serif;font-size:30px;font-weight:600;color:var(--fc);padding:6px 22px 0;height:50px;line-height:44px;margin-bottom:-4px;box-sizing:border-box;cursor:grab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .bd-fr.sub>.bd-fh{font-size:18px;padding:6px 18px 0;height:34px;line-height:28px}
 #home .bd-fh small{font-family:system-ui,sans-serif;font-size:.5em;font-weight:500;color:var(--mut);margin-left:10px}
 #home .bd-wbody{padding:4px 22px 22px;cursor:auto}
-#home .bd-wbody .nbpx{margin:0}
+#home .bd-wbody .nbpx{margin:0}#home .bd-wbody .nbpx+.nbpx{margin-top:30px}
+#home .rpgn{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 -10px;border-radius:10px;font-size:15.5px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:none}
+#home .rpgn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#home .rpgn i{width:10px;height:10px;border-radius:50%;flex:none}#home .rpgn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#home .rpgn small{margin-left:auto;color:var(--mut);font-size:17px}
 #home .bd-it{position:absolute;box-sizing:border-box}
 #home .bd-card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:9px 13px 12px;box-shadow:0 2px 6px rgba(43,39,34,.07);cursor:grab}
 #home .bd-hd{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin-bottom:4px;min-height:18px;flex-wrap:wrap}
@@ -3090,11 +3093,11 @@ function go(v, push = true) {
 addEventListener('popstate', e => go((e.state && e.state.hv) || { v: 'home' }, false));
 // no PC, a ilha embaixo troca entre Conexões e Diário (no celular já tem as abas)
 const island = document.createElement('div'); island.id = 'island';
-island.innerHTML = `<i class="pill"></i><button data-v="graph" title="Conexões"><b>◎</b>Conexões</button><button data-v="diario" title="Diário"><b>☰</b>Diário</button><button data-v="rpg" title="Mesa de RPG" hidden><b>🎲</b>RPG</button>`;
+island.innerHTML = `<i class="pill"></i><button data-v="ficha" title="Ficha completa"><b>◉</b>Ficha</button><button data-v="graph" title="Conexões"><b>◎</b>Conexões</button><button data-v="diario" title="Diário"><b>☰</b>Diário</button><button data-v="rpg" title="Mesa de RPG" hidden><b>🎲</b>RPG</button>`;
 document.body.appendChild(island);
 island.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== HV.v) go({ v: b.dataset.v }); });
 function islandSync() {
-  const v = HV.v, on = isDesk() && (v === 'graph' || v === 'diario' || v === 'rpg'), was = document.body.classList.contains('isl');
+  const v = HV.v === 'area' || HV.v === 'skill' ? 'ficha' : HV.v, on = isDesk() && ['ficha', 'graph', 'diario', 'rpg'].includes(v), was = document.body.classList.contains('isl');
   island.querySelector('[data-v="rpg"]').hidden = !S.rpg.mesas.length;
   document.body.classList.toggle('isl', on); if (!on) { island.dataset.v = ''; return; }
   let act = null; island.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === v); if (b.dataset.v === v) act = b; });
@@ -3438,7 +3441,9 @@ function nbProximas(ps, wide) {
       <div class="nbgs">${p.tags.map((t, i) => gostoChip(t, `data-h="gostoedit" data-p="${p.id}" data-i="${i}" title="Tocar pra editar"`)).join('') || '<span class="sm">o que essa pessoa curte? toque em + gosto</span>'}</div>
       ${td.map(todoHome).join('')}
       ${ns.map(n => `<div class="nbpxl"><span class="sm">${dayStr(n.ts)} ·</span> ${esc(n.text)}</div>`).join('')}</div>`; };
-  return `<div class="sm" style="line-height:32px">quem está em 7 ou mais com você · o que cada um curte</div>${wide ? `<div class="nbpxg">${ps.map(card).join('')}</div>` : ps.map(card).join('')}`;
+  const est = p => 90 + Math.ceil(p.tags.reduce((s, x) => s + x.length + 7, 0) / 44) * 36 + S.todos.filter(x => x.person === p.id && !x.done).length * 34 + p.notes.reduce((s, n) => s + 12 + 23 * Math.ceil(((n.text || '').length + 16) / 52), 0);
+  const cols = [[], []], hs = [0, 0]; if (wide) ps.forEach(p => { const i = hs[1] < hs[0] ? 1 : 0; cols[i].push(p); hs[i] += est(p); });
+  return `<div class="sm" style="line-height:32px">quem está em 7 ou mais com você · o que cada um curte</div>${wide ? `<div class="nbpxg">${cols.map(c => `<div>${c.map(card).join('')}</div>`).join('')}</div>` : ps.map(card).join('')}`;
 }
 // checklist da Rede (o que fazer com/por alguém) também mora no caderno
 function nbTodos() {
@@ -4318,9 +4323,14 @@ const bdTodos = () => `${S.todos.filter(t => !t.done).sort((a, b) => b.ts - a.ts
 function rpgTree() {
   const m = MESA(), T = []; if (!m) return T;
   T.push({ key: 'g:jog', title: 'Jogadores', col: '#3a7bd5', cols: 3, items: m.players.map(byId).filter(Boolean).map(p => ({ key: 'pc:' + p.id, kind: 'pc', p })) });
-  T.push({ key: 'g:npc', title: 'NPCs', col: '#8b5cc7', cols: 2, items: m.npcs.map(c => ({ key: 'npc:' + c.id, kind: 'npc', c })) });
+  T.push({ key: 'g:npc', title: 'NPCs', col: '#8b5cc7', widget: rpgNpcs, ww: 380, items: m.npcs.map(c => ({ key: 'npc:' + c.id, kind: 'npc', c })) });
   T.push({ key: 'g:rede', title: 'Conexões entre os jogadores', col: '#e0457b', widget: rpgNet, ww: 580 });
   return T;
+}
+// índice dos NPCs: os cartões ficam espalhados pela história, tocar no nome leva até ele
+function rpgNpcs() {
+  const ns = (MESA() || { npcs: [] }).npcs;
+  return ns.length ? ns.map(c => `<a class="rpgn" data-bd="npcgo" data-v="npc:${c.id}" title="Ir até o cartão dele"><i style="background:${BD_C[c.c] || BD_C.purple}"></i><span>${esc((c.t || '').split('\n')[0] || 'sem nome')}</span><small>›</small></a>`).join('') : '<div class="sm">Nenhum NPC ainda. Crie um no botão + NPC lá em cima.</div>';
 }
 // só as ligações entre os jogadores (as suas com eles ficam de fora)
 function rpgNet() {
@@ -4494,6 +4504,7 @@ function bdLayout(T, M) {
   // 3) caixinha nova (ex.: anotação feita no celular) entra no primeiro lugar livre da moldura dela
   for (const g of T) for (const f of g.subs ? g.subs : g.items ? [g] : []) {
     const R = B.frames[f.key], todo = f.items.filter(it => !placed(it)); if (!R || !todo.length) continue;
+    if (f.widget) { let y = R.y + (M[f.key] || R.h) + BD_G; for (const it of todo) { B.pos[it.key] = { x: R.x, y, w: W_(it) }; y += H_(it) + BD_G; ch = true; } continue; } // índice: o cartão nasce embaixo dele
     const top = f !== g ? BD_STH : BD_TH, occ = [...f.items.filter(placed).map(rectOf), ...shapesR.filter(r => bdIn(r, R))];
     for (const it of todo) { const r = spot({ x: R.x + BD_P, y: R.y + top, w: R.w - 2 * BD_P, h: R.h - top - BD_P }, W_(it), H_(it), occ); B.pos[it.key] = { x: r.x, y: r.y, w: W_(it) }; occ.push(r); R.h = Math.max(R.h, r.y + r.h + BD_P - R.y); ch = true; }
   }
@@ -4872,6 +4883,7 @@ function bdClick(e) {
     case 'del': return bdDelete(BD.sel);
     case 'shc': { const sh = BD.sel && bdColored(BD.sel); if (sh) { bdSnap(); sh.c = b.dataset.v; save(); boardRender(); } return; }
     case 'rpgpl': return rpgPick(MESA());
+    case 'npcgo': return bdFocus(b.dataset.v);
     case 'npc': { const m = MESA(); if (!m) return; const br = bd.getBoundingClientRect(), [cx, cy] = bdS2W(br.left + bd.clientWidth / 2, br.top + bd.clientHeight / 2), c = { id: uid(), t: 'Novo NPC\nquem é, o que quer', c: 'purple' };
       bdSnap(); m.npcs.push(c); BB().pos['npc:' + c.id] = { x: Math.round(cx - BD_W / 2), y: Math.round(cy - 50), w: BD_W }; BD.sel = 'npc:' + c.id; save(); boardRender(); return bdEditStart('npc:' + c.id); }
     case 'rpgname': { const m = MESA(), v = m && prompt('Nome da mesa:', m.name); if (v && v.trim()) { m.name = v.trim(); save(); bd.querySelector('[data-bd="rpgname"]').textContent = '🎲 ' + m.name; } return; }
