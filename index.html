@@ -803,12 +803,24 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 @keyframes dkSpin{to{transform:rotate(360deg)}}
 #home .jrow .mic,#home .sheet .mic{font-size:15px}
 /* ---------- ilha no PC: troca entre Conexões e Diário ---------- */
-#island{position:fixed;left:50%;bottom:18px;z-index:50;display:none;align-items:center;padding:5px;border-radius:999px;background:#161412;box-shadow:0 12px 32px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.07);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;user-select:none;transform:translateX(-50%);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+#island{position:fixed;left:50%;bottom:18px;z-index:50;display:none;align-items:center;padding:5px;border-radius:999px;background:#161412;box-shadow:0 12px 32px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.07);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;user-select:none;transform:translateX(-50%);transition:transform .3s ease-out}
 body.desk.isl #island{display:flex}
-#island:hover{transform:translateX(-50%) scale(1.045)}
-#island.pop{animation:islPop .5s cubic-bezier(.3,1.5,.5,1)}
-@keyframes islPop{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.1,.92)}100%{transform:translateX(-50%) scale(1)}}
-#island .pill{position:absolute;left:0;top:5px;bottom:5px;border-radius:999px;background:#f6f1e7;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .42s cubic-bezier(.3,1.25,.5,1),width .42s cubic-bezier(.3,1.25,.5,1)}
+#island:hover{transform:translateX(-50%) scale(1.02)}
+/* troca de aba: as duas telas andam juntas pro lado; a ilha e as abas do celular ficam paradas por cima */
+html[data-vt] #island{view-transition-name:ilha}
+html[data-vt] #home .tabs{view-transition-name:abas}
+html[data-vt]::view-transition{pointer-events:none;background:var(--vtbg)}
+html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root){animation:.52s cubic-bezier(.32,.72,0,1) both;mix-blend-mode:normal}
+html[data-vt=next]::view-transition-old(root){animation-name:vtOutL}html[data-vt=next]::view-transition-new(root){animation-name:vtInR}
+html[data-vt=prev]::view-transition-old(root){animation-name:vtOutR}html[data-vt=prev]::view-transition-new(root){animation-name:vtInL}
+@keyframes vtOutL{to{transform:translateX(-100%)}}@keyframes vtInR{from{transform:translateX(100%)}}
+@keyframes vtOutR{to{transform:translateX(100%)}}@keyframes vtInL{from{transform:translateX(-100%)}}
+html[data-vt]::view-transition-old(ilha),html[data-vt]::view-transition-old(abas){display:none}
+html[data-vt]::view-transition-new(ilha),html[data-vt]::view-transition-new(abas){animation:none;mix-blend-mode:normal}
+html[data-vt]::view-transition-old(ilha):only-child,html[data-vt]::view-transition-old(abas):only-child{display:block;animation:vtFade .3s ease reverse both}
+html[data-vt]::view-transition-new(ilha):only-child,html[data-vt]::view-transition-new(abas):only-child{animation:vtFade .3s ease both}
+@keyframes vtFade{from{opacity:0}}
+#island .pill{position:absolute;left:0;top:5px;bottom:5px;border-radius:999px;background:#f6f1e7;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .52s cubic-bezier(.32,.72,0,1),width .52s cubic-bezier(.32,.72,0,1)}
 #island button{position:relative;border:0;background:none;color:rgba(255,255,255,.6);font:600 14.5px/1 system-ui,-apple-system,'Segoe UI',sans-serif;padding:12px 22px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:color .25s}
 #island button b{font-size:16px;font-weight:400}
 #island button:not(.on):hover{color:#fff}
@@ -3090,12 +3102,23 @@ function go(v, push = true) {
   else { homeEl.classList.remove('gm'); document.body.classList.remove('gnav'); homeEl.classList.add('on'); select(null); closeMenu(); renderHome(); homeEl.scrollTop = 0; }
   if (typeof islandSync === 'function') islandSync();
 }
-addEventListener('popstate', e => go((e.state && e.state.hv) || { v: 'home' }, false));
+// trocar de aba desliza a tela inteira pro lado, como no celular: Ficha ← Conexões ← Diário ← RPG (ou Sábado)
+const TAB_POS = { home: 0, ficha: 0, area: 0, skill: 0, graph: 1, diario: 2, rpg: 3, review: 3 };
+let slideTo = null, slideN = 0;
+function goSlide(v, push = true) {
+  const cur = (slideTo || HV).v, a = TAB_POS[cur], b = TAB_POS[v.v], root = document.documentElement;
+  if (slideTo && slideTo.v === v.v) return;
+  if (a == null || b == null || a === b || !document.startViewTransition || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(v, push);
+  const n = ++slideN; slideTo = v; root.dataset.vt = b > a ? 'next' : 'prev'; root.style.setProperty('--vtbg', PP.bg);
+  const tr = document.startViewTransition(() => { if (slideTo === v) slideTo = null; go(v, push); });
+  tr.ready.catch(() => {}); tr.finished.catch(() => {}).then(() => { if (n === slideN) delete root.dataset.vt; });
+}
+addEventListener('popstate', e => goSlide((e.state && e.state.hv) || { v: 'home' }, false));
 // no PC, a ilha embaixo troca entre Conexões e Diário (no celular já tem as abas)
 const island = document.createElement('div'); island.id = 'island';
 island.innerHTML = `<i class="pill"></i><button data-v="ficha" title="Ficha completa"><b>◉</b>Ficha</button><button data-v="graph" title="Conexões"><b>◎</b>Conexões</button><button data-v="diario" title="Diário"><b>☰</b>Diário</button><button data-v="rpg" title="Mesa de RPG" hidden><b>🎲</b>RPG</button>`;
 document.body.appendChild(island);
-island.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== HV.v) go({ v: b.dataset.v }); });
+island.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== HV.v) goSlide({ v: b.dataset.v }); });
 function islandSync() {
   const v = HV.v === 'area' || HV.v === 'skill' ? 'ficha' : HV.v, on = isDesk() && ['ficha', 'graph', 'diario', 'rpg'].includes(v), was = document.body.classList.contains('isl');
   island.querySelector('[data-v="rpg"]').hidden = !S.rpg.mesas.length;
@@ -3104,7 +3127,6 @@ function islandSync() {
   const p = island.querySelector('.pill'); if (!was) p.style.transition = 'none';
   p.style.width = act.offsetWidth + 'px'; p.style.transform = `translateX(${act.offsetLeft}px)`;
   if (!was) { void p.offsetWidth; p.style.transition = ''; }
-  else if (island.dataset.v && island.dataset.v !== v) { island.classList.remove('pop'); void island.offsetWidth; island.classList.add('pop'); }
   island.dataset.v = v;
 }
 history.replaceState({ hv: HV }, '');
@@ -3996,7 +4018,7 @@ homeEl.addEventListener('click', e => {
   if (t.dataset.stop) return;
   const [, k] = HV.v === 'skill' ? skillById(HV.skill) : [null, null];
   const a = HV.v === 'area' ? areaById(HV.area) : null;
-  if (t.dataset.tab) { const v = t.dataset.tab; return go({ v }); }
+  if (t.dataset.tab) { const v = t.dataset.tab; return goSlide({ v }); }
   if (t.dataset.area) return go({ v: 'area', area: t.dataset.area });
   if (t.dataset.skill) return go({ v: 'skill', skill: t.dataset.skill });
   if (t.dataset.pk) { sheet.to = t.dataset.pk === 'solto' ? '' : t.dataset.pk; homeEl.querySelectorAll('[data-pk]').forEach(s => s.classList.toggle('on', s === t)); return; }
