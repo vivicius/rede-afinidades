@@ -2950,6 +2950,14 @@ function seedAreas() {
   return SKILL_SEED.map(a => ({ id: uid(), name: a.name, icon: a.icon, kind: a.kind, color: a.color, skills: a.skills.map(([name, dos, donts]) => ({
     id: uid(), name, level: null, notes: [], hist: [], dos: dos.map(t => ({ id: uid(), t })), donts: donts.map(t => ({ id: uid(), t })) })) }));
 }
+// a fruta fica guardada na área (renomear não troca) e não repete enquanto houver fruta livre
+function areaFruits() {
+  const all = ['maca', 'pera', 'cristal', 'pessego', 'uva', 'cereja'], used = new Set();
+  S.areas.forEach(a => { if (!all.includes(a.fruit) || used.has(a.fruit)) delete a.fruit; else used.add(a.fruit); if (used.size === all.length) used.clear(); });
+  const give = (a, k) => { if (!a.fruit && k && !used.has(k)) { a.fruit = k; used.add(k); if (used.size === all.length) used.clear(); } };
+  S.areas.forEach(a => give(a, a.kind === 'rede' ? 'pessego' : a.kind === 'cultura' || a.kind === 'musica' ? 'uva' : /hard|t[eé]cn/i.test(a.name) || a.color === '#2f8f6a' ? 'cristal' : /soft/i.test(a.name) || a.color === '#8b6cc7' ? 'pera' : null));
+  S.areas.forEach(a => give(a, all.find(k => !used.has(k))));
+}
 function fixupSkills() {
   if (!S.areas) S.areas = seedAreas();
   S.areas.forEach((a, i) => {
@@ -2963,6 +2971,7 @@ function fixupSkills() {
   const ac = S.areas.find(a => a.kind === 'cultura'), am = S.areas.find(a => a.kind === 'musica');
   if (ac && am) { ac.skills.push(...am.skills); S.areas = S.areas.filter(a => a !== am); if (ac.name === 'Cultura') ac.name = 'Cultura e música'; }
   else if (am && !ac) { am.kind = 'cultura'; if (am.name === 'Música') am.name = 'Cultura e música'; }
+  areaFruits();
   S.review = S.review || { last: 0, focus: null, log: [] };
   S.review.log = S.review.log || [];
   S.journal = S.journal || [];
@@ -3164,8 +3173,9 @@ const FRUITS = {
   pera: () => ({ body: [[[0, -33], [9, -27], [11, -13], [21, 2], [25, 17], [15, 30], [0, 34], [-15, 30], [-25, 17], [-21, 2], [-11, -13], [-9, -27]]], leaf: true }),
   uva: () => ({ body: [[-16, -18], [0, -21], [16, -18], [-8, -3], [8, -3], [0, 12]].map(([x, y]) => SK.ell(x, y, 9.5, 9.5, 7)), det: [[[1, -30], [9, -37], [15, -33], [11, -28]]] }),
   maca: () => ({ body: [[[0, -24], [14, -30], [27, -16], [27, 8], [14, 27], [0, 24], [-14, 27], [-27, 8], [-27, -16], [-14, -30]]], leaf: true }),
+  cereja: () => ({ body: [SK.ell(-15, 14, 14, 14, 8), SK.ell(15, 18, 14, 14, 8)], det: [[[0, -31], [-6, -16], [-14, 1]], [[0, -31], [9, -14], [15, 5]]], leaf: true }),
 };
-const fruitKind = a => a.kind === 'rede' ? 'pessego' : (a.kind === 'cultura' || a.kind === 'musica') ? 'uva' : /hard|t[eé]cn/i.test(a.name) ? 'cristal' : /soft/i.test(a.name) ? 'pera' : 'maca';
+const fruitKind = a => FRUITS[a.fruit] ? a.fruit : 'maca';
 function scnFruit(a, i) {
   const lv = areaLevel(a), t = lv == null ? 0 : clamp(lv / 10, 0, 1), sc = 1.22, kind = fruitKind(a), [ax, ay] = FRUIT_AT[i], key = 'fr' + a.id + kind, fy = 14 + 33 * sc;
   const col = /^#[0-9a-f]{6}$/i.test(a.color || '') ? a.color : '#8f8577', R0 = 34 * sc, AR = R0 * (1.15 + .95 * t), rings = lv == null ? 0 : 1 + Math.round(t * 3);
@@ -3305,7 +3315,7 @@ function scnStk(P, k) {
 let SCN_ST = null, scnF = 0;
 function viewScene() {
   SCN_ST = SCN_ST || scnStatic();
-  const me = byId(CENTER), fr = S.areas.slice(0, FRUIT_AT.length).map(scnFruit);
+  areaFruits(); const me = byId(CENTER), fr = S.areas.slice(0, FRUIT_AT.length).map(scnFruit);
   return `<div class="scene"><svg id="scn" data-f="${scnF}" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-label="Árvore: cada coisa abre uma parte da ficha">
     <defs>${SCN_ST.defs}${fr.map(f => f.defs).join('')}</defs>
     ${SCN_ST.sky}${scnReview(reviewDue())}${SCN_ST.virgo}${SCN_ST.hill}
@@ -3371,7 +3381,7 @@ function renderHome() {
     return;
   }
   if (v === 'home' && isDesk()) {
-    const sig = JSON.stringify([reviewDue(), S.areas.map(a => [a.id, a.name, a.kind, areaLevel(a)]), THEME, (byId(CENTER) || {}).name, Math.floor(totalLevel())]);
+    const sig = JSON.stringify([reviewDue(), S.areas.map(a => [a.id, a.name, a.kind, a.color, a.fruit, areaLevel(a)]), THEME, (byId(CENTER) || {}).name, Math.floor(totalLevel())]);
     if (homeEl.querySelector('#scn') && homeEl.dataset.sig === sig) return;
     homeEl.dataset.sig = sig; homeEl.innerHTML = viewScene(); return bindHome();
   }
