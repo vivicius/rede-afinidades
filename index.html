@@ -703,6 +703,9 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .bd-ovl{z-index:99995}
 #home .bd-ovl rect{fill:none;stroke:#e0702c;stroke-width:2.5px;stroke-dasharray:8 5;vector-effect:non-scaling-stroke}
 #home .bd-it.ovl{box-shadow:0 0 0 3px rgba(224,112,44,.25),0 6px 16px rgba(43,39,34,.14)}
+#home .bd-cht{position:absolute;right:12px;top:10px;display:flex;gap:2px;opacity:0;transition:opacity .15s}#home .bd-fr:hover>.bd-cht,#home .bd-cht:focus-within{opacity:1}
+#home .bd-cht button{border:0;background:none;color:var(--mut);width:30px;height:30px;padding:0;border-radius:8px;font-size:15px;cursor:pointer;display:grid;place-items:center}#home .bd-cht button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}#home .bd-cht i{width:14px;height:14px;border-radius:50%}
+#home .bd-fr.flash{animation:bdFlash 2.2s ease}
 #home .bd-fr.tgt{box-shadow:0 0 0 3px color-mix(in srgb,var(--fc) 45%,transparent)}
 #home .bd-it.drag{box-shadow:0 14px 30px rgba(43,39,34,.22);z-index:99991!important;opacity:.93}
 #home .bd-it.flash{animation:bdFlash 2.2s ease}
@@ -969,9 +972,10 @@ function fixup() {
   S.board = Object.assign({ pos: {}, frames: {}, links: [], shapes: [], strokes: [] }, S.board || {});
   // mesas de RPG: cada uma tem jogadores (pessoas da Rede), NPCs e um quadro próprio
   S.rpg = S.rpg || {}; S.rpg.mesas = S.rpg.mesas || [];
-  S.rpg.mesas.forEach(m => { m.players = m.players || []; m.npcs = m.npcs || []; m.pcs = m.pcs || {}; m.board = Object.assign({ pos: {}, frames: {}, links: [], shapes: [], strokes: [], att1: 1 }, m.board || {}); });
+  S.rpg.mesas.forEach(m => { m.players = m.players || []; m.npcs = m.npcs || []; m.pcs = m.pcs || {}; m.board = Object.assign({ pos: {}, frames: {}, links: [], shapes: [], strokes: [], att1: 1 }, m.board || {}); m.board.chaps = m.board.chaps || []; });
   const nid = n => { if (n && !n.id) n.id = uid(); };
   S.journal = S.journal || []; S.journal.forEach(nid);
+  S.chaps = S.chaps || []; S.chaps.forEach(c => { c.notes = c.notes || []; c.notes.forEach(nid); }); // capítulos criados por você no diário
   (S.areas || []).forEach(a => (a.skills || []).forEach(k => { k.notes = k.notes || []; k.dos = k.dos || []; k.donts = k.donts || []; k.notes.forEach(nid); k.dos.forEach(nid); k.donts.forEach(nid); }));
   if (matchMedia("(max-width:700px)").matches) S.side = false; // no celular o Resumo começa fechado
   if (!S.pinFix1) { S.people.forEach(p => delete p.pin); S.pinFix1 = true; } // arrastar fixava sem querer: solta todo mundo uma vez
@@ -3410,6 +3414,7 @@ function scnNoteShow(ms) { const el = homeEl.querySelector('#scn .scnote'); if (
 function scnNoteTick(now) {
   const el = homeEl.querySelector('#scn .scnote'); if (!el || (!now && (document.hidden || Date.now() < scnNoteHeld))) return;
   const pool = [...(S.journal || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), id: n.id })),
+    ...S.chaps.flatMap(c => c.notes.filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), sk: c.name, id: n.id }))),
     ...S.people.filter(p => !p.center).flatMap(p => (p.notes || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), p: p.name, id: n.id }))),
     ...S.areas.flatMap(a => a.skills.flatMap(k => [...(k.dos || []).map(d => ({ t: d.t, sk: k.name, good: true, pit: d.id })), ...(k.donts || []).map(d => ({ t: d.t, sk: k.name, good: false, pit: d.id }))])).filter(x => x.t && x.t.trim())];
   if (!pool.length) return;
@@ -3488,6 +3493,7 @@ const byTs = (a, b) => b.n.ts - a.n.ts;
 function nbChapters() {
   const chs = [];
   chs.push({ id: 'solto', title: 'Soltas', col: '#8f8577', to: '', items: S.journal.map(n => ({ n, loose: true })).sort(byTs) });
+  for (const c of S.chaps) chs.push({ id: 'c:' + c.id, title: c.name, col: c.col, to: 'c:' + c.id, items: c.notes.map(n => ({ n })).sort(byTs) });
   // pessoas: um bloco por grupo; quem não tem grupo vai pro final
   const seen = new Set(), items = [];
   const sect = (title, col, ps) => { const ns = ps.flatMap(p => (p.notes || []).map(n => ({ n, tag: (p.emoji || '👤') + ' ' + p.name, person: p.id, em: p.emoji || '👤' }))).sort(byTs); if (ns.length) items.push({ h: title, col }, ...ns); };
@@ -3553,7 +3559,7 @@ function viewDiario() {
   };
   const out = back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
     <div class="jbox"><textarea id="hJTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(HV.jTxt || '')}</textarea>
-      <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
+      <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
         ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
         <button class="mic" data-h="micj" title="Falar em vez de digitar">🎤</button><button class="save" data-h="jsave">Anotar</button></div></div>
     <div class="nb${wide ? ' wide' : ''}">
@@ -3688,6 +3694,7 @@ function sheetHTML() {
     <textarea id="hSheetTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(sheet.text || '')}</textarea>
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="sm" style="flex:1">sobre o quê? escolha e digite, ou</div><button class="mic save" data-h="micsheet" title="Falar em vez de digitar: transcreve e já anota">🎤 Ditar</button></div>
     <div class="pk"><span data-pk="solto" class="${on('')}">✎ Solto</span>${top.map(id => chip(all.find(x => x.k.id === id))).join('')}</div>
+    ${S.chaps.length ? `<div class="sec" style="margin-top:14px">Capítulos</div><div class="pk">${S.chaps.map(c => `<span data-pk="c:${c.id}" class="${on('c:' + c.id)}"><i style="background:${c.col}"></i>${esc(c.name)}</span>`).join('')}</div>` : ''}
     <div class="sec" style="margin-top:14px">Habilidades</div>
     ${S.areas.filter(a => a.skills.length).map(a => `<div class="pk" style="margin-bottom:4px">${a.skills.filter(k => !top.includes(k.id)).map(k => chip({ a, k })).join('')}</div>`).join('')}
     ${people.length ? `<div class="sec" style="margin-top:14px">Pessoas</div><div class="pk">${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : ''}
@@ -3991,16 +3998,19 @@ function setLevel(k, v) {
 }
 function addSkillNote(k, text) { k.notes.push({ id: uid(), ts: Date.now(), text }); save(); }
 /* anotações: o mesmo caminho em todo lugar (Ficha, Diário, Revisão, Rede)
-   to = 'k:<habilidade>' | 'p:<pessoa>' | '' (solta) */
+   to = 'k:<habilidade>' | 'p:<pessoa>' | 'c:<capítulo>' | '' (solta) */
+const chapById = id => S.chaps.find(c => c.id === id);
 function addEntry(to, text) {
   text = (text || '').trim(); if (!text) return null;
   if (to && to.startsWith('k:')) { const [, sk] = skillById(to.slice(2)); if (!sk) return null; addSkillNote(sk, text); toast(`✎ Anotado em ${sk.name}`); return sk.notes[sk.notes.length - 1]; }
   if (to && to.startsWith('p:')) { const p = byId(to.slice(2)); if (!p || !addNote(p, text)) return null; return p.notes[p.notes.length - 1]; }
+  if (to && to.startsWith('c:')) { const c = chapById(to.slice(2)); if (c) { const n = { id: uid(), ts: Date.now(), text }; c.notes.push(n); save(); toast(`✎ Anotado em ${c.name}`); return n; } }
   const n = { id: uid(), ts: Date.now(), text }; S.journal.push(n); save(); toast('✎ Anotado'); return n;
 }
 function noteRef(id) {
   for (const a of S.areas) for (const k of a.skills) { const n = k.notes.find(x => x.id === id); if (n) return { n, own: k, key: 'notes' }; }
   for (const p of S.people) { const n = (p.notes || []).find(x => x.id === id); if (n) return { n, own: p, key: 'notes', person: p }; }
+  for (const c of S.chaps) { const n = c.notes.find(x => x.id === id); if (n) return { n, own: c, key: 'notes', chap: c }; }
   const n = S.journal.find(x => x.id === id); return n ? { n, own: S, key: 'journal' } : null;
 }
 function editNote(id) {
@@ -4358,7 +4368,7 @@ const MESA = () => (S.rpg.mesas.find(m => m.id === S.rpg.cur) || S.rpg.mesas[0])
 const BB = () => BD.mode === 'rpg' && MESA() ? MESA().board : S.board;
 const setBB = b => { if (BD.mode === 'rpg' && MESA()) MESA().board = b; else S.board = b; };
 const bdCamKey = () => BD.mode === 'rpg' ? 'rede-rpg-cam-' + (MESA() || {}).id : 'rede-board-cam';
-const BD = { mode: 'diario', modeKey: 'diario', cam: null, tool: 'sel', color: 'ink', sel: null, edit: null, linkFrom: null, op: null, undo: [], R: {}, F: {}, tree: null, first: new Set(), pending: false, space: false, flash: null, mouse: { x: 0, y: 0 } };
+const BD = { mode: 'diario', modeKey: 'diario', cam: null, tool: 'sel', color: 'ink', sel: null, edit: null, linkFrom: null, op: null, undo: [], R: {}, F: {}, tree: null, pending: false, space: false, flash: null, mouse: { x: 0, y: 0 } };
 try { BD.cam = JSON.parse(localStorage.getItem('rede-board-cam')); } catch (e) {}
 const BD_C = { ink: 'var(--ink)', red: '#d64545', blue: '#3a7bd5', green: '#2e9b5e', purple: '#8b5cc7', orange: '#e08a2c' };
 const BD_HL = { ink: '#ffd400', red: '#ff7a7a', blue: '#6db4ff', green: '#6ee08a', purple: '#c49bff', orange: '#ffb15c' };
@@ -4393,6 +4403,7 @@ function rpgTree() {
   T.push({ key: 'g:jog', title: 'Jogadores', col: '#3a7bd5', cols: 3, items: m.players.map(byId).filter(Boolean).map(p => ({ key: 'pc:' + p.id, kind: 'pc', p })) });
   T.push({ key: 'g:npc', title: 'NPCs', col: '#8b5cc7', widget: rpgNpcs, ww: 380, items: m.npcs.map(c => ({ key: 'npc:' + c.id, kind: 'npc', c })) });
   T.push({ key: 'g:rede', title: 'Conexões entre os jogadores', col: '#e0457b', widget: rpgNet, ww: 580 });
+  m.board.chaps.forEach(c => T.push({ key: 'g:c:' + c.id, title: c.name, col: c.col, chap: c, free: true })); // capítulo da mesa: moldura livre, leva junto o que estiver dentro
   return T;
 }
 // índice dos NPCs: os cartões ficam espalhados pela história, tocar no nome leva até ele
@@ -4418,6 +4429,7 @@ function bdTree() {
   if (BD.mode === 'rpg') return rpgTree();
   const T = [], note = (n, x) => ({ key: 'n:' + n.id, kind: 'note', n, ...x }), byNew = (a, b) => b.ts - a.ts;
   T.push({ key: 'g:solto', title: 'Soltas', col: '#8f8577', cat: '', cols: 3, items: [...S.journal].sort(byNew).map(n => note(n, {})) });
+  S.chaps.forEach(c => T.push({ key: 'g:c:' + c.id, title: c.name, col: c.col, chap: c, cat: 'c:' + c.id, cols: 3, items: [...c.notes].sort(byNew).map(n => note(n, {})) }));
   const prox = S.people.filter(p => !p.center && (afinidade(p) ?? 0) >= 7).sort((a, b) => afinidade(b) - afinidade(a));
   if (prox.length) T.push({ key: 'g:prox', title: 'Pessoas próximas', col: '#e0457b', widget: () => nbProximas(prox, true), ww: 980 });
   T.push({ key: 'g:todo', title: 'Checklist', col: '#d4537e', widget: bdTodos, ww: 400 });
@@ -4434,7 +4446,7 @@ function bdTree() {
 function bdFrameHTML(f, R, sub) {
   R = R || { x: -99999, y: 0, w: f.widget ? f.ww : 300, h: 200 };
   const n = f.items ? f.items.length : f.subs ? f.subs.reduce((m, s) => m + s.items.length, 0) : 0;
-  return `<div class="bd-fr${sub ? ' sub' : ''}${f.widget ? ' wid' : ''}" data-f="${f.key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;${f.widget ? '' : `height:${R.h}px;`}--fc:${f.col}"><div class="bd-fh">${esc(f.title)}${n ? `<small>${n}</small>` : ''}</div>${f.widget ? `<div class="bd-wbody">${f.widget()}</div><i class="rz"></i>` : ''}</div>`;
+  return `<div class="bd-fr${sub ? ' sub' : ''}${f.widget ? ' wid' : ''}" data-f="${f.key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;${f.widget ? '' : `height:${R.h}px;`}--fc:${f.col}"><div class="bd-fh">${esc(f.title)}${n ? `<small>${n}</small>` : ''}</div>${f.chap ? `<span class="bd-cht"><button data-bd="chren" title="Mudar o nome (ou clique 2x no título)">✎</button><button data-bd="chcol" title="Trocar a cor"><i style="background:${f.col}"></i></button><button data-bd="chdel" title="Apagar o capítulo">🗑</button></span>` : ''}${f.free ? '<i class="rz"></i>' : ''}${f.widget ? `<div class="bd-wbody">${f.widget()}</div><i class="rz"></i>` : ''}</div>`;
 }
 function bdItemHTML(it, P) {
   P = P || { x: -99999, y: 0 };
@@ -4476,6 +4488,7 @@ function viewBoard() {
     <aside class="bd-toc"><div class="in"></div></aside>
     <div class="bd-top">
       <div class="bd-pill"><button data-h="back" title="Voltar (Esc)">‹</button>${BD.mode === 'rpg' ? `<span class="bd-title" data-bd="rpgname" title="Clique pra renomear a mesa">🎲 ${esc(MESA().name)}</span>${S.rpg.mesas.length > 1 ? `<select class="bd-msel" title="Trocar de mesa">${S.rpg.mesas.map(m => `<option value="${m.id}"${m === MESA() ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}` : '<span class="bd-title">Diário</span>'}</div>
+      <div class="bd-pill"><button data-bd="chnew" title="Criar um capítulo novo no quadro (C)">+ Capítulo</button></div>
       ${BD.mode === 'rpg' ? '<div class="bd-pill"><button data-bd="rpgpl" title="Escolher quem joga">👥 Jogadores</button><button data-bd="npc" title="Novo NPC no meio da tela">+ NPC</button></div>' : ''}
       <div class="bd-pill bd-tools"></div>
       <div class="bd-pill bd-cols"></div>
@@ -4515,10 +4528,6 @@ function boardRender(force) {
   bdMeasure();
   bdMeasureTitles(); const fit = bdFrames(); for (const [k, R] of Object.entries(fit.out)) { const F = B.frames[k]; if (!F || F.x !== R.x || F.y !== R.y || F.w !== R.w || F.h !== R.h) { B.frames[k] = { ...R }; ch = true; } }
   bdApplyFit(fit); bdMeasure();
-  if (BD.mode === 'diario') { // letra ainda carregando muda a altura dos cartões: espera antes de empurrar alguém
-    if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(() => { if (bdEl()) boardRender(); });
-    else { if (bdTidy(BD.first)) ch = true; BD.first = new Set(); }
-  }
   if (!B.att1) { B.strokes.forEach(x => { if (!x.on) bdAttach(x); }); B.att1 = 1; ch = true; } // traços feitos antes disso: os que estão em cima de um cartão passam a andar com ele
   bdOverlaps(); bdInk();
   if (ch) save();
@@ -4555,7 +4564,8 @@ function bdLayout(T, M) {
   for (const g of T) {
     if (B.frames[g.key]) continue;
     let w, h, inner = null;
-    if (g.widget) { w = g.ww; h = M[g.key] || 300; }
+    if (g.free) { w = 720; h = 440; }
+    else if (g.widget) { w = g.ww; h = M[g.key] || 300; }
     else if (g.subs) {
       const maxW = g.key === 'g:pessoas' ? 1300 : 1600; let x = BD_P, y = BD_TH, rh = 0, mw = 0; inner = [];
       for (const s of g.subs) { const ns = newSub(s); if (x > BD_P && x + ns.w > maxW) { x = BD_P; y += rh + BD_G; rh = 0; } inner.push([s, ns, x, y]); x += ns.w + BD_G; rh = Math.max(rh, ns.h); mw = Math.max(mw, x); }
@@ -4579,7 +4589,6 @@ function bdLayout(T, M) {
     const R = B.frames[f.key], todo = f.items.filter(it => !placed(it)); if (!R || !todo.length) continue;
     if (f.widget) { let y = R.y + (M[f.key] || R.h) + BD_G; for (const it of todo) { B.pos[it.key] = { x: R.x, y, w: W_(it) }; y += H_(it) + BD_G; ch = true; } continue; } // índice: o cartão nasce embaixo dele
     const top = f !== g ? BD_STH : BD_TH, occ = [...f.items.filter(placed).map(rectOf), ...shapesR.filter(r => bdIn(r, R))];
-    BD.first.add(f.key);
     for (const it of todo) {
       let bw = R.w - 2 * BD_P; const go = () => spot({ x: R.x + BD_P, y: R.y + top, w: bw }, W_(it), H_(it), occ); let r = go();
       while (r.y > R.y + top && r.y + r.h - R.y - top > Math.max(560, bw * 1.25)) { bw += BD_W + BD_G; r = go(); } // ia virar uma tripa: abre outra coluna do lado
@@ -4597,7 +4606,7 @@ const bdTitleW = (f, sub) => Math.max(sub ? 240 : 380, (BD.TW || {})[f.key] || 0
 function bdMeasureTitles() {
   const c = bdMeasureTitles.c || (bdMeasureTitles.c = document.createElement('canvas').getContext('2d')); BD.TW = {};
   bdEl().querySelectorAll('.bd-fr').forEach(e => { const h = e.querySelector('.bd-fh'); if (!h) return; const cs = getComputedStyle(h), sm = h.querySelector('small');
-    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; BD.TW[e.dataset.f] = Math.ceil(c.measureText(h.firstChild ? h.firstChild.textContent : '').width + (sm ? sm.offsetWidth + 12 : 0) + parseFloat(cs.paddingLeft) * 2 + 10); });
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; BD.TW[e.dataset.f] = Math.ceil(c.measureText(h.firstChild ? h.firstChild.textContent : '').width + (sm ? sm.offsetWidth + 12 : 0) + parseFloat(cs.paddingLeft) * 2 + 10 + (e.querySelector('.bd-cht') ? 110 : 0)); });
 }
 const bdCtr = (r, F, m = 0) => { const cx = r.x + r.w / 2, cy = r.y + r.h / 2; return cx >= F.x - m && cx <= F.x + F.w + m && cy >= F.y - m && cy <= F.y + F.h + m; };
 function bdOwn(k) {
@@ -4624,67 +4633,88 @@ function bdFrames(drag, own) {
     const other = subs.find(s => s.key !== own && bdCtr(dr, out[s.key]));
     if (other) tgt = other.key;
     else if (own && out[own] && bdCtr(dr, out[own], BD_KEEP)) tgt = own;
-    else { const fl = flats.find(g => (g.key === 'g:solto' || g.items.some(it => it.key === drag)) && bdCtr(dr, out[g.key])); if (fl) tgt = fl.key; }
+    else { const fl = flats.find(g => (g.key === 'g:solto' || (g.chap && drag.startsWith('n:')) || g.items.some(it => it.key === drag)) && bdCtr(dr, out[g.key])); if (fl) tgt = fl.key; }
     if (tgt) { mem[tgt].push(dr); out[tgt] = box(tgt); }
   }
   for (const g of T) if (g.subs && !g.widget) { fr[g.key] = g; top[g.key] = BD_TH; mem[g.key] = g.subs.map(s => out[s.key]); out[g.key] = box(g.key); }
   return { out, tgt };
 }
-// espalha retângulos encavalados: os de `first` ficam parados, cada um dos outros vai pro lugar livre mais perto de onde estava
-function bdSpread(rs, first, gap) {
-  const hit = (a, b, m) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
-  const A = rs.filter(r => first.has(r.k)), far = r => A.length ? Math.min(...A.map(a => Math.hypot(Math.max(0, a.x - r.x - r.w, r.x - a.x - a.w), Math.max(0, a.y - r.y - r.h, r.y - a.y - a.h)))) : 0;
-  const L = rs.map(r => ({ ...r, o: (first.has(r.k) ? 0 : 1) + (r.low || 0), d: far(r) })).sort((a, b) => a.o - b.o || a.d - b.d || a.y - b.y || a.x - b.x), done = [], mv = [];
-  for (const r of L) {
-    if (done.some(o => hit(r, o, -3))) {
-      const xs = [r.x], ys = [r.y]; for (const o of done) { xs.push(o.x + o.w + gap, o.x - r.w - gap); ys.push(o.y + o.h + gap, o.y - r.h - gap); }
-      let best = null, bc = Infinity;
-      for (const x of xs) for (const y of ys) { const c = Math.abs(x - r.x) * (x < r.x ? 1.5 : 1) + Math.abs(y - r.y) * (y < r.y ? 1.5 : 1); if (c < bc && !done.some(o => hit({ x, y, w: r.w, h: r.h }, o, 2))) { bc = c; best = [x, y]; } }
-      if (best) { mv.push({ k: r.k, dx: Math.round(best[0] - r.x), dy: Math.round(best[1] - r.y) }); r.x = Math.round(best[0]); r.y = Math.round(best[1]); }
-    }
-    done.push(r);
-  }
-  return mv;
+// ---------- blocos encavalados: ficam como você deixou; clicar 2x num deles afasta os que estão em cima/embaixo ----------
+const bdHit = (a, b, m = -3) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
+const bdFind = k => { for (const g of BD.tree || []) { if (g.key === k) return g; for (const s of g.subs || []) if (s.key === k) return s; } return null; };
+const bdHolds = (A, b) => b.x >= A.x && b.y >= A.y && b.x + b.w <= A.x + A.w && b.y + b.h <= A.y + A.h;
+// molduras irmãs em cima desta (capítulo da mesa que só abraça outra moldura não conta)
+const bdFOver = f => (f.parent ? f.parent.subs : BD.tree || []).filter(o => { const a = BD.F[f.key], b = BD.F[o.key]; return o !== f && a && b && bdHit(a, b) && !(f.free && bdHolds(a, b)) && !(o.free && bdHolds(b, a)); });
+const bdCOver = k => /^(n|pit|pc|npc):/.test(k) && BD.R[k] ? Object.keys(BD.R).filter(j => j !== k && /^(n|pit|pc|npc):/.test(j) && bdHit(BD.R[k], BD.R[j])) : [];
+// lugar livre mais perto de onde o retângulo já está
+function bdFree(r, obs, gap) {
+  if (!obs.some(o => bdHit(r, o))) return [0, 0];
+  const xs = [r.x], ys = [r.y]; for (const o of obs) { xs.push(o.x + o.w + gap, o.x - r.w - gap); ys.push(o.y + o.h + gap, o.y - r.h - gap); }
+  let best = [0, 0], bc = Infinity;
+  for (const x of xs) for (const y of ys) { const c = Math.abs(x - r.x) * (x < r.x ? 1.5 : 1) + Math.abs(y - r.y) * (y < r.y ? 1.5 : 1); if (c < bc && !obs.some(o => bdHit({ x, y, w: r.w, h: r.h }, o, 2))) { bc = c; best = [Math.round(x - r.x), Math.round(y - r.y)]; } }
+  return best;
 }
-// ninguém em cima de ninguém no diário: cartão empurra cartão, pessoa/habilidade empurra a vizinha, bloco grande empurra bloco grande.
-// Quem você mexeu (ou quem cresceu) fica; os outros dão licença, levando junto tudo o que é deles.
-function bdTidy(first) {
-  const B = BB(), T = BD.tree || [], W = bdEl().querySelector('.bd-world'), R0 = {}, F0 = {}; let any = false;
-  for (const k in BD.R) R0[k] = { x: BD.R[k].x, y: BD.R[k].y }; for (const k in BD.F) F0[k] = { x: BD.F[k].x, y: BD.F[k].y };
-  const rc = k => ({ k, ...BD.R[k] }), refit = () => { const fit = bdFrames(); for (const [k, R] of Object.entries(fit.out)) B.frames[k] = { ...R }; bdApplyFit(fit); };
-  const inn = (g, k) => BD.R[k] && bdCtr(BD.R[k], BD.F[g.key]), mine = f => f.items.map(i => i.key).filter(k => BD.R[k] && (f.parent || inn(f, k)));
-  const item = (k, dx, dy) => { bdPlace(k, BD.R[k].x + dx, BD.R[k].y + dy); const o = k.startsWith('s:') ? B.shapes.find(s => 's:' + s.id === k) : B.pos[k]; if (o) { o.x = BD.R[k].x; o.y = BD.R[k].y; } };
-  const frame = (k, dx, dy) => { const F = B.frames[k]; if (F) { F.x += dx; F.y += dy; } BD.F[k].x += dx; BD.F[k].y += dy; };
-  // formas e rabiscos soltos que estavam dentro do bloco vão com ele
-  const loose = (F, taken) => { const c = { sh: B.shapes.map(s => 's:' + s.id).filter(k => BD.R[k] && !taken.has(k) && BD.R[k].w * BD.R[k].h < F.w * F.h && bdIn(BD.R[k], F)), st: B.strokes.filter(s => { if (s.on || taken.has(s)) return false; const X = s.p.filter((_, i) => !(i % 2)), Y = s.p.filter((_, i) => i % 2), x = Math.min(...X), y = Math.min(...Y); return bdIn({ x, y, w: Math.max(...X) - x, h: Math.max(...Y) - y }, F); }) }; [...c.sh, ...c.st].forEach(z => taken.add(z)); return c; };
-  const extra = (c, dx, dy) => { c.sh.forEach(k => item(k, dx, dy)); c.st.forEach(s => { for (let i = 0; i < s.p.length; i += 2) { s.p[i] += dx; s.p[i + 1] += dy; } }); };
-  const has = f => first.has(f.key) || (f.items || []).some(i => first.has(i.key)) || (f.subs || []).some(has);
-  for (let pass = 0; pass < 4; pass++) {
-    let mv = 0;
-    for (const f of T.flatMap(g => g.widget ? [] : g.subs || [g])) { // 1) cartões dentro do bloco deles
-      const ks = mine(f), m = bdSpread(ks.map(rc), first, BD_G); if (!m.length) continue; m.forEach(q => item(q.k, q.dx, q.dy)); mv += m.length;
-      if (!f.parent) { const F = B.frames[f.key], rs = ks.map(rc), x = Math.min(F.x, ...rs.map(r => r.x - BD_P)), y = Math.min(F.y, ...rs.map(r => r.y - BD_TH)); Object.assign(F, { w: Math.max(F.x + F.w, ...rs.map(r => r.x + r.w + BD_P)) - x, h: Math.max(F.y + F.h, ...rs.map(r => r.y + r.h + BD_P)) - y, x, y }); }
+// k (cartão ou moldura) fica parado; só quem está encavalado com ele sai, e leva junto o que é dele
+function bdMakeRoom(k) {
+  const B = BB(), T = BD.tree || [], cp = O => Object.fromEntries(Object.entries(O).map(([i, r]) => [i, { x: r.x, y: r.y }])), R0 = cp(BD.R), F0 = cp(BD.F); bdSnap();
+  const refit = () => { for (const [i, R] of Object.entries(bdFrames().out)) { B.frames[i] = { ...R }; BD.F[i] = { ...R }; } };
+  const card = (i, dx, dy) => { const r = BD.R[i], o = i.startsWith('s:') ? B.shapes.find(s => 's:' + s.id === i) : B.pos[i]; r.x += dx; r.y += dy; if (o) { o.x = r.x; o.y = r.y; } };
+  const frame = (i, dx, dy) => { const c = bdContents(i); c.frames.forEach(f => [B.frames[f], BD.F[f]].forEach(F => { if (F) { F.x += dx; F.y += dy; } })); c.items.forEach(j => card(j, dx, dy)); c.strokes.forEach(s => { for (let n = 0; n < s.p.length; n += 2) { s.p[n] += dx; s.p[n + 1] += dy; } }); };
+  const cards = Object.keys(BD.R).filter(i => /^(n|pit|pc|npc):/.test(i)), own = Object.fromEntries(cards.map(i => [i, bdOwn(i)])), isC = k in own;
+  // cartão fora de qualquer bloco: desvia dos cartões, das formas e dos blocos em que ele não está
+  const looseObs = i => [...cards.filter(j => j !== i).map(j => BD.R[j]), ...B.shapes.map(s => BD.R['s:' + s.id]).filter(r => r && !bdHit(r, BD.R[i])), ...T.map(g => BD.F[g.key]).filter(F => F && !bdIn(BD.R[i], F))];
+  const near = (a, i, j) => Math.hypot(i.x + i.w / 2 - a.x - a.w / 2, i.y + i.h / 2 - a.y - a.h / 2) - Math.hypot(j.x + j.w / 2 - a.x - a.w / 2, j.y + j.h / 2 - a.y - a.h / 2);
+  const fr = bdFind(isC ? own[k] : k), g = fr && (fr.parent || fr), keys = f => new Set(f ? bdFOver(f).map(o => o.key) : []);
+  const s0 = fr && fr.parent ? keys(fr) : new Set(), g0 = keys(g); let fs = !isC && s0.size > 0, fg = !isC && !fs;
+  if (isC) {
+    const ov = bdCOver(k), same = ov.filter(j => own[j] && own[j] === own[k]).sort((a, b) => near(BD.R[k], BD.R[a], BD.R[b])), loose = ov.filter(j => !own[j]);
+    let me = false; ov.forEach(j => { if (!own[j] || own[j] === own[k]) return; if (!own[k]) me = true; else if (fr.parent && bdFind(own[j]).parent === fr.parent) fs = true; else fg = true; });
+    const fix = cards.filter(j => own[j] === own[k] && !same.includes(j)).map(j => BD.R[j]);
+    for (const j of same) { card(j, ...bdFree(BD.R[j], fix, BD_G)); fix.push(BD.R[j]); }
+    if (same.length && !fr.parent) { // a moldura cresce junto, senão o cartão que saiu ficaria de fora dela
+      const F = B.frames[fr.key], x = Math.min(F.x, ...fix.map(r => r.x - BD_P)), y = Math.min(F.y, ...fix.map(r => r.y - BD_TH)); Object.assign(F, { w: Math.max(F.x + F.w, ...fix.map(r => r.x + r.w + BD_P)) - x, h: Math.max(F.y + F.h, ...fix.map(r => r.y + r.h + BD_P)) - y, x, y });
     }
-    if (mv) refit();
-    for (const g of T) if (g.subs && !g.widget) { // 2) pessoas e habilidades dentro da área
-      const by = Object.fromEntries(g.subs.map(s => [s.key, s])), m = bdSpread(g.subs.map(s => ({ k: s.key, ...BD.F[s.key] })), new Set(g.subs.filter(has).map(s => s.key)), BD_G); if (!m.length) continue;
-      const tk = new Set(), ex = m.map(q => loose(BD.F[q.k], tk)); m.forEach((q, i) => { frame(q.k, q.dx, q.dy); mine(by[q.k]).forEach(k => item(k, q.dx, q.dy)); extra(ex[i], q.dx, q.dy); }); mv += m.length;
-    }
-    if (mv) refit();
-    { // 3) blocos grandes e cartões que você deixou soltos no fundo (esses cedem a vez)
-      const by = Object.fromEntries(T.map(g => [g.key, g])), out = T.filter(g => g.items && !g.widget).flatMap(g => g.items.map(i => i.key).filter(k => BD.R[k] && !inn(g, k)));
-      const m = bdSpread([...T.map(g => ({ k: g.key, ...BD.F[g.key] })), ...out.map(k => ({ ...rc(k), low: 2 }))], new Set(T.filter(has).map(g => g.key)), 60);
-      const tk = new Set(), ex = m.map(q => by[q.k] ? loose(BD.F[q.k], tk) : null), its = m.map(q => { const g = by[q.k]; return !g ? [q.k] : g.widget ? [] : g.subs ? g.subs.flatMap(mine) : mine(g); });
-      m.forEach((q, i) => { const g = by[q.k]; if (g) { frame(q.k, q.dx, q.dy); (g.subs || []).forEach(s => frame(s.key, q.dx, q.dy)); extra(ex[i], q.dx, q.dy); const e = W.querySelector(`.bd-fr[data-f="${q.k}"]`); if (e) { e.style.left = BD.F[q.k].x + 'px'; e.style.top = BD.F[q.k].y + 'px'; } } its[i].forEach(k => item(k, q.dx, q.dy)); }); mv += m.length;
-    }
-    if (mv) { refit(); any = true; } else break;
+    for (const j of loose) card(j, ...bdFree(BD.R[j], looseObs(j), BD_G));
+    if (me) card(k, ...bdFree(BD.R[k], looseObs(k), BD_G));
+    refit();
   }
-  if (any && !matchMedia('(prefers-reduced-motion: reduce)').matches) { // desliza até o lugar novo em vez de pular
-    const op = { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }, go = (e, a, b) => { if (e && a && b && (a.x !== b.x || a.y !== b.y)) e.animate([{ translate: `${a.x - b.x}px ${a.y - b.y}px` }, { translate: '0px 0px' }], op); };
-    W.querySelectorAll('.bd-it[data-k]').forEach(e => go(e, R0[e.dataset.k], BD.R[e.dataset.k])); W.querySelectorAll('.bd-fr').forEach(e => go(e, F0[e.dataset.f], BD.F[e.dataset.f]));
-    W.querySelectorAll('.bd-svg').forEach(e => e.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], op));
+  // moldura encavalada (ou que acabou de crescer pra cima da vizinha): a vizinha dá licença
+  const push = (f, all, was, gap) => {
+    const who = bdFOver(f).filter(o => all || !was.has(o.key)).sort((a, b) => near(BD.F[f.key], BD.F[a.key], BD.F[b.key])); if (!who.length) return;
+    const fix = (f.parent ? f.parent.subs : T).filter(o => !who.includes(o) && BD.F[o.key]).map(o => BD.F[o.key]);
+    for (const o of who) { frame(o.key, ...bdFree(BD.F[o.key], fix, gap)); fix.push(BD.F[o.key]); } refit();
+  };
+  if (fr && fr.parent) push(fr, fs, s0, BD_G);
+  if (g) push(g, fg, g0, 60);
+  save(); boardRender();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // desliza até o lugar novo em vez de pular
+  const W = bdEl().querySelector('.bd-world'), op = { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }, go = (e, a, b) => { if (e && a && b && (a.x !== b.x || a.y !== b.y)) e.animate([{ translate: `${a.x - b.x}px ${a.y - b.y}px` }, { translate: '0px 0px' }], op); };
+  W.querySelectorAll('.bd-it[data-k]').forEach(e => go(e, R0[e.dataset.k], BD.R[e.dataset.k])); W.querySelectorAll('.bd-fr').forEach(e => go(e, F0[e.dataset.f], BD.F[e.dataset.f]));
+  W.querySelectorAll('.bd-svg').forEach(e => e.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], op));
+}
+// ---------- capítulos criados por você ----------
+const CH_COLS = ['#3a7bd5', '#2e9b5e', '#8b5cc7', '#e08a2c', '#d64545', '#1f9aa5', '#b5893a', '#e0457b'];
+const bdChaps = () => BD.mode === 'rpg' ? BB().chaps : S.chaps;
+function bdChapNew() {
+  if (BD.mode === 'rpg' && !MESA()) return; const v = prompt('Nome do capítulo:'), name = (v || '').trim().slice(0, 80); if (!name) return;
+  bdSnap(); const L = bdChaps(), B = BB(), bd = bdEl(), n = c => L.filter(x => x.col === c).length, col = [...CH_COLS].sort((a, b) => n(a) - n(b))[0], c = { id: uid(), name, col, ...(BD.mode === 'rpg' ? {} : { notes: [] }) };
+  // nasce no espaço livre mais perto de onde você está olhando
+  const br = bd.getBoundingClientRect(), [cx, cy] = bdS2W(br.left + bd.clientWidth / 2, br.top + bd.clientHeight / 2), w = BD.mode === 'rpg' ? 720 : 380, h = BD.mode === 'rpg' ? 440 : 160, r = { x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w, h };
+  const [dx, dy] = bdFree(r, [...(BD.tree || []).map(g => BD.F[g.key]).filter(Boolean), ...Object.values(BD.R)], 60), key = 'g:c:' + c.id;
+  L.push(c); B.frames[key] = { ...r, x: r.x + dx, y: r.y + dy }; save(); boardRender();
+  const F = BD.F[key]; if (F && (BD.cam.z < .45 || !bdVisible(F))) bdFit(F, 200);
+  const e = bd.querySelector(`.bd-fr[data-f="${key}"]`); if (e) e.classList.add('flash'); toast('📖 Capítulo criado: ' + (BD.mode === 'rpg' ? 'arraste cenas e NPCs pra dentro e estique pelo canto' : 'arraste anotações pra dentro ou clique 2x nele pra escrever'));
+}
+function bdChapDo(key, a) {
+  const L = bdChaps(), c = L.find(x => 'g:c:' + x.id === key); if (!c) return;
+  if (a === 'ren') { const v = prompt('Nome do capítulo:', c.name); if (!v || !v.trim()) return; bdSnap(); c.name = v.trim().slice(0, 80); }
+  else if (a === 'col') { bdSnap(); c.col = CH_COLS[(CH_COLS.indexOf(c.col) + 1) % CH_COLS.length]; }
+  else {
+    const n = (c.notes || []).length; if (!confirm(`Apagar o capítulo "${c.name}"?` + (BD.mode === 'rpg' ? ' O que está dentro continua no quadro.' : n ? ` ${n > 1 ? `As ${n} anotações dele voltam` : 'A anotação dele volta'} pras Soltas.` : ''))) return;
+    bdSnap(); if (c.notes) { c.notes.forEach(x => { S.journal.push(x); delete BB().pos['n:' + x.id]; }); }
+    L.splice(L.indexOf(c), 1);
   }
-  return any;
+  save(); boardRender();
 }
 function bdApplyFit(fit) {
   const W = bdEl() && bdEl().querySelector('.bd-world'); if (!W) return;
@@ -4741,7 +4771,7 @@ const bdColored = k => k.startsWith('s:') ? BB().shapes.find(s => 's:' + s.id ==
 function bdMiniHTML(k) {
   if (k.startsWith('l:')) return `<button data-bd="del">✕ Desligar</button>`;
   const sh = bdColored(k), ref = k.startsWith('n:') ? noteRef(k.slice(2)) : null, pid = k.startsWith('pc:') ? k.slice(3) : ref && ref.person ? ref.person.id : null;
-  return `<button data-bd="edit" title="Editar o texto (Enter)">✎ Editar</button><button data-bd="link" title="Ligar com outra caixinha (ou clique 2x nela)">🔗 Ligar</button>${pid ? `<button data-h="openp" data-id="${pid}" title="Abrir na Rede">◎ Rede</button>` : ''}${sh ? '<i class="sep"></i>' + Object.entries(BD_C).map(([c, v]) => `<button class="sw${sh.c === c ? ' on' : ''}" data-bd="shc" data-v="${c}" style="background:${v}"></button>`).join('') : ''}<i class="sep"></i><button data-bd="del" title="Apagar (Delete)">🗑</button>`;
+  return `${bdCOver(k).length ? '<button data-bd="room" title="Afastar os que estão em cima deste (ou clique 2x nele)">↔ Afastar</button>' : ''}<button data-bd="edit" title="Editar o texto (Enter)">✎ Editar</button><button data-bd="link" title="Ligar com outra caixinha (ou clique 2x nela)">🔗 Ligar</button>${pid ? `<button data-h="openp" data-id="${pid}" title="Abrir na Rede">◎ Rede</button>` : ''}${sh ? '<i class="sep"></i>' + Object.entries(BD_C).map(([c, v]) => `<button class="sw${sh.c === c ? ' on' : ''}" data-bd="shc" data-v="${c}" style="background:${v}"></button>`).join('') : ''}<i class="sep"></i><button data-bd="del" title="Apagar (Delete)">🗑</button>`;
 }
 function bdFmtHTML(k) {
   const ref = k.startsWith('n:') ? noteRef(k.slice(2)) : null, n = ref && ref.n;
@@ -4755,7 +4785,7 @@ function bdFloat() {
   const k = BD.edit || BD.sel, r = k && (k.startsWith('l:') ? bdLinkMid(k) : BD.R[k]);
   const off = r && (() => { const [x0, y0] = bdW2S(r.x, r.y), z = BD.cam.z; return x0 + r.w * z < 40 || y0 + r.h * z < 50 || x0 > bd.clientWidth || y0 > bd.clientHeight; })();
   if (!k || !r || off || BD.op && BD.op.t !== 'rz') { fm.classList.remove('on'); mi.classList.remove('on'); return; }
-  const el = BD.edit ? fm : mi, sig = k + (BD.edit ? ':e' : ':s'); (BD.edit ? mi : fm).classList.remove('on');
+  const el = BD.edit ? fm : mi, sig = k + (BD.edit ? ':e' : bdCOver(k).length ? ':o' : ':s'); (BD.edit ? mi : fm).classList.remove('on');
   if (el.dataset.sig !== sig) { el.innerHTML = BD.edit ? bdFmtHTML(k) : bdMiniHTML(k); el.dataset.sig = sig; }
   el.classList.add('on'); const [sx, sy] = bdW2S(r.x, r.y);
   el.style.left = clamp(sx, 56, bd.clientWidth - el.offsetWidth - 10) + 'px'; el.style.top = Math.max(66, sy - el.offsetHeight - 12) + 'px';
@@ -4779,7 +4809,7 @@ function bdEditStart(k) {
   bdFloat();
 }
 function bdEditEnd() {
-  const k = BD.edit; if (!k) return; BD.edit = null; if (k !== 'new') BD.first.add(k);
+  const k = BD.edit; if (!k) return; BD.edit = null;
   const it = bdEl() && bdEl().querySelector(`.bd-it[data-k="${k}"]`), el = it && it.querySelector('.bd-txt'); if (!el) return boardRender();
   el.contentEditable = 'false';
   const html = bdClean(el.innerHTML), text = el.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), rich = bdRich(html), B = BB();
@@ -4789,7 +4819,7 @@ function bdEditEnd() {
     const r = { x: it.offsetLeft, y: it.offsetTop, w: it.offsetWidth, h: it.offsetHeight };
     if (text) {
       const at = bdCatAt(r.x + r.w / 2, r.y + r.h / 2), n = addEntry(at.cat === 'pick' ? '' : at.cat, text);
-      if (n) { if (rich) n.html = html; B.pos['n:' + n.id] = { x: Math.round(r.x), y: Math.round(r.y), w: BD_W }; if (at.snap) delete B.pos['n:' + n.id]; else BD.first.add('n:' + n.id); BD.sel = 'n:' + n.id; save();
+      if (n) { if (rich) n.html = html; B.pos['n:' + n.id] = { x: Math.round(r.x), y: Math.round(r.y), w: BD_W }; if (at.snap) delete B.pos['n:' + n.id]; BD.sel = 'n:' + n.id; save();
         if (at.cat === 'pick') { boardRender(); return bdPickPerson(r.x + r.w / 2, r.y, pid => { if (pid && moveNote(n.id, 'p:' + pid)) delete BB().pos['n:' + n.id]; save(); boardRender(); }); } }
     }
   } else if (k.startsWith('n:')) {
@@ -4817,18 +4847,20 @@ function bdCatAt(x, y) {
   for (const g of BD.tree || []) { if (g.widget || !inR(BD.F[g.key])) continue; top = g; for (const s of g.subs || []) if (inR(BD.F[s.key])) sub = s; }
   if (sub) return { cat: sub.cat, f: sub };
   if (!top) return { cat: '', f: null };
-  if (top.key === 'g:solto') return { cat: '', f: top };
+  if (top.key === 'g:solto' || top.chap) return { cat: top.cat, f: top };
   if (top.key === 'g:pessoas') return { cat: 'pick', f: top };
   if (top.subs && top.subs.length) { let best = null, bd = Infinity; for (const s of top.subs) { const F = BD.F[s.key]; if (!F) continue; const d = Math.hypot(F.x + F.w / 2 - x, F.y + F.h / 2 - y); if (d < bd) { bd = d; best = s; } } if (best) return { cat: best.cat, f: best, snap: true }; }
   return { cat: '', f: null };
 }
-const bdCatName = c => !c ? 'Soltas' : c.startsWith('k:') ? (skillById(c.slice(2))[1] || {}).name : nameOf(c.slice(2));
+const noteCat = r => r.person ? 'p:' + r.person.id : r.chap ? 'c:' + r.chap.id : r.key === 'journal' ? '' : 'k:' + r.own.id;
+const bdCatName = c => !c ? 'Soltas' : c.startsWith('c:') ? (chapById(c.slice(2)) || {}).name : c.startsWith('k:') ? (skillById(c.slice(2))[1] || {}).name : nameOf(c.slice(2));
 function moveNote(id, to) {
   const r = noteRef(id); if (!r) return false;
-  const cur = r.person ? 'p:' + r.person.id : r.key === 'journal' ? '' : 'k:' + r.own.id; if (cur === to) return false;
+  const cur = noteCat(r); if (cur === to) return false;
   let dest;
   if (to.startsWith('k:')) { const [, sk] = skillById(to.slice(2)); if (!sk) return false; dest = sk.notes; }
   else if (to.startsWith('p:')) { const p = byId(to.slice(2)); if (!p) return false; p.notes = p.notes || []; dest = p.notes; }
+  else if (to.startsWith('c:')) { const c = chapById(to.slice(2)); if (!c) return false; dest = c.notes; }
   else dest = S.journal;
   if (r.person && r.n.vote) voteNote(r.person, id, r.n.vote); // tira o efeito do 👍/👎 na relação antiga
   r.own[r.key] = r.own[r.key].filter(x => x !== r.n); delete r.n.vote; delete r.n.applied;
@@ -4840,7 +4872,7 @@ function bdDrop(k) {
   const r = BD.R[k]; if (!r) return false; const at = bdCatAt(r.x + r.w / 2, r.y + r.h / 2), B = BB();
   if (k.startsWith('n:')) {
     const id = k.slice(2), ref = noteRef(id); if (!ref) return false;
-    const cur = ref.person ? 'p:' + ref.person.id : ref.key === 'journal' ? '' : 'k:' + ref.own.id;
+    const cur = noteCat(ref);
     if (at.cat === 'pick') { if (ref.person) return false; save(); bdPickPerson(r.x + r.w / 2, r.y, pid => { if (pid && moveNote(id, 'p:' + pid)) delete BB().pos[k]; save(); boardRender(); }); return true; }
     if (at.cat !== cur) moveNote(id, at.cat);
     if (at.snap) delete B.pos[k]; // caiu no meio da área, fora das habilidades: entra na habilidade mais perto
@@ -4900,8 +4932,9 @@ function bdErase(x, y) {
 }
 function bdContents(k) {
   const F = BD.F[k]; if (!F) return { frames: [k], items: [], strokes: [] };
-  const frames = [k, ...Object.keys(BD.F).filter(f => f !== k && BB().frames[f] && bdIn(BD.F[f], F) && BD.F[f].w * BD.F[f].h < F.w * F.h)];
-  const items = Object.keys(BD.R).filter(i => i !== 'new' && bdIn(BD.R[i], F));
+  const f = bdFind(k), geo = BD.mode === 'rpg' || !f, mine = geo ? null : new Set((f.subs || [f]).flatMap(s => (s.items || []).map(i => i.key)).filter(i => BD.R[i] && (f.subs || f.parent || bdCtr(BD.R[i], F))));
+  const frames = !geo ? [k, ...(f.subs || []).map(s => s.key)] : [k, ...Object.keys(BD.F).filter(f => f !== k && BB().frames[f] && bdIn(BD.F[f], F) && BD.F[f].w * BD.F[f].h < F.w * F.h)];
+  const items = Object.keys(BD.R).filter(i => i !== 'new' && (geo || i.startsWith('s:') ? bdIn(BD.R[i], F) : mine.has(i)));
   const strokes = BB().strokes.filter(s => { if (s.on) return false; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < s.p.length; i += 2) { x0 = Math.min(x0, s.p[i]); x1 = Math.max(x1, s.p[i]); y0 = Math.min(y0, s.p[i + 1]); y1 = Math.max(y1, s.p[i + 1]); } return bdIn({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, F); });
   return { frames, items, strokes };
 }
@@ -4979,20 +5012,25 @@ function bdUp(e) {
     else {
       if (o.k.startsWith('pit:')) { const r = BD.R[o.k], at = r && bdCatAt(r.x + r.w / 2, r.y + r.h / 2); if (!at || !at.f || !at.f.skill) { bdPlace(o.k, o.r0.x, o.r0.y); o.fit = null; toast('O post-it fica dentro de uma habilidade'); } }
       if (o.fit) for (const [k, R] of Object.entries(o.fit.out)) B.frames[k] = { ...R };
-      bdCommitPos(o.k); BD.sel = o.k; BD.first.add(o.k); const busy = bdDrop(o.k); save(); if (!busy) boardRender();
+      bdCommitPos(o.k); BD.sel = o.k; const busy = bdDrop(o.k); save(); if (!busy) boardRender();
     }
   }
-  else if (o.t === 'frame') { if (o.moved) { o.grp.items.forEach(k => bdCommitPos(k, true)); BD.first.add(o.k); save(); } boardRender(); }
-  else if (o.t === 'rz') { if (o.moved) { BD.first.add(o.k); if (o.res) B.pos[o.k] = { ...(B.pos[o.k] || {}), w: o.res.w, h: o.res.h }; save(); } boardRender(); }
+  else if (o.t === 'frame') { if (o.moved) { o.grp.items.forEach(k => bdCommitPos(k, true)); save(); boardRender(); } } // clique parado não redesenha: trocar os elementos no meio mataria o clique duplo no título
+  else if (o.t === 'rz') { if (o.moved) { if (o.res) B.pos[o.k] = { ...(B.pos[o.k] || {}), w: o.res.w, h: o.res.h }; save(); } boardRender(); }
   if (BD.pending && !BD.op) boardRender();
   bdFloat();
 }
 function bdDbl(e) {
   if (BD.edit || BD.tool !== 'sel') return;
-  const t = document.elementFromPoint(e.clientX, e.clientY) || e.target; if (!t || t.closest(BD_SKIP + ', .bd-wbody, [data-bd], [data-h], .nvote')) return;
-  clearTimeout(BD.editT);
-  const it = t.closest('.bd-it'); if (it) { if (it.dataset.k !== 'new') bdLinkStart(it.dataset.k); return; }
-  if (t.closest('.bd-fh, .bd-lkh')) return;
+  const t = document.elementFromPoint(e.clientX, e.clientY) || e.target; if (!t || t.closest(BD_SKIP + ', [data-bd], [data-h], .nvote')) return;
+  const it = t.closest('.bd-it'); clearTimeout(BD.editT);
+  if (it) { const k = it.dataset.k; if (k !== 'new') bdCOver(k).length ? bdMakeRoom(k) : bdLinkStart(k); return; }
+  if (t.closest('.bd-lkh')) return;
+  // bloco: no título vale se ele está encavalado; no meio dele, só na parte em que os dois se cruzam
+  const el = t.closest('.bd-fr'), f = el && bdFind(el.dataset.f), fh = t.closest('.bd-fh'), [px, py] = bdS2W(e.clientX, e.clientY), on = o => { const F = BD.F[o.key]; return fh || (px >= F.x && px <= F.x + F.w && py >= F.y && py <= F.y + F.h); };
+  if (f) { if (bdFOver(f).some(on)) return bdMakeRoom(f.key); if (f.parent && bdFOver(f.parent).some(on)) return bdMakeRoom(f.parent.key); }
+  if (fh) { if (f && f.chap) bdChapDo(f.key, 'ren'); return; }
+  if (t.closest('.bd-wbody')) return;
   const [wx, wy] = bdS2W(e.clientX, e.clientY); bdNewCard(wx, wy);
 }
 function bdWheel(e) {
@@ -5010,6 +5048,9 @@ function bdClick(e) {
     case 'zin': case 'zout': { const r = bd.getBoundingClientRect(); return bdZoomAt(r.left + r.width / 2, r.top + r.height / 2, a === 'zin' ? 1.25 : .8); }
     case 'fit': return bdFit(bdAll(), 40);
     case 'focus': return bdFit(BD.F[b.dataset.f], 40);
+    case 'chnew': return bdChapNew();
+    case 'chren': case 'chcol': case 'chdel': return bdChapDo(b.closest('.bd-fr').dataset.f, a.slice(2));
+    case 'room': return BD.sel && bdMakeRoom(BD.sel);
     case 'copy': return BD.mode === 'rpg' ? rpgCopy() : bdCopyAll();
     case 'mic': return bdMic();
     case 'edit': return BD.sel && bdEditStart(BD.sel);
@@ -5102,9 +5143,16 @@ function viewRpgMobile() {
   return back('Ficha') + `<div class="serif" style="font-size:24px;margin:6px 0 4px">🎲 ${esc(m.name)}</div><div class="sm" style="margin-bottom:14px">O quadro da mesa abre no computador. Aqui vai o resumo.</div>
     <div class="k" style="margin:10px 0 6px">Jogadores</div>${ps.map(p => `<div class="row" data-h="openp" data-id="${p.id}"><span class="dot" style="background:${pcol(p)}"></span><div class="nm"><b>${esc(p.name)}</b><i>${esc(((m.pcs[p.id] || {}).t || '').split('\n')[0])}</i></div></div>`).join('') || '<div class="sm">ninguém</div>'}
     <div class="k" style="margin:16px 0 6px">NPCs</div>${m.npcs.map(c => { const [h, ...r] = (c.t || '').split('\n'); return `<div class="row"><span class="dot" style="background:${BD_C[c.c] || BD_C.purple}"></span><div class="nm"><b>${esc(h)}</b><i>${esc(r.join(' '))}</i></div></div>`; }).join('') || '<div class="sm">nenhum</div>'}
+    ${m.board.chaps.length ? `<div class="k" style="margin:16px 0 6px">Capítulos</div>${bdMesaChaps(m).map(x => `<div class="row"><span class="dot" style="background:${x.col}"></span><div class="nm"><b>${esc(x.name)}</b><i>${esc(x.c.join(' · ')) || 'vazio'}</i></div></div>`).join('')}` : ''}
     <div style="margin-top:16px"><button data-h="rpgpl">👥 Jogadores</button></div>`;
 }
 // a mesa inteira em texto, pra colar numa conversa e continuar a história
+// o que está dentro de cada capítulo da mesa (pelo lugar no quadro)
+function bdMesaChaps(m) {
+  const B = m.board, nm = t => (t || '').trim().split('\n')[0], html = h => { const d = document.createElement('div'); d.innerHTML = bdClean(h || '').replace(/<br>|<div>/g, '\n$&'); return nm(d.textContent); };
+  const its = [...B.shapes.filter(s => s.html).map(s => ({ t: html(s.html), r: { x: s.x, y: s.y, w: s.w, h: s.h || 90 } })), ...m.npcs.filter(c => B.pos['npc:' + c.id]).map(c => ({ t: 'NPC ' + nm(c.t), r: { h: 90, ...B.pos['npc:' + c.id] } }))];
+  return B.chaps.map(c => { const F = B.frames['g:c:' + c.id]; return { name: c.name, col: c.col, c: F ? its.filter(i => i.t && bdIn({ ...i.r, h: i.r.h || 90 }, F)).sort((a, b) => a.r.y - b.r.y || a.r.x - b.r.x).map(i => i.t) : [] }; });
+}
 function rpgCopy() {
   const m = MESA(); if (!m) return; const B = m.board, L = [], txt = h => { const d = document.createElement('div'); d.innerHTML = bdClean(h || ''); return d.innerText.trim().replace(/\n+/g, ' / '); };
   const ps = m.players.map(byId).filter(Boolean), nm = {};
@@ -5113,6 +5161,7 @@ function rpgCopy() {
   if (rel.length) L.push('', '## Como os jogadores se dão', ...rel);
   if (m.npcs.length) { L.push('', '## NPCs'); m.npcs.forEach(c => { nm['npc:' + c.id] = (c.t || '').split('\n')[0]; L.push('- ' + (c.t || '').replace(/\n+/g, ' / ')); }); }
   const sh = B.shapes.filter(s => s.html); if (sh.length) { L.push('', '## Cenas, lugares e caminhos no quadro'); sh.forEach(s => { nm['s:' + s.id] = txt(s.html).split(' / ')[0]; L.push('- ' + txt(s.html)); }); }
+  bdMesaChaps(m).filter(x => x.c.length).forEach(x => L.push('', `## Capítulo: ${x.name}`, ...x.c.map(k => '- ' + k)));
   const lk = B.links.filter(l => nm[l.a] && nm[l.b]); if (lk.length) L.push('', '## Como a história se liga (setas)', ...lk.map(l => `- ${nm[l.a]} → ${nm[l.b]}`));
   const s = L.join('\n'), ok = () => toast('📋 Copiei a mesa. É só colar na conversa');
   const fb = () => { const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('Não consegui copiar'); } ta.remove(); };
@@ -5162,6 +5211,7 @@ function bdCopyAll() {
   let cnt = 0; const line = n => { cnt++; return `- (${d(n.ts)}) ${full(n)}`; };
   L.push('Estas são as minhas anotações pessoais (diário, pessoas e habilidades), copiadas em ' + d(Date.now()) + '.', 'Organize meus pensamentos e destaque os pontos principais de tudo. Não julgue e não dê opinião sobre o conteúdo: só organize e resuma.', '');
   const sol = [...S.journal].sort((a, b) => a.ts - b.ts); if (sol.length) L.push('## Anotações soltas', ...sol.map(line), '');
+  S.chaps.filter(c => c.notes.length).forEach(c => L.push('## ' + c.name, ...[...c.notes].sort((a, b) => a.ts - b.ts).map(line), ''));
   const ps = S.people.filter(p => !p.center && (p.notes || []).length);
   if (ps.length) { L.push('## Pessoas'); ps.forEach(p => { const af = afinidade(p); L.push('', `### ${p.name}${af != null ? ` (afinidade ${fmtLv(af)}/10)` : ''}${p.tags.length ? ` · curte: ${p.tags.join(', ')}` : ''}`, ...[...p.notes].sort((a, b) => a.ts - b.ts).map(line)); }); L.push(''); }
   for (const a of S.areas) {
@@ -5196,6 +5246,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Enter' && BD.sel && !BD.sel.startsWith('l:')) { e.preventDefault(); return bdEditStart(BD.sel); }
   if (e.key === ' ') { e.preventDefault(); BD.space = true; return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key.toLowerCase() === 'c') { e.preventDefault(); return bdChapNew(); }
   const tl = { v: 'sel', t: 'txt', p: 'pen', h: 'hl', e: 'er', r: 'rect', o: 'ell', d: 'dia' }[e.key.toLowerCase()];
   if (tl) { BD.tool = tl; if (BD.linkFrom) bdLinkEnd(); bdTools(); }
 }, true);
