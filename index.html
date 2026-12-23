@@ -4127,10 +4127,11 @@ ${fams}`, artGen(r).join(', '));
     case 'mrange': musRange = t.dataset.r; return homeRefresh();
     case 'sppull': spMsg = 'puxando…'; homeRefresh(); return spPull();
     case 'spoff': if (!confirm('Desconectar o Spotify neste aparelho? O histórico já guardado fica.')) return; SP = {}; spSave(); return homeRefresh();
-    case 'anotar': sheet = { to: S.review.focus && skillById(S.review.focus)[1] ? 'k:' + S.review.focus : '', text: '' }; return renderHome();
+    case 'anotar': sheet = { to: '', text: '' }; // nasce solta; categoria só se você escolher
+      return renderHome();
     case 'closesheet': if (e.target !== t) return; sheet = null; return renderHome();
     case 'micsheet': { const to = sheet ? sheet.to : ''; return dictate(r => { if (!micEntry(to, r)) return; if (!(sheet && (sheet.text || '').trim())) sheet = null; homeRefresh(); }); }
-    case 'micj': { const sl = $('#hJTo'), to = sl ? sl.value : ''; return dictate(r => { const n = micEntry(to, r); if (n) { HV.jFocus = n.id; homeRefresh(); } }); }
+    case 'micj': { const sl = $('#hJTo'), to = sl ? sl.value : ''; return dictate(r => { const n = micEntry(to, r); if (n) { HV.jTo = ''; HV.jFocus = n.id; homeRefresh(); } }); }
     case 'savesheet': {
       const txt = (sheet.text || '').trim(); if (!txt) { $('#hSheetTxt').focus(); return toast('Escreva a anotação'); }
       if (!addEntry(sheet.to, txt)) return; sheet = null; return homeRefresh();
@@ -4157,7 +4158,7 @@ ${fams}`, artGen(r).join(', '));
       const ta = $('#hJTxt'), txt = (ta ? ta.value : '').trim(), to = ($('#hJTo') || {}).value || '';
       if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); }
       const nn = addEntry(to, txt); if (!nn) return;
-      HV.jTxt = ''; HV.jFocus = nn.id; return homeRefresh();
+      HV.jTxt = HV.jTo = ''; HV.jFocus = nn.id; return homeRefresh();
     }
     case 'pkopen': HV.pkOpen = t.dataset.k; return homeRefresh();
     case 'pitadd': case 'pitedit': {
@@ -4170,15 +4171,6 @@ ${fams}`, artGen(r).join(', '));
     }
     case 'jfab': {
       const box = homeEl.querySelector('.jbox'); if (!box) return;
-      // já escolhe a categoria do capítulo que está na tela (e a habilidade que você tava vendo)
-      let sec = null; homeEl.querySelectorAll('.nbch[data-ci]').forEach(s => { if (s.getBoundingClientRect().top < 160) sec = s; });
-      const c = sec && nbChapters()[+sec.dataset.ci], sel = $('#hJTo');
-      if (c && sel && c.id !== 'pessoas' && !c.cult) {
-        let to = c.to;
-        if (c.close) { let pid = null; sec.querySelectorAll('.nbpx').forEach(x => { if (!pid || x.getBoundingClientRect().top < 220) pid = x.dataset.pid; }); if (pid) to = 'p:' + pid; }
-        if (c.skills) { let k = null; sec.querySelectorAll('.pkh').forEach(h => { if (!k || h.getBoundingClientRect().top < 220) k = h.dataset.k || (h.querySelector('[data-skill]') || {}).dataset?.skill || k; }); if (k) to = 'k:' + k; }
-        sel.value = to; HV.jTo = sel.value; sel.classList.remove('pick'); void sel.offsetWidth; sel.classList.add('pick');
-      }
       const top = box.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - 20; homeEl.scrollTo({ top, behavior: 'smooth' }); setTimeout(() => { if (box.getBoundingClientRect().bottom < 40) homeEl.scrollTop = top; homeEl.dispatchEvent(new Event('scroll')); const ta = $('#hJTxt'); if (ta) ta.focus({ preventScroll: true }); }, 500); return; }
     case 'nbjump': { const el = $('#nbch-' + t.dataset.i); if (el) { const top = el.getBoundingClientRect().top - homeEl.getBoundingClientRect().top + homeEl.scrollTop - (HV.nbWide ? 10 : 50); homeEl.scrollTo({ top, behavior: 'smooth' }); } return; }
     case 'nedit': if (editNote(t.dataset.id)) homeRefresh(); return;
@@ -5066,19 +5058,13 @@ function bindBoard() {
   const fm = bd.querySelector('.bd-fmt'); fm.addEventListener('mousedown', e => e.preventDefault()); fm.addEventListener('click', bdFmt);
   const ms = bd.querySelector('.bd-msel'); if (ms) ms.onchange = () => { S.rpg.cur = ms.value; save(); renderHome(); };
 }
-// ---------- microfone no PC: a caixinha nasce onde você está olhando ----------
+// ---------- microfone no PC: a anotação vai pras Soltas (na mesa de RPG, nasce onde você está olhando) ----------
 function bdMic() {
   if (BD.mode === 'rpg') return dictate(r => { const bd = bdEl(); if (!bd || !r.text) return; const br = bd.getBoundingClientRect(), [cx, cy] = bdS2W(br.left + bd.clientWidth / 2, br.top + bd.clientHeight / 2);
     bdSnap(); const sh = { id: uid(), t: 'card', x: Math.round(cx - BD_W / 2), y: Math.round(cy - 60), w: BD_W, h: 0, c: BD.color, html: esc(r.text).replace(/\n/g, '<br>') }; BB().shapes.push(sh); BD.sel = BD.flash = 's:' + sh.id; save(); boardRender(); setTimeout(() => { BD.flash = null; }, 2500); });
   dictate(r => {
     const bd = bdEl(); if (!bd) { micEntry('', r); return; }
-    const br = bd.getBoundingClientRect(), [cx, cy] = bdS2W(br.left + bd.clientWidth / 2, br.top + bd.clientHeight / 2), at = bdCatAt(cx, cy);
-    const n = micEntry(at.cat === 'pick' ? '' : at.cat, r); if (!n) return; const k = 'n:' + n.id;
-    if (at.cat !== 'pick' && !at.snap) { // lugar livre mais perto do meio da tela, no mesmo grupo
-      const occ = [...Object.values(BD.R), ...BD.tree.filter(g => g.widget).map(g => BD.F[g.key]).filter(Boolean)], h = 160; let best = null;
-      for (let i = 0; i < 1500 && !best; i++) { const a = i * .5, rr = 8 * Math.sqrt(i) * 6, x = cx - BD_W / 2 + Math.cos(a) * rr, y = cy - h / 2 + Math.sin(a) * rr, c = { x, y, w: BD_W, h }; if (!occ.some(o => x < o.x + o.w + 12 && o.x < x + BD_W + 12 && y < o.y + o.h + 12 && o.y < y + h + 12) && bdCatAt(x + BD_W / 2, y + h / 2).cat === at.cat) best = c; }
-      if (best) BB().pos[k] = { x: Math.round(best.x), y: Math.round(best.y), w: BD_W };
-    }
+    const n = micEntry('', r); if (!n) return; const k = 'n:' + n.id;
     BD.sel = k; BD.flash = k; save(); boardRender(); setTimeout(() => { BD.flash = null; }, 2500);
     const r2 = BD.R[k]; if (r2 && !bdVisible(r2)) bdFit(r2, 260);
   });
