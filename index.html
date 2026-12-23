@@ -382,6 +382,8 @@ body.desk.gnav #legend{bottom:14px}body.desk.gnav #toast{bottom:22px}body.desk.g
 @keyframes scnSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 #scn .sway{animation:scnSway 9s ease-in-out infinite alternate;transform-origin:826px 670px}
 @keyframes scnSway{from{transform:rotate(-.45deg)}to{transform:rotate(.45deg)}}
+#scn .d20 .roll{transition:transform .7s cubic-bezier(.3,.7,.3,1)}#scn .d20:hover .roll,#scn .d20:focus-visible .roll{transform:rotate(-360deg)}
+#scn .d20n{font:800 9.5px system-ui,sans-serif;fill:var(--ink);letter-spacing:-.4px;pointer-events:none}
 #scn .shd{animation:scnShd 8s ease-in-out infinite alternate}
 @keyframes scnShd{0%{transform:translate(-18px,5px);opacity:.5}50%{opacity:.85}100%{transform:translate(16px,-5px);opacity:.6}}
 #scn .spin{animation:scnSpin 1.8s linear infinite;transform-origin:0 0}
@@ -3306,7 +3308,18 @@ function scnStatic() {
   // a caixa (não é nada, só está ali)
   const BF = [[1305, 716], [1398, 730], [1394, 816], [1302, 800]], BT = [[1305, 716], [1352, 692], [1444, 703], [1398, 730]], BR = [[1398, 730], [1444, 703], [1440, 788], [1394, 816]];
   const box = scnFr('box', () => [BF, BT, BR].map(P => SK.fill(SK.poly(P), true)).join('') + `<g clip-path="url(#bxr)">${SK.hatch(1390, 700, 1450, 820, 6, -1)}</g>` + [BF, BT, BR].map(P => L(SK.poly(P, 10), { raw: true, w: 2.1 })).join(''));
-  return { defs, sky, virgo, hill, tree, tt, box };
+  // D20 caído na grama, à esquerda do tronco (tamanho de uma maçã perto da árvore): leva pra mesa de RPG
+  const dx = 652, dr = 17, da = Math.atan2(hillY(dx + 18) - hillY(dx - 18), 36), dcx = dx + Math.sin(da) * dr * .87, dcy = hillY(dx) - Math.cos(da) * dr * .87;
+  const dp = (r, deg) => [Math.cos(deg * Math.PI / 180) * r, Math.sin(deg * Math.PI / 180) * r], HX = [-90, -30, 30, 90, 150, 210].map(a => dp(dr, a)), TR = [-90, 30, 150].map(a => dp(dr * .66, a));
+  defs += `<clipPath id="d20r"><path d="${SK.d([HX[1], HX[2], HX[3], TR[1]], 1)}"/></clipPath>`;
+  const d20 = `<g class="hot d20" data-h="rpg" tabindex="0" role="button" aria-label="Mesa de RPG"><circle class="hit" cx="${dcx.toFixed(1)}" cy="${dcy.toFixed(1)}" r="30"/>
+    ${scnFr('d20s', () => L([[dx - 6, hillY(dx - 6) + 4], [dx - 30, hillY(dx - 30) + 4]], { n: 1, w: .9, j: .8 }) + L([[dx + 4, hillY(dx + 4) + 6], [dx - 22, hillY(dx - 22) + 7]], { n: 1, w: .9, j: .8 }))}
+    <g transform="translate(${dcx.toFixed(1)},${dcy.toFixed(1)}) rotate(${(30 + da * 57.3).toFixed(1)})"><g class="roll"><circle r="${dr}" class="hit"/>
+      ${scnFr('d20', () => SK.fill(SK.poly(HX), true) + `<g clip-path="url(#d20r)">${SK.hatch(-dr, -dr, dr, dr, 3.6, -.8, .8)}</g>` + L(SK.poly(HX), { raw: true, w: 1.8, j: .8 }) + L(SK.poly(TR), { raw: true, n: 1, w: 1.2, j: .5 })
+        + TR.map((p, i) => [i * 2, (i * 2 + 1) % 6, (i * 2 + 5) % 6].map(k => L([p, HX[k]], { n: 1, w: 1, j: .4 })).join('')).join(''))}
+      <text class="d20n" x="0" y="3.6" text-anchor="middle">20</text></g></g>
+    <text class="lbl" x="${dx}" y="${(hillY(dx) + 46).toFixed(0)}" text-anchor="middle">mesa de RPG</text></g>`;
+  return { defs, sky, virgo, hill, tree, tt, box, d20 };
 }
 // o bonequinho (sem rosto) muda de posição com calma; tocar nele abre o Diário
 const STK = [
@@ -3345,10 +3358,10 @@ function viewScene() {
     <defs>${SCN_ST.defs}${fr.map(f => f.defs).join('')}</defs>
     ${SCN_ST.sky}${scnReview(reviewDue())}${SCN_ST.virgo}${SCN_ST.hill}
     <g class="sway">${SCN_ST.tree}${fr.map(f => f.svg).join('')}</g>
-    ${SCN_ST.tt}${SCN_ST.box}${STK.map(scnStk).join('')}
+    ${SCN_ST.tt}${SCN_ST.box}${SCN_ST.d20}${STK.map(scnStk).join('')}
     ${fr.map(f => f.lbl).join('')}<style>${fr.map(f => f.css).join('')}</style>
     <foreignObject class="scnote-fo" x="530" y="18" width="540" height="250"><div xmlns="http://www.w3.org/1999/xhtml" class="scnote"></div></foreignObject></svg>
-    <div class="scn-ui"><span>${esc(me ? me.name : 'Você')} · nível ${Math.floor(totalLevel())}</span><button data-h="${S.rpg.mesas.length ? 'rpg' : 'rpgnew'}" title="${S.rpg.mesas.length ? 'Mesa de RPG' : 'Criar mesa de RPG'}">🎲</button>${syncBtn()}<button class="theme" data-h="theme" title="Tema: ${themeLabel()}">${themeIcon()}</button></div></div>`;
+    <div class="scn-ui"><span>${esc(me ? me.name : 'Você')} · nível ${Math.floor(totalLevel())}</span>${syncBtn()}<button class="theme" data-h="theme" title="Tema: ${themeLabel()}">${themeIcon()}</button></div></div>`;
 }
 // sempre tem uma anotação aleatória (solta, de alguém ou post-it) no alto da árvore; troca de tempos em tempos
 const SCN_NOTE_MS = 22000;
@@ -4038,7 +4051,7 @@ homeEl.addEventListener('click', e => {
   switch (t.dataset.h) {
     case 'back': return history.back();
     case 'ficha': return go({ v: 'ficha' });
-    case 'rpg': return S.rpg.mesas.length ? go({ v: 'rpg' }) : rpgPick(null);
+    case 'rpg': return S.rpg.mesas.length ? goSlide({ v: 'rpg' }) : rpgPick(null);
     case 'rpgnew': return rpgPick(null);
     case 'rpgpl': return rpgPick(MESA());
     case 'graph': return go({ v: 'graph' });
