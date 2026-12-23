@@ -787,6 +787,10 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .bd-toc a.s i{width:6px;height:6px;opacity:.7}
 #home .bd-toc a small{margin-left:auto;color:var(--mut);font-size:12px}
 #home .bd-pick{position:absolute;z-index:9;width:260px;background:var(--card);border:1px solid var(--ln);border-radius:14px;box-shadow:0 10px 30px rgba(43,39,34,.2);padding:12px}
+#home .bd-tk{border-left:5px solid #e0a920}#home .bd-tk .bd-tag{--pc:#b98500}#home.dark .bd-tk .bd-tag{--pc:#e8bd55}#home .bd-tk .stars{margin-left:auto}#home .bd-tk .stars i{font-size:16px}#home .bd-tk .bd-txt b{font-size:1.06em}
+#home .bd-tkn{position:absolute;right:12px;top:5px;height:27px;padding:0 11px;border:1px dashed color-mix(in srgb,#e0a920 70%,transparent);border-radius:14px;background:none;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}#home .bd-tkn:hover{background:color-mix(in srgb,#e0a920 18%,transparent)}
+#home .bd-tkf{width:340px;padding:16px;box-sizing:border-box}#home .bd-tkt{font-weight:700;margin-bottom:10px}#home .bd-tkf textarea{width:100%;box-sizing:border-box;height:130px;resize:vertical;padding:8px 10px;font:inherit;font-size:14.5px;line-height:1.5}
+#home .tks{display:flex;align-items:center;gap:10px;margin:10px 0}#home .tks .sm{margin:0}#home .tks .stars i{font-size:24px}#home .tkb{display:flex;align-items:center;gap:8px;margin-top:10px}#home .tkb span{flex:1}
 #home .bd-pick input{width:100%;box-sizing:border-box;padding:7px 9px}
 #home .bd-pick .ls{max-height:260px;overflow-y:auto;margin-top:6px}
 #home .bd-pick .ls a{display:block;padding:6px 8px;border-radius:7px;cursor:pointer}
@@ -4438,7 +4442,7 @@ function bdTree() {
   S.people.forEach(p => { if (!p.center && !seen.has(p.id)) ps.push(p); });
   T.push({ key: 'g:pessoas', title: 'Pessoas', col: '#d4537e', subs: ps.filter(p => (p.notes || []).length).map(p => ({ key: 'f:p:' + p.id, title: (p.emoji || '👤') + ' ' + p.name, cat: 'p:' + p.id, person: p, items: [...p.notes].sort(byNew).map(n => note(n, { person: p })) })) });
   for (const a of S.areas) if (a.skills.length) T.push({ key: 'g:a:' + a.id, title: a.name, col: a.color, area: a, subs: a.skills.map(k => ({ key: 'f:k:' + k.id, title: k.name, cat: 'k:' + k.id, skill: k,
-    items: [...k.dos.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: true, skill: k })), ...k.donts.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: false, skill: k })), ...[...k.notes].sort(byNew).map(n => note(n, { skill: k }))] })) });
+    items: [...k.dos.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: true, skill: k })), ...k.donts.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: false, skill: k })), ...(S.board.tk1 ? [...(k.tricks || [])] : []).sort((a, b) => b.stars - a.stars || b.ts - a.ts).map(tr => ({ key: 'tk:' + tr.id, kind: 'tk', tr, skill: k })), ...[...k.notes].sort(byNew).map(n => note(n, { skill: k }))] })) });
   T.push({ key: 'g:cult', title: 'Filmes, séries e livros', col: '#c2702e', widget: cultHTML, ww: 760 });
   T.forEach(g => (g.subs || []).forEach(s => { s.col = g.col; s.parent = g; }));
   return T;
@@ -4446,7 +4450,7 @@ function bdTree() {
 function bdFrameHTML(f, R, sub) {
   R = R || { x: -99999, y: 0, w: f.widget ? f.ww : 300, h: 200 };
   const n = f.items ? f.items.length : f.subs ? f.subs.reduce((m, s) => m + s.items.length, 0) : 0;
-  return `<div class="bd-fr${sub ? ' sub' : ''}${f.widget ? ' wid' : ''}" data-f="${f.key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;${f.widget ? '' : `height:${R.h}px;`}--fc:${f.col}"><div class="bd-fh">${esc(f.title)}${n ? `<small>${n}</small>` : ''}</div>${f.chap ? `<span class="bd-cht"><button data-bd="chren" title="Mudar o nome (ou clique 2x no título)">✎</button><button data-bd="chcol" title="Trocar a cor"><i style="background:${f.col}"></i></button><button data-bd="chdel" title="Apagar o capítulo">🗑</button></span>` : ''}${f.free ? '<i class="rz"></i>' : ''}${f.widget ? `<div class="bd-wbody">${f.widget()}</div><i class="rz"></i>` : ''}</div>`;
+  return `<div class="bd-fr${sub ? ' sub' : ''}${f.widget ? ' wid' : ''}" data-f="${f.key}" style="left:${R.x}px;top:${R.y}px;width:${R.w}px;${f.widget ? '' : `height:${R.h}px;`}--fc:${f.col}"><div class="bd-fh">${esc(f.title)}${n ? `<small>${n}</small>` : ''}</div>${f.chap ? `<span class="bd-cht"><button data-bd="chren" title="Mudar o nome (ou clique 2x no título)">✎</button><button data-bd="chcol" title="Trocar a cor"><i style="background:${f.col}"></i></button><button data-bd="chdel" title="Apagar o capítulo">🗑</button></span>` : ''}${f.skill && hasTricks(f.skill) ? '<button class="bd-tkn" data-bd="tknew" title="Anotar um truque novo na Mágica">🪄 + truque</button>' : ''}${f.free ? '<i class="rz"></i>' : ''}${f.widget ? `<div class="bd-wbody">${f.widget()}</div><i class="rz"></i>` : ''}</div>`;
 }
 function bdItemHTML(it, P) {
   P = P || { x: -99999, y: 0 };
@@ -4454,6 +4458,7 @@ function bdItemHTML(it, P) {
   const cls = `bd-it${BD.sel === it.key ? ' sel' : ''}${BD.flash === it.key ? ' flash' : ''}`;
   if (it.kind === 'pc') { const p = it.p, d = (MESA().pcs || {})[p.id] || {}; return `<div class="${cls} bd-card bd-pc" data-k="${it.key}" style="${st};--pc:${pcol(p, 50)}"><div class="bd-hd"><span class="bd-tag">${esc(p.emoji || '🎲')} ${esc(p.name)}</span><span class="bd-dt">jogador</span></div><div class="bd-txt">${d.html ? bdClean(d.html) : esc(d.t || '')}</div><i class="rz"></i></div>`; }
   if (it.kind === 'npc') { const c = it.c; return `<div class="${cls} bd-card bd-npc" data-k="${it.key}" style="${st};--pc:${BD_C[c.c] || BD_C.purple}"><div class="bd-hd"><span class="bd-tag">NPC</span></div><div class="bd-txt">${c.html ? bdClean(c.html) : esc(c.t || '')}</div><i class="rz"></i></div>`; }
+  if (it.kind === 'tk') { const tr = it.tr; return `<div class="${cls} bd-card bd-tk" data-k="${it.key}" style="${st}"><div class="bd-hd"><span class="bd-tag">🪄 truque</span><span class="stars" title="Quão bem você domina">${[1, 2, 3, 4, 5].map(i => `<i data-bd="tkst" data-v="${i}" class="${i <= tr.stars ? 'on' : ''}">★</i>`).join('')}</span></div><div class="bd-txt"><b>${esc(tr.title)}</b>${tr.desc ? '\n' + esc(tr.desc) : ''}</div><i class="rz"></i></div>`; }
   if (it.kind === 'pit') return `<div class="${cls} bd-pit ${it.good ? 'ok' : 'no'}" data-k="${it.key}" style="${st}"><div class="bd-txt">${esc(it.d.t)}</div><i class="rz"></i></div>`;
   const n = it.n, p = it.person;
   const sw = n.raw && n.sum ? `<span class="bd-sw" title="Ver o resumo ou tudo o que foi falado"><b class="${n.show !== 'raw' ? 'on' : ''}" data-bd="show" data-v="sum">resumo</b><b class="${n.show === 'raw' ? 'on' : ''}" data-bd="show" data-v="raw">cru</b></span>` : '';
@@ -4529,6 +4534,7 @@ function boardRender(force) {
   bdMeasureTitles(); const fit = bdFrames(); for (const [k, R] of Object.entries(fit.out)) { const F = B.frames[k]; if (!F || F.x !== R.x || F.y !== R.y || F.w !== R.w || F.h !== R.h) { B.frames[k] = { ...R }; ch = true; } }
   bdApplyFit(fit); bdMeasure();
   if (!B.att1) { B.strokes.forEach(x => { if (!x.on) bdAttach(x); }); B.att1 = 1; ch = true; } // traços feitos antes disso: os que estão em cima de um cartão passam a andar com ele
+  if (BD.mode === 'diario' && !B.tk1 && document.fonts) document.fonts.ready.then(bdTricksIn);
   bdOverlaps(); bdInk();
   if (ch) save();
   bdLinks(); bdTools(); if (firstCam) bdFit(bdAll(), 30, false); else bdCam();
@@ -4606,7 +4612,7 @@ const bdTitleW = (f, sub) => Math.max(sub ? 240 : 380, (BD.TW || {})[f.key] || 0
 function bdMeasureTitles() {
   const c = bdMeasureTitles.c || (bdMeasureTitles.c = document.createElement('canvas').getContext('2d')); BD.TW = {};
   bdEl().querySelectorAll('.bd-fr').forEach(e => { const h = e.querySelector('.bd-fh'); if (!h) return; const cs = getComputedStyle(h), sm = h.querySelector('small');
-    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; BD.TW[e.dataset.f] = Math.ceil(c.measureText(h.firstChild ? h.firstChild.textContent : '').width + (sm ? sm.offsetWidth + 12 : 0) + parseFloat(cs.paddingLeft) * 2 + 10 + (e.querySelector('.bd-cht') ? 110 : 0)); });
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; BD.TW[e.dataset.f] = Math.ceil(c.measureText(h.firstChild ? h.firstChild.textContent : '').width + (sm ? sm.offsetWidth + 12 : 0) + parseFloat(cs.paddingLeft) * 2 + 10 + (e.querySelector('.bd-cht') ? 110 : e.querySelector('.bd-tkn') ? 116 : 0)); });
 }
 const bdCtr = (r, F, m = 0) => { const cx = r.x + r.w / 2, cy = r.y + r.h / 2; return cx >= F.x - m && cx <= F.x + F.w + m && cy >= F.y - m && cy <= F.y + F.h + m; };
 function bdOwn(k) {
@@ -4616,7 +4622,7 @@ function bdOwn(k) {
 }
 function bdFrames(drag, own) {
   const B = BB(), T = BD.tree || [], out = {}, mem = {}, top = {}, fr = {};
-  const dr = drag && /^(n|pit|pc|npc):/.test(drag) && BD.R[drag];
+  const dr = drag && /^(n|pit|pc|npc|tk):/.test(drag) && BD.R[drag];
   const box = key => {
     const f = fr[key], sub = top[key] === BD_STH, F0 = B.frames[key] || { x: 0, y: 0 }, mw = bdTitleW(f, sub), mh = sub ? 110 : 160, rs = mem[key].filter(Boolean);
     if (!rs.length) return { x: F0.x, y: F0.y, w: mw, h: mh };
@@ -4630,10 +4636,10 @@ function bdFrames(drag, own) {
   for (const g of flats) { const GF = B.frames[g.key]; fr[g.key] = g; top[g.key] = BD_TH; mem[g.key] = g.items.filter(it => it.key !== drag && GF && BD.R[it.key] && bdCtr(BD.R[it.key], GF)).map(it => BD.R[it.key]); out[g.key] = box(g.key); }
   let tgt = null;
   if (dr) {
-    const other = subs.find(s => s.key !== own && bdCtr(dr, out[s.key]));
+    const other = !drag.startsWith('tk:') && subs.find(s => s.key !== own && bdCtr(dr, out[s.key]));
     if (other) tgt = other.key;
     else if (own && out[own] && bdCtr(dr, out[own], BD_KEEP)) tgt = own;
-    else { const fl = flats.find(g => (g.key === 'g:solto' || (g.chap && drag.startsWith('n:')) || g.items.some(it => it.key === drag)) && bdCtr(dr, out[g.key])); if (fl) tgt = fl.key; }
+    else if (!drag.startsWith('tk:')) { const fl = flats.find(g => (g.key === 'g:solto' || (g.chap && drag.startsWith('n:')) || g.items.some(it => it.key === drag)) && bdCtr(dr, out[g.key])); if (fl) tgt = fl.key; }
     if (tgt) { mem[tgt].push(dr); out[tgt] = box(tgt); }
   }
   for (const g of T) if (g.subs && !g.widget) { fr[g.key] = g; top[g.key] = BD_TH; mem[g.key] = g.subs.map(s => out[s.key]); out[g.key] = box(g.key); }
@@ -4645,7 +4651,7 @@ const bdFind = k => { for (const g of BD.tree || []) { if (g.key === k) return g
 const bdHolds = (A, b) => b.x >= A.x && b.y >= A.y && b.x + b.w <= A.x + A.w && b.y + b.h <= A.y + A.h;
 // molduras irmãs em cima desta (capítulo da mesa que só abraça outra moldura não conta)
 const bdFOver = f => (f.parent ? f.parent.subs : BD.tree || []).filter(o => { const a = BD.F[f.key], b = BD.F[o.key]; return o !== f && a && b && bdHit(a, b) && !(f.free && bdHolds(a, b)) && !(o.free && bdHolds(b, a)); });
-const bdCOver = k => /^(n|pit|pc|npc):/.test(k) && BD.R[k] ? Object.keys(BD.R).filter(j => j !== k && /^(n|pit|pc|npc):/.test(j) && bdHit(BD.R[k], BD.R[j])) : [];
+const bdCOver = k => /^(n|pit|pc|npc|tk):/.test(k) && BD.R[k] ? Object.keys(BD.R).filter(j => j !== k && /^(n|pit|pc|npc|tk):/.test(j) && bdHit(BD.R[k], BD.R[j])) : [];
 // lugar livre mais perto de onde o retângulo já está
 function bdFree(r, obs, gap) {
   if (!obs.some(o => bdHit(r, o))) return [0, 0];
@@ -4660,7 +4666,7 @@ function bdMakeRoom(k) {
   const refit = () => { for (const [i, R] of Object.entries(bdFrames().out)) { B.frames[i] = { ...R }; BD.F[i] = { ...R }; } };
   const card = (i, dx, dy) => { const r = BD.R[i], o = i.startsWith('s:') ? B.shapes.find(s => 's:' + s.id === i) : B.pos[i]; r.x += dx; r.y += dy; if (o) { o.x = r.x; o.y = r.y; } };
   const frame = (i, dx, dy) => { const c = bdContents(i); c.frames.forEach(f => [B.frames[f], BD.F[f]].forEach(F => { if (F) { F.x += dx; F.y += dy; } })); c.items.forEach(j => card(j, dx, dy)); c.strokes.forEach(s => { for (let n = 0; n < s.p.length; n += 2) { s.p[n] += dx; s.p[n + 1] += dy; } }); };
-  const cards = Object.keys(BD.R).filter(i => /^(n|pit|pc|npc):/.test(i)), own = Object.fromEntries(cards.map(i => [i, bdOwn(i)])), isC = k in own;
+  const cards = Object.keys(BD.R).filter(i => /^(n|pit|pc|npc|tk):/.test(i)), own = Object.fromEntries(cards.map(i => [i, bdOwn(i)])), isC = k in own;
   // cartão fora de qualquer bloco: desvia dos cartões, das formas e dos blocos em que ele não está
   const looseObs = i => [...cards.filter(j => j !== i).map(j => BD.R[j]), ...B.shapes.map(s => BD.R['s:' + s.id]).filter(r => r && !bdHit(r, BD.R[i])), ...T.map(g => BD.F[g.key]).filter(F => F && !bdIn(BD.R[i], F))];
   const near = (a, i, j) => Math.hypot(i.x + i.w / 2 - a.x - a.w / 2, i.y + i.h / 2 - a.y - a.h / 2) - Math.hypot(j.x + j.w / 2 - a.x - a.w / 2, j.y + j.h / 2 - a.y - a.h / 2);
@@ -4723,7 +4729,7 @@ function bdApplyFit(fit) {
 // cartões encavalados: os dois ganham contorno tracejado por cima de tudo, dá pra ver a borda de um entrando no outro
 function bdOverlaps() {
   const bd = bdEl(), svg = bd && bd.querySelector('.bd-ovl'); if (!svg) return;
-  const ks = Object.keys(BD.R).filter(k => /^(n|pit|pc|npc):/.test(k) || k === 'new'), hit = new Set();
+  const ks = Object.keys(BD.R).filter(k => /^(n|pit|pc|npc|tk):/.test(k) || k === 'new'), hit = new Set();
   for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
     const a = BD.R[ks[i]], b = BD.R[ks[j]];
     if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 3 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 3) { hit.add(ks[i]); hit.add(ks[j]); }
@@ -4801,6 +4807,7 @@ function bdSelect(k) {
 }
 // ---------- editar texto ----------
 function bdEditStart(k) {
+  if (k.startsWith('tk:')) return bdTrick(k.slice(3));
   clearTimeout(BD.editT); const it = bdEl() && bdEl().querySelector(`.bd-it[data-k="${k}"]`), el = it && it.querySelector('.bd-txt'); if (!el || k.startsWith('l:')) return;
   BD.edit = k; bdSelect(k); el.contentEditable = 'true'; el.spellcheck = true; el.focus();
   const rg = document.createRange(); rg.selectNodeContents(el); rg.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(rg);
@@ -4884,6 +4891,38 @@ function bdDrop(k) {
   }
   return false;
 }
+// ---------- truques: só existem no bloco da Mágica (os mesmos da ficha da habilidade) ----------
+// primeira vez que os truques entram no quadro: o bloco cresce de repente, então os vizinhos abrem espaço (só essa vez)
+function bdTricksIn() {
+  if (!bdEl() || BD.mode !== 'diario' || BB().tk1 || BD.edit || BD.op || BD.pick) return; BB().tk1 = 1; boardRender();
+  S.areas.forEach(a => a.skills.forEach(k => { if (!(k.tricks || []).length) return; for (const i of ['f:k:' + k.id, 'g:a:' + a.id]) { const f = bdFind(i); if (f && bdFOver(f).length) bdMakeRoom(i); } })); save();
+}
+const trickRef = id => { for (const a of S.areas) for (const k of a.skills) { const tr = (k.tricks || []).find(x => x.id === id); if (tr) return { tr, k }; } return null; };
+function bdTrickDel(id) { const r = trickRef(id); if (!r || !confirm(`Apagar o truque "${r.tr.title}"?`)) return false; r.k.tricks = r.k.tricks.filter(x => x !== r.tr); return true; }
+function bdTrick(id, sk) {
+  if (BD.pick) BD.pick.done(null); const r = id && trickRef(id), tr = r && r.tr, k = r ? r.k : sk, bd = bdEl(); if (!k || !bd || (id && !r)) return;
+  const R = tr ? BD.R['tk:' + id] : BD.F['f:k:' + k.id], [sx, sy] = bdW2S(R.x + (tr ? 0 : R.w), R.y); let st = tr ? tr.stars || 0 : 0;
+  const el = document.createElement('div'); el.className = 'bd-pick bd-tkf';
+  el.innerHTML = `<div class="bd-tkt">🪄 ${tr ? 'Editar truque' : 'Truque novo'}</div><input class="tn" placeholder="Título do truque" maxlength="120" value="${esc(tr ? tr.title : '')}">
+    <div class="tks"><span class="stars">${[1, 2, 3, 4, 5].map(i => `<i data-n="${i}">★</i>`).join('')}</span><span class="sm">quão bem você domina</span></div>
+    <textarea placeholder="Como funciona, quando usar, exemplo…">${esc(tr ? tr.desc || '' : '')}</textarea>
+    <div class="tkb">${tr ? '<button data-a="del">Apagar</button>' : ''}<span></span><button data-a="x">Cancelar</button><button class="save" data-a="ok">Salvar</button></div>`;
+  const nm = el.querySelector('.tn'), ds = el.querySelector('textarea'), paint = () => el.querySelectorAll('[data-n]').forEach(i => i.classList.toggle('on', +i.dataset.n <= st));
+  const done = () => { if (BD.pick !== P) return; BD.pick = null; el.remove(); if (BD.pending) boardRender(); }, P = { el, done }; BD.pick = P;
+  const ok = () => {
+    const title = nm.value.trim(), desc = ds.value.trim(); if (!title) { nm.focus(); return toast('Dá um título pro truque'); }
+    const q = tr && trickRef(id), t = q ? q.tr : { id: tr ? id : uid(), ts: Date.now() }; Object.assign(t, { title, desc, stars: st });
+    if (!q) { const s2 = skillById(k.id)[1] || k; (s2.tricks = s2.tricks || []).push(t); }
+    const key = 'tk:' + t.id; done(); BD.sel = key; if (!q) BD.flash = key; save(); boardRender(); setTimeout(() => { BD.flash = null; }, 2500); toast('🪄 Truque salvo');
+    if (!q && BD.R[key] && !bdVisible(BD.R[key])) bdFit(BD.R[key], 260);
+  };
+  el.onclick = e => { const i = e.target.closest('[data-n]'), a = (e.target.closest('[data-a]') || { dataset: {} }).dataset.a;
+    if (i) { st = +i.dataset.n === st ? 0 : +i.dataset.n; paint(); } else if (a === 'ok') ok(); else if (a === 'x') done(); else if (a === 'del' && bdTrickDel(id)) { done(); BD.sel = null; save(); boardRender(); } };
+  el.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); ok(); } else if (e.key === 'Enter' && e.target === nm) { e.preventDefault(); ds.focus(); } };
+  paint(); bd.appendChild(el); bd.querySelector('.bd-mini').classList.remove('on');
+  el.style.left = clamp(tr ? sx : sx - el.offsetWidth, 56, bd.clientWidth - el.offsetWidth - 12) + 'px'; el.style.top = clamp(tr ? sy : sy + 40 * BD.cam.z, 66, bd.clientHeight - el.offsetHeight - 80) + 'px';
+  setTimeout(() => nm.focus(), 0);
+}
 function bdPickPerson(wx, wy, cb) {
   const bd = bdEl(), [sx, sy] = bdW2S(wx, wy), ps = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const el = document.createElement('div'); el.className = 'bd-pick';
@@ -4912,6 +4951,7 @@ function bdDelete(k) {
   if (k.startsWith('l:')) { bdSnap(); B.links = B.links.filter(l => 'l:' + l.id !== k); }
   else if (k.startsWith('s:')) { bdSnap(); B.shapes = B.shapes.filter(s => 's:' + s.id !== k); }
   else if (k.startsWith('n:')) { if (!delNote(k.slice(2))) return; }
+  else if (k.startsWith('tk:')) { if (!bdTrickDel(k.slice(3))) return; }
   else if (k.startsWith('pit:')) { const p = bdPit(k.slice(4)); if (!p || !confirm('Apagar este post-it?')) return; p.sk[p.w] = p.sk[p.w].filter(x => x !== p.d); }
   else if (k.startsWith('pc:') && MESA()) { const m = MESA(), id = k.slice(3); if (!confirm(`Tirar ${nameOf(id)} da mesa?`)) return; bdSnap(); m.players = m.players.filter(x => x !== id); delete m.pcs[id]; }
   else if (k.startsWith('npc:') && MESA()) { const m = MESA(); if (!confirm('Apagar este NPC?')) return; bdSnap(); m.npcs = m.npcs.filter(x => 'npc:' + x.id !== k); }
@@ -5010,6 +5050,7 @@ function bdUp(e) {
   else if (o.t === 'move') {
     if (!o.moved) { if (o.was) { clearTimeout(BD.editT); BD.editT = setTimeout(() => bdEditStart(o.k), 260); } else bdSelect(o.k); }
     else {
+      if (o.k.startsWith('tk:') && (!o.fit || o.fit.tgt !== o.own || (!bdCtr(BD.R[o.k], B.frames[o.own]) && (BD.tree || []).some(g => (g.subs || []).some(x => x.key !== o.own && bdCtr(BD.R[o.k], BD.F[x.key])))))) { bdPlace(o.k, o.r0.x, o.r0.y); o.fit = null; toast('Os truques ficam dentro do bloco da Mágica'); }
       if (o.k.startsWith('pit:')) { const r = BD.R[o.k], at = r && bdCatAt(r.x + r.w / 2, r.y + r.h / 2); if (!at || !at.f || !at.f.skill) { bdPlace(o.k, o.r0.x, o.r0.y); o.fit = null; toast('O post-it fica dentro de uma habilidade'); } }
       if (o.fit) for (const [k, R] of Object.entries(o.fit.out)) B.frames[k] = { ...R };
       bdCommitPos(o.k); BD.sel = o.k; const busy = bdDrop(o.k); save(); if (!busy) boardRender();
@@ -5048,6 +5089,8 @@ function bdClick(e) {
     case 'zin': case 'zout': { const r = bd.getBoundingClientRect(); return bdZoomAt(r.left + r.width / 2, r.top + r.height / 2, a === 'zin' ? 1.25 : .8); }
     case 'fit': return bdFit(bdAll(), 40);
     case 'focus': return bdFit(BD.F[b.dataset.f], 40);
+    case 'tknew': { const f = bdFind(b.closest('.bd-fr').dataset.f); return f && f.skill && bdTrick(null, f.skill); }
+    case 'tkst': { const r = trickRef(b.closest('.bd-it').dataset.k.slice(3)), n = +b.dataset.v; if (r) { r.tr.stars = r.tr.stars === n ? 0 : n; save(); boardRender(); } return; }
     case 'chnew': return bdChapNew();
     case 'chren': case 'chcol': case 'chdel': return bdChapDo(b.closest('.bd-fr').dataset.f, a.slice(2));
     case 'room': return BD.sel && bdMakeRoom(BD.sel);
@@ -5215,8 +5258,8 @@ function bdCopyAll() {
   const ps = S.people.filter(p => !p.center && (p.notes || []).length);
   if (ps.length) { L.push('## Pessoas'); ps.forEach(p => { const af = afinidade(p); L.push('', `### ${p.name}${af != null ? ` (afinidade ${fmtLv(af)}/10)` : ''}${p.tags.length ? ` · curte: ${p.tags.join(', ')}` : ''}`, ...[...p.notes].sort((a, b) => a.ts - b.ts).map(line)); }); L.push(''); }
   for (const a of S.areas) {
-    const ks = a.skills.filter(k => k.notes.length || k.dos.length || k.donts.length); if (!ks.length) continue;
-    L.push(`## ${a.name}`); ks.forEach(k => { L.push('', `### ${k.name}${k.level != null ? ` (nota ${fmtLv(k.level)})` : ''}`); k.dos.forEach(x => L.push(`- Fazer: ${x.t}`)); k.donts.forEach(x => L.push(`- Evitar: ${x.t}`)); [...k.notes].sort((x, y) => x.ts - y.ts).forEach(n => L.push(line(n))); }); L.push('');
+    const ks = a.skills.filter(k => k.notes.length || k.dos.length || k.donts.length || (k.tricks || []).length); if (!ks.length) continue;
+    L.push(`## ${a.name}`); ks.forEach(k => { L.push('', `### ${k.name}${k.level != null ? ` (nota ${fmtLv(k.level)})` : ''}`); k.dos.forEach(x => L.push(`- Fazer: ${x.t}`)); k.donts.forEach(x => L.push(`- Evitar: ${x.t}`)); (k.tricks || []).forEach(x => L.push(`- Truque (domínio ${x.stars || 0}/5): ${x.title}${x.desc ? ': ' + x.desc.replace(/\n+/g, ' / ') : ''}`)); [...k.notes].sort((x, y) => x.ts - y.ts).forEach(n => L.push(line(n))); }); L.push('');
   }
   const sh = BB().shapes.filter(s => s.html).map(s => { const t = document.createElement('div'); t.innerHTML = bdClean(s.html); return t.innerText.trim(); }).filter(Boolean);
   if (sh.length) L.push('## Textos soltos no quadro', ...sh.map(t => '- ' + t.replace(/\n+/g, ' / ')), '');
