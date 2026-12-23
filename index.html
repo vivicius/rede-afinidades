@@ -237,10 +237,15 @@ details.h[open] summary h3:before{transform:rotate(90deg)}
 #ringLegend .cap{font-size:11px;margin-bottom:3px}
 #sideChip{position:absolute;left:var(--sx);top:var(--sy);z-index:2;display:none;border-radius:12px;padding:7px 13px;box-shadow:var(--shadow);cursor:grab;touch-action:none;font-weight:600}
 #sideChip.on{display:block}body.side-drag,body.side-drag *{cursor:grabbing!important;user-select:none}
+#sideTab{display:none;--card:#221f1b;--ln:#35302a;--mut:#9a9180}body.lite #sideTab{--card:#fffdf8;--ln:#e4dccd;--mut:#8a8173}
+#c{background-color:#1b1916;background-image:radial-gradient(circle,color-mix(in srgb,#9a9180 38%,transparent) 1.1px,transparent 1.3px)}body.lite #c{background-color:#f6f1e7;background-image:radial-gradient(circle,color-mix(in srgb,#8a8173 38%,transparent) 1.1px,transparent 1.3px)}
 @media (min-width:701px){
-  #side{top:var(--sy)!important;left:var(--sx)!important;right:auto!important;bottom:auto!important;max-height:calc(100vh - var(--sy) - 16px);z-index:4!important;transform:scale(.96)!important;transform-origin:top left;pointer-events:none;box-shadow:var(--shadow)}
-  #side.open{transform:none!important;pointer-events:auto}
-  #side .shead{cursor:grab;touch-action:none}
+  #sideChip{display:none!important}
+  body.gnav #sideTab{position:absolute;left:0;top:50%;width:34px;padding:12px 0;transform:translateY(-50%);writing-mode:vertical-rl;text-orientation:mixed;font-size:12.5px;letter-spacing:.5px;color:var(--mut);background:var(--card);border:1px solid var(--ln);border-left:0;border-radius:0 12px 12px 0;box-shadow:0 3px 12px rgba(43,39,34,.1);display:flex;align-items:center;justify-content:center;white-space:pre;cursor:pointer;z-index:2;user-select:none}
+  #sideTab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  #side,body.gnav #side,body.desk.gnav #side{left:0;right:auto;top:74px;bottom:66px;border-radius:0 18px 18px 0;border-left:0;z-index:4;opacity:1;visibility:hidden;transform:translateX(-102%);transition:transform .2s ease,visibility 0s .2s;box-shadow:8px 0 30px rgba(43,39,34,.14)}
+  #side.open,body.gnav #side.open,body.desk.gnav #side.open{transform:none;visibility:visible;transition:transform .2s ease}
+  #side .shead .x{display:none}
 }
 body:not(.gnav) #sideChip{display:none!important}
 #side{position:absolute;top:10px;right:10px;bottom:10px;width:340px;max-width:calc(100% - 20px);border-radius:18px;overflow-y:auto;z-index:2;padding:14px 14px 30px;transition:transform .28s cubic-bezier(.2,.9,.3,1.1),opacity .2s;transform:translateX(calc(100% + 30px));opacity:0}
@@ -1527,7 +1532,7 @@ const sx = x => (x - cam.x) * cam.z + W / 2, sy = y => (y - cam.y) * cam.z + H /
 const wx = x => (x - W / 2) / cam.z + cam.x, wy = y => (y - H / 2) / cam.z + cam.y;
 const zs = () => Math.max(.85, Math.pow(cam.z, .3)); // bolinhas quase não encolhem ao afastar
 const mobile = () => matchMedia("(max-width:700px)").matches;
-const panelW = () => mobile() ? 0 : $('#panel').classList.contains('open') ? 420 : $('#side').classList.contains('open') ? 360 : 0;
+const panelW = () => mobile() ? 0 : $('#panel').classList.contains('open') ? 420 : 0;
 function flyTo(x, y, z) { z = z || Math.max(cam.z, 1); camT = { x: x + panelW() / 2 / z, y, z }; }
 function fitTarget() {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -1769,20 +1774,18 @@ function drawMinis(m) {
     ctx.restore();
   }
 }
+// bolinhas iguais às do diário e da mesa, andando junto com o mapa (fundo em CSS, não pesa no desenho)
+let gridK = '';
+function gridBg() {
+  let s = 24 * cam.z; while (s < 13) s *= 2;
+  const x = W / 2 - cam.x * cam.z, y = H / 2 - cam.y * cam.z, k = s.toFixed(2) + '|' + x.toFixed(1) + '|' + y.toFixed(1); if (k === gridK) return; gridK = k;
+  cv.style.backgroundSize = `${s}px ${s}px`; cv.style.backgroundPosition = `${x}px ${y}px`;
+}
 function draw(t) {
   calcMin();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // fundo
-  ctx.fillStyle = PP.bg; ctx.fillRect(0, 0, W, H);
-  // pauta do caderno (anda junto com o mapa) + margem vermelha
-  const sp = 34 * cam.z;
-  if (sp > 9) {
-    const oy = ((H / 2 - cam.y * cam.z) % sp + sp) % sp;
-    ctx.strokeStyle = PP.rule; ctx.globalAlpha = Math.min(1, (sp - 9) / 10); ctx.lineWidth = 1; ctx.beginPath();
-    for (let y = oy; y < H; y += sp) { ctx.moveTo(0, (y | 0) + .5); ctx.lineTo(W, (y | 0) + .5); }
-    ctx.stroke(); ctx.globalAlpha = 1;
-  }
-  ctx.strokeStyle = PP.margin; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(mobile() ? 22.5 : 54.5, 0); ctx.lineTo(mobile() ? 22.5 : 54.5, H); ctx.stroke();
+  ctx.clearRect(0, 0, W, H); gridBg();
 
   DEG = {}; S.links.forEach(l => { if (hiddenLink(l)) return; DEG[l.a] = (DEG[l.a] || 0) + 1; DEG[l.b] = (DEG[l.b] || 0) + 1; });
   computeInfluence();
@@ -2306,12 +2309,12 @@ function addTodo(text, person) {
   S.todos.push({ id: uid(), text, person: person || null, done: false, ts: Date.now() });
   save(); return true;
 }
-let sideVoteFilt = 'all';
+let sideVoteFilt = 'all', sidePeeking = false;
 function renderSide(force) {
   const el = $('#side'), on = S.side !== false, grip = '<span class="grip" draggable="true" title="Arraste pra mudar a ordem">⋮⋮</span>';
-  const phone = matchMedia('(max-width:700px)').matches, show = on && (!phone || !panel.classList.contains('open'));
+  const phone = matchMedia('(max-width:700px)').matches, show = phone ? on && !panel.classList.contains('open') : sidePeeking;
   el.classList.toggle('open', show); sideChip.classList.toggle('on', !show); sidePlace();
-  if (!on) return;
+  if (phone ? !on : !show) return;
   if (!force && el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return; // não atrapalha quem está digitando
   computeInfluence();
   const people = S.people.filter(p => !p.center && linkBetween(CENTER, p.id));
@@ -2339,7 +2342,7 @@ function renderSide(force) {
   };
   const order = [...S.sideOrder.filter(k => k in SEC), ...Object.keys(SEC).filter(k => !S.sideOrder.includes(k))];
   el.innerHTML = `
-    <div class="shead" title="Arraste pra mover"><b>Resumo</b><span>${today}</span><button class="x" data-act="side-close" title="Recolher">–</button></div>
+    <div class="shead"><b>Resumo</b><span>${today}</span><button class="x" data-act="side-close" title="Recolher">–</button></div>
     ${order.filter(k => SEC[k]).map(k => `<section data-sec="${k}" class="${S.sideFold[k] ? 'fold' : ''}">${SEC[k]}</section>`).join('')}`;
   const ti = $('#todoin');
   ti.onkeydown = e => { if (e.key === 'Enter' && addTodo(ti.value, $('#todop').value)) { ti.value = ''; ti.blur(); pickVals.todop = ''; renderSide(true); toast('✓ Tarefa adicionada'); $('#todoin').focus(); } };
@@ -2670,7 +2673,19 @@ function sideDrag(e, handle, onTap) {
   addEventListener('pointermove', mv); addEventListener('pointerup', up);
 }
 sideChip.addEventListener('pointerdown', e => { e.preventDefault(); sideDrag(e, sideChip, () => { S.side = true; save(); renderSide(true); }); });
-$('#side').addEventListener('pointerdown', e => { if (e.target.closest('.shead') && !e.target.closest('button')) sideDrag(e, $('#side')); });
+// no PC o Resumo é uma aba na beirada: passou o mouse, abre; saiu, fecha (menos se você estiver escrevendo ou escolhendo alguém)
+const sideTab = document.createElement('div'); sideTab.id = 'sideTab'; sideTab.textContent = '☰  resumo'; sideTab.tabIndex = 0; sideTab.setAttribute('role', 'button'); sideTab.setAttribute('aria-label', 'Abrir o resumo'); document.body.appendChild(sideTab);
+let sidePeekT = 0;
+function sidePeek(on) { clearTimeout(sidePeekT); if (sidePeeking === on) return; sidePeeking = on; renderSide(true); }
+const sideBusy = () => $('#picker').classList.contains('on') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && $('#side').contains(document.activeElement);
+for (const el of [sideTab, $('#side')]) {
+  el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') sidePeek(true); });
+  el.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; clearTimeout(sidePeekT); sidePeekT = setTimeout(() => { if (!sideBusy()) sidePeek(false); }, 220); });
+}
+sideTab.addEventListener('click', () => sidePeek(true));
+sideTab.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sidePeek(true); } });
+addEventListener('pointerdown', e => { if (sidePeeking && !e.target.closest('#side, #sideTab, #picker')) sidePeek(false); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && sidePeeking) sidePeek(false); });
 addEventListener('resize', sidePlace);
 function applyFree() { const b = $('#bFree'); b.textContent = S.free ? '✋ Livre' : '🧲 Auto'; b.title = S.free ? 'Modo livre: ninguém se mexe sozinho. Clique pra voltar a se ajeitar sozinho.' : 'Se ajeitando sozinho. Clique pro modo livre (cada um fica onde você colocar).'; b.classList.toggle('primary', !!S.free); }
 function toggleFree() { S.free = !S.free; save(); applyFree(); if (!S.free) reheat(.5); toast(S.free ? '✋ Modo livre: arraste cada um pra onde quiser, ninguém se mexe sozinho' : '🧲 Voltou a se ajeitar sozinho (quem tem 📌 fica onde está)'); }
@@ -4351,7 +4366,7 @@ const MESA = () => (S.rpg.mesas.find(m => m.id === S.rpg.cur) || S.rpg.mesas[0])
 const BB = () => BD.mode === 'rpg' && MESA() ? MESA().board : S.board;
 const setBB = b => { if (BD.mode === 'rpg' && MESA()) MESA().board = b; else S.board = b; };
 const bdCamKey = () => BD.mode === 'rpg' ? 'rede-rpg-cam-' + (MESA() || {}).id : 'rede-board-cam';
-const BD = { mode: 'diario', modeKey: 'diario', cam: null, tool: 'sel', color: 'ink', sel: null, edit: null, linkFrom: null, op: null, undo: [], R: {}, F: {}, tree: null, pending: false, space: false, flash: null, mouse: { x: 0, y: 0 } };
+const BD = { mode: 'diario', modeKey: 'diario', cam: null, tool: 'sel', color: 'ink', sel: null, edit: null, linkFrom: null, op: null, undo: [], R: {}, F: {}, tree: null, first: new Set(), pending: false, space: false, flash: null, mouse: { x: 0, y: 0 } };
 try { BD.cam = JSON.parse(localStorage.getItem('rede-board-cam')); } catch (e) {}
 const BD_C = { ink: 'var(--ink)', red: '#d64545', blue: '#3a7bd5', green: '#2e9b5e', purple: '#8b5cc7', orange: '#e08a2c' };
 const BD_HL = { ink: '#ffd400', red: '#ff7a7a', blue: '#6db4ff', green: '#6ee08a', purple: '#c49bff', orange: '#ffb15c' };
@@ -4508,6 +4523,10 @@ function boardRender(force) {
   bdMeasure();
   bdMeasureTitles(); const fit = bdFrames(); for (const [k, R] of Object.entries(fit.out)) { const F = B.frames[k]; if (!F || F.x !== R.x || F.y !== R.y || F.w !== R.w || F.h !== R.h) { B.frames[k] = { ...R }; ch = true; } }
   bdApplyFit(fit); bdMeasure();
+  if (BD.mode === 'diario') { // letra ainda carregando muda a altura dos cartões: espera antes de empurrar alguém
+    if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(() => { if (bdEl()) boardRender(); });
+    else { if (bdTidy(BD.first)) ch = true; BD.first = new Set(); }
+  }
   if (!B.att1) { B.strokes.forEach(x => { if (!x.on) bdAttach(x); }); B.att1 = 1; ch = true; } // traços feitos antes disso: os que estão em cima de um cartão passam a andar com ele
   bdOverlaps(); bdInk();
   if (ch) save();
@@ -4530,10 +4549,11 @@ function bdLayout(T, M) {
   // empilha em colunas, sempre na coluna mais baixa
   const pack = (list, cols) => { const ys = Array(cols).fill(0), out = []; list.forEach(it => { const c = ys.indexOf(Math.min(...ys)); out.push([it, c * (BD_W + BD_G), ys[c]]); ys[c] += H_(it) + BD_G; }); return { out, w: cols * BD_W + (cols - 1) * BD_G, h: Math.max(0, Math.max(...ys) - BD_G) }; };
   const putPack = (pk, x0, y0) => pk.out.forEach(([it, dx, dy]) => { B.pos[it.key] = { x: x0 + dx, y: y0 + dy, w: W_(it) }; ch = true; });
-  // primeiro lugar livre dentro da caixa, linha por linha; se não couber, embaixo de tudo
+  // primeiro lugar livre, de cima pra baixo, alinhado com os cartões que já estão lá
   const spot = (box, w, h, occ) => {
-    for (let y = box.y; y <= box.y + Math.max(0, box.h - h); y += 20) for (let x = box.x; x <= box.x + Math.max(0, box.w - w); x += 20) { const r = { x, y, w, h }; if (!occ.some(o => hit(r, o))) return r; }
-    return { x: box.x, y: occ.reduce((m, o) => Math.max(m, o.y + o.h + BD_G), box.y), w, h };
+    const up = a => [...new Set(a)].sort((p, q) => p - q), xs = up([box.x, ...occ.map(o => o.x + o.w + BD_G)]).filter(x => x === box.x || (x > box.x && x + w <= box.x + box.w)), ys = up([box.y, ...occ.map(o => o.y + o.h + BD_G)]).filter(y => y >= box.y);
+    for (const y of ys) for (const x of xs) { const r = { x, y, w, h }; if (!occ.some(o => hit(r, o))) return r; }
+    return { x: box.x, y: ys[ys.length - 1], w, h };
   };
   const newSub = s => { const pk = pack(s.items.filter(it => !placed(it)), s.items.length > 5 ? 2 : 1); return { pk, w: Math.max(pk.w + 2 * BD_P, 240), h: Math.max(BD_STH + pk.h + BD_P, 110) }; };
   const shapesR = B.shapes.map(s => ({ x: s.x, y: s.y, w: s.w, h: s.h }));
@@ -4559,7 +4579,7 @@ function bdLayout(T, M) {
   for (const g of T) for (const s of g.subs || []) {
     if (B.frames[s.key]) continue;
     const P = B.frames[g.key], ns = newSub(s), occ = g.subs.filter(o => o !== s && B.frames[o.key]).map(o => B.frames[o.key]);
-    const r = spot({ x: P.x + BD_P, y: P.y + BD_TH, w: P.w - 2 * BD_P, h: P.h - BD_TH - BD_P }, ns.w, ns.h, occ);
+    const r = spot({ x: P.x + BD_P, y: P.y + BD_TH, w: Math.max(P.w - 2 * BD_P, g.key === 'g:pessoas' ? 1300 : 0) }, ns.w, ns.h, occ);
     B.frames[s.key] = { x: r.x, y: r.y, w: ns.w, h: ns.h }; putPack(ns.pk, r.x + BD_P, r.y + BD_STH); ch = true;
   }
   // 3) caixinha nova (ex.: anotação feita no celular) entra no primeiro lugar livre da moldura dela
@@ -4567,7 +4587,12 @@ function bdLayout(T, M) {
     const R = B.frames[f.key], todo = f.items.filter(it => !placed(it)); if (!R || !todo.length) continue;
     if (f.widget) { let y = R.y + (M[f.key] || R.h) + BD_G; for (const it of todo) { B.pos[it.key] = { x: R.x, y, w: W_(it) }; y += H_(it) + BD_G; ch = true; } continue; } // índice: o cartão nasce embaixo dele
     const top = f !== g ? BD_STH : BD_TH, occ = [...f.items.filter(placed).map(rectOf), ...shapesR.filter(r => bdIn(r, R))];
-    for (const it of todo) { const r = spot({ x: R.x + BD_P, y: R.y + top, w: R.w - 2 * BD_P, h: R.h - top - BD_P }, W_(it), H_(it), occ); B.pos[it.key] = { x: r.x, y: r.y, w: W_(it) }; occ.push(r); R.h = Math.max(R.h, r.y + r.h + BD_P - R.y); ch = true; }
+    BD.first.add(f.key);
+    for (const it of todo) {
+      let bw = R.w - 2 * BD_P; const go = () => spot({ x: R.x + BD_P, y: R.y + top, w: bw }, W_(it), H_(it), occ); let r = go();
+      while (r.y > R.y + top && r.y + r.h - R.y - top > Math.max(560, bw * 1.25)) { bw += BD_W + BD_G; r = go(); } // ia virar uma tripa: abre outra coluna do lado
+      B.pos[it.key] = { x: r.x, y: r.y, w: W_(it) }; occ.push(r); R.w = Math.max(R.w, r.x + r.w + BD_P - R.x); R.h = Math.max(R.h, r.y + r.h + BD_P - R.y); ch = true;
+    }
   }
   return ch;
 }
@@ -4612,6 +4637,62 @@ function bdFrames(drag, own) {
   }
   for (const g of T) if (g.subs && !g.widget) { fr[g.key] = g; top[g.key] = BD_TH; mem[g.key] = g.subs.map(s => out[s.key]); out[g.key] = box(g.key); }
   return { out, tgt };
+}
+// espalha retângulos encavalados: os de `first` ficam parados, cada um dos outros vai pro lugar livre mais perto de onde estava
+function bdSpread(rs, first, gap) {
+  const hit = (a, b, m) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
+  const A = rs.filter(r => first.has(r.k)), far = r => A.length ? Math.min(...A.map(a => Math.hypot(Math.max(0, a.x - r.x - r.w, r.x - a.x - a.w), Math.max(0, a.y - r.y - r.h, r.y - a.y - a.h)))) : 0;
+  const L = rs.map(r => ({ ...r, o: (first.has(r.k) ? 0 : 1) + (r.low || 0), d: far(r) })).sort((a, b) => a.o - b.o || a.d - b.d || a.y - b.y || a.x - b.x), done = [], mv = [];
+  for (const r of L) {
+    if (done.some(o => hit(r, o, -3))) {
+      const xs = [r.x], ys = [r.y]; for (const o of done) { xs.push(o.x + o.w + gap, o.x - r.w - gap); ys.push(o.y + o.h + gap, o.y - r.h - gap); }
+      let best = null, bc = Infinity;
+      for (const x of xs) for (const y of ys) { const c = Math.abs(x - r.x) * (x < r.x ? 1.5 : 1) + Math.abs(y - r.y) * (y < r.y ? 1.5 : 1); if (c < bc && !done.some(o => hit({ x, y, w: r.w, h: r.h }, o, 2))) { bc = c; best = [x, y]; } }
+      if (best) { mv.push({ k: r.k, dx: Math.round(best[0] - r.x), dy: Math.round(best[1] - r.y) }); r.x = Math.round(best[0]); r.y = Math.round(best[1]); }
+    }
+    done.push(r);
+  }
+  return mv;
+}
+// ninguém em cima de ninguém no diário: cartão empurra cartão, pessoa/habilidade empurra a vizinha, bloco grande empurra bloco grande.
+// Quem você mexeu (ou quem cresceu) fica; os outros dão licença, levando junto tudo o que é deles.
+function bdTidy(first) {
+  const B = BB(), T = BD.tree || [], W = bdEl().querySelector('.bd-world'), R0 = {}, F0 = {}; let any = false;
+  for (const k in BD.R) R0[k] = { x: BD.R[k].x, y: BD.R[k].y }; for (const k in BD.F) F0[k] = { x: BD.F[k].x, y: BD.F[k].y };
+  const rc = k => ({ k, ...BD.R[k] }), refit = () => { const fit = bdFrames(); for (const [k, R] of Object.entries(fit.out)) B.frames[k] = { ...R }; bdApplyFit(fit); };
+  const inn = (g, k) => BD.R[k] && bdCtr(BD.R[k], BD.F[g.key]), mine = f => f.items.map(i => i.key).filter(k => BD.R[k] && (f.parent || inn(f, k)));
+  const item = (k, dx, dy) => { bdPlace(k, BD.R[k].x + dx, BD.R[k].y + dy); const o = k.startsWith('s:') ? B.shapes.find(s => 's:' + s.id === k) : B.pos[k]; if (o) { o.x = BD.R[k].x; o.y = BD.R[k].y; } };
+  const frame = (k, dx, dy) => { const F = B.frames[k]; if (F) { F.x += dx; F.y += dy; } BD.F[k].x += dx; BD.F[k].y += dy; };
+  // formas e rabiscos soltos que estavam dentro do bloco vão com ele
+  const loose = (F, taken) => { const c = { sh: B.shapes.map(s => 's:' + s.id).filter(k => BD.R[k] && !taken.has(k) && BD.R[k].w * BD.R[k].h < F.w * F.h && bdIn(BD.R[k], F)), st: B.strokes.filter(s => { if (s.on || taken.has(s)) return false; const X = s.p.filter((_, i) => !(i % 2)), Y = s.p.filter((_, i) => i % 2), x = Math.min(...X), y = Math.min(...Y); return bdIn({ x, y, w: Math.max(...X) - x, h: Math.max(...Y) - y }, F); }) }; [...c.sh, ...c.st].forEach(z => taken.add(z)); return c; };
+  const extra = (c, dx, dy) => { c.sh.forEach(k => item(k, dx, dy)); c.st.forEach(s => { for (let i = 0; i < s.p.length; i += 2) { s.p[i] += dx; s.p[i + 1] += dy; } }); };
+  const has = f => first.has(f.key) || (f.items || []).some(i => first.has(i.key)) || (f.subs || []).some(has);
+  for (let pass = 0; pass < 4; pass++) {
+    let mv = 0;
+    for (const f of T.flatMap(g => g.widget ? [] : g.subs || [g])) { // 1) cartões dentro do bloco deles
+      const ks = mine(f), m = bdSpread(ks.map(rc), first, BD_G); if (!m.length) continue; m.forEach(q => item(q.k, q.dx, q.dy)); mv += m.length;
+      if (!f.parent) { const F = B.frames[f.key], rs = ks.map(rc), x = Math.min(F.x, ...rs.map(r => r.x - BD_P)), y = Math.min(F.y, ...rs.map(r => r.y - BD_TH)); Object.assign(F, { w: Math.max(F.x + F.w, ...rs.map(r => r.x + r.w + BD_P)) - x, h: Math.max(F.y + F.h, ...rs.map(r => r.y + r.h + BD_P)) - y, x, y }); }
+    }
+    if (mv) refit();
+    for (const g of T) if (g.subs && !g.widget) { // 2) pessoas e habilidades dentro da área
+      const by = Object.fromEntries(g.subs.map(s => [s.key, s])), m = bdSpread(g.subs.map(s => ({ k: s.key, ...BD.F[s.key] })), new Set(g.subs.filter(has).map(s => s.key)), BD_G); if (!m.length) continue;
+      const tk = new Set(), ex = m.map(q => loose(BD.F[q.k], tk)); m.forEach((q, i) => { frame(q.k, q.dx, q.dy); mine(by[q.k]).forEach(k => item(k, q.dx, q.dy)); extra(ex[i], q.dx, q.dy); }); mv += m.length;
+    }
+    if (mv) refit();
+    { // 3) blocos grandes e cartões que você deixou soltos no fundo (esses cedem a vez)
+      const by = Object.fromEntries(T.map(g => [g.key, g])), out = T.filter(g => g.items && !g.widget).flatMap(g => g.items.map(i => i.key).filter(k => BD.R[k] && !inn(g, k)));
+      const m = bdSpread([...T.map(g => ({ k: g.key, ...BD.F[g.key] })), ...out.map(k => ({ ...rc(k), low: 2 }))], new Set(T.filter(has).map(g => g.key)), 60);
+      const tk = new Set(), ex = m.map(q => by[q.k] ? loose(BD.F[q.k], tk) : null), its = m.map(q => { const g = by[q.k]; return !g ? [q.k] : g.widget ? [] : g.subs ? g.subs.flatMap(mine) : mine(g); });
+      m.forEach((q, i) => { const g = by[q.k]; if (g) { frame(q.k, q.dx, q.dy); (g.subs || []).forEach(s => frame(s.key, q.dx, q.dy)); extra(ex[i], q.dx, q.dy); const e = W.querySelector(`.bd-fr[data-f="${q.k}"]`); if (e) { e.style.left = BD.F[q.k].x + 'px'; e.style.top = BD.F[q.k].y + 'px'; } } its[i].forEach(k => item(k, q.dx, q.dy)); }); mv += m.length;
+    }
+    if (mv) { refit(); any = true; } else break;
+  }
+  if (any && !matchMedia('(prefers-reduced-motion: reduce)').matches) { // desliza até o lugar novo em vez de pular
+    const op = { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }, go = (e, a, b) => { if (e && a && b && (a.x !== b.x || a.y !== b.y)) e.animate([{ translate: `${a.x - b.x}px ${a.y - b.y}px` }, { translate: '0px 0px' }], op); };
+    W.querySelectorAll('.bd-it[data-k]').forEach(e => go(e, R0[e.dataset.k], BD.R[e.dataset.k])); W.querySelectorAll('.bd-fr').forEach(e => go(e, F0[e.dataset.f], BD.F[e.dataset.f]));
+    W.querySelectorAll('.bd-svg').forEach(e => e.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], op));
+  }
+  return any;
 }
 function bdApplyFit(fit) {
   const W = bdEl() && bdEl().querySelector('.bd-world'); if (!W) return;
@@ -4706,7 +4787,7 @@ function bdEditStart(k) {
   bdFloat();
 }
 function bdEditEnd() {
-  const k = BD.edit; if (!k) return; BD.edit = null;
+  const k = BD.edit; if (!k) return; BD.edit = null; if (k !== 'new') BD.first.add(k);
   const it = bdEl() && bdEl().querySelector(`.bd-it[data-k="${k}"]`), el = it && it.querySelector('.bd-txt'); if (!el) return boardRender();
   el.contentEditable = 'false';
   const html = bdClean(el.innerHTML), text = el.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim(), rich = bdRich(html), B = BB();
@@ -4716,7 +4797,7 @@ function bdEditEnd() {
     const r = { x: it.offsetLeft, y: it.offsetTop, w: it.offsetWidth, h: it.offsetHeight };
     if (text) {
       const at = bdCatAt(r.x + r.w / 2, r.y + r.h / 2), n = addEntry(at.cat === 'pick' ? '' : at.cat, text);
-      if (n) { if (rich) n.html = html; B.pos['n:' + n.id] = { x: Math.round(r.x), y: Math.round(r.y), w: BD_W }; if (at.snap) delete B.pos['n:' + n.id]; BD.sel = 'n:' + n.id; save();
+      if (n) { if (rich) n.html = html; B.pos['n:' + n.id] = { x: Math.round(r.x), y: Math.round(r.y), w: BD_W }; if (at.snap) delete B.pos['n:' + n.id]; else BD.first.add('n:' + n.id); BD.sel = 'n:' + n.id; save();
         if (at.cat === 'pick') { boardRender(); return bdPickPerson(r.x + r.w / 2, r.y, pid => { if (pid && moveNote(n.id, 'p:' + pid)) delete BB().pos['n:' + n.id]; save(); boardRender(); }); } }
     }
   } else if (k.startsWith('n:')) {
@@ -4906,11 +4987,11 @@ function bdUp(e) {
     else {
       if (o.k.startsWith('pit:')) { const r = BD.R[o.k], at = r && bdCatAt(r.x + r.w / 2, r.y + r.h / 2); if (!at || !at.f || !at.f.skill) { bdPlace(o.k, o.r0.x, o.r0.y); o.fit = null; toast('O post-it fica dentro de uma habilidade'); } }
       if (o.fit) for (const [k, R] of Object.entries(o.fit.out)) B.frames[k] = { ...R };
-      bdCommitPos(o.k); BD.sel = o.k; const busy = bdDrop(o.k); save(); if (!busy) boardRender();
+      bdCommitPos(o.k); BD.sel = o.k; BD.first.add(o.k); const busy = bdDrop(o.k); save(); if (!busy) boardRender();
     }
   }
-  else if (o.t === 'frame') { if (o.moved) { o.grp.items.forEach(k => bdCommitPos(k, true)); save(); } boardRender(); }
-  else if (o.t === 'rz') { if (o.moved) { if (o.res) B.pos[o.k] = { ...(B.pos[o.k] || {}), w: o.res.w, h: o.res.h }; save(); } boardRender(); }
+  else if (o.t === 'frame') { if (o.moved) { o.grp.items.forEach(k => bdCommitPos(k, true)); BD.first.add(o.k); save(); } boardRender(); }
+  else if (o.t === 'rz') { if (o.moved) { BD.first.add(o.k); if (o.res) B.pos[o.k] = { ...(B.pos[o.k] || {}), w: o.res.w, h: o.res.h }; save(); } boardRender(); }
   if (BD.pending && !BD.op) boardRender();
   bdFloat();
 }
