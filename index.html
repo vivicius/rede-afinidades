@@ -508,7 +508,7 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nbn .jm .jtag{line-height:18px}
 @media (hover:hover){#home .nbn .jx{opacity:0;transition:opacity .15s}#home .nbn:hover .jx{opacity:.45}#home .nbn .jx:hover{opacity:1}}
 #home .nbem{margin-right:6px}
-#home .nbn.fresh,#home .bkmy.fresh,#home .pit.fresh{animation:nbFresh 1.6s ease}
+#home .nbn.fresh,#home .bkmy.fresh,#home .hlq.fresh,#home .pit.fresh{animation:nbFresh 1.6s ease}
 @keyframes nbFresh{0%,40%{background:color-mix(in srgb,#ffd84d 35%,transparent)}100%{background:transparent}}
 #home .nbn .jt{white-space:pre-wrap;font-family:var(--rd);font-size:17px;line-height:1.68;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
 #home .nbe{font-family:'Caveat',cursive;font-size:24px;line-height:32px;color:var(--mut);text-align:center;padding:64px 0}
@@ -3160,8 +3160,8 @@ darkMQ.addEventListener('change', () => { applyTheme(); });
 applyTheme();
 let HV = { v: 'home' }, sheet = null;
 function go(v, push = true) {
-  HV = v; sheet = null;
-  if (push) history.pushState({ hv: v }, '');
+  const p = HV.v; HV = v; sheet = null;
+  if (push) history.pushState({ hv: v, p }, ''); // p = de onde veio
   if (v.v === 'graph') { homeEl.classList.remove('on'); homeEl.classList.add('gm'); document.body.classList.add('gnav'); renderHome(); untangle(); }
   else { homeEl.classList.remove('gm'); document.body.classList.remove('gnav'); homeEl.classList.add('on'); select(null); closeMenu(); renderHome(); homeEl.scrollTop = 0; }
   if (typeof islandSync === 'function') islandSync();
@@ -3194,10 +3194,18 @@ function islandSync() {
   island.dataset.v = v;
 }
 history.replaceState({ hv: HV }, '');
+// "‹" e Esc: as telas principais voltam sempre pra tela inicial; área e habilidade sobem um nível
+const homeLabel = () => isDesk() ? 'Início' : 'Ficha'; // no celular a tela inicial já é a ficha
+function goUp() {
+  const p = history.state && history.state.p;
+  if (HV.v === 'skill' && p !== 'area') { const [a] = skillById(HV.skill); if (a) return goSlide({ v: 'area', area: a.id }); }
+  if (HV.v === 'skill' || p === 'home' || (HV.v === 'area' && p === 'ficha')) return history.back(); // é a tela de trás mesmo: não empilha outra
+  goSlide({ v: 'home' });
+}
 const homeRefresh = () => { if (homeEl.classList.contains('on')) { const y = homeEl.scrollTop; renderHome(); homeEl.scrollTop = y; } };
-$('#top h1').innerHTML = '<i></i>‹ Ficha';
-$('#top h1').title = 'Voltar pra ficha';
-$('#top h1').onclick = () => go({ v: 'home' });
+$('#top h1').innerHTML = '<i></i>‹ Início'; // só aparece no PC
+$('#top h1').title = 'Voltar pra tela inicial';
+$('#top h1').onclick = goUp;
 const areaById = id => S.areas.find(a => a.id === id);
 const skillById = id => { for (const a of S.areas) { const k = a.skills.find(x => x.id === id); if (k) return [a, k]; } return [null, null]; };
 const syncBtn = () => `<button class="sync ${$('#bSync').className}" data-h="sync" id="hSync" title="${esc($('#bSync').title)}"><i></i>☁</button>`;
@@ -3436,6 +3444,10 @@ function scnNoteTick(now) {
     ...S.livros.flatMap(b => b.notes.filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), sk: '📖 ' + b.titulo, id: n.id }))),
     ...S.people.filter(p => !p.center).flatMap(p => (p.notes || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), p: p.name, id: n.id }))),
     ...S.areas.flatMap(a => a.skills.flatMap(k => [...(k.dos || []).map(d => ({ t: d.t, sk: k.name, good: true, pit: d.id })), ...(k.donts || []).map(d => ({ t: d.t, sk: k.name, good: false, pit: d.id }))])).filter(x => x.t && x.t.trim())];
+  // destaques do Kindle entram no sorteio, mas no máximo 1 em cada 4: sem isso, um livro muito marcado tomaria a árvore
+  const hls = ((DEST && DEST.livros) || []).flatMap(b => (b.destaques || []).filter(h => h.texto && h.texto.trim()).map(h => ({ t: h.texto.trim(), sk: '📖 ' + b.titulo, id: 'hl:' + h.id, bk: b.id + '|' + h.id })));
+  const max = pool.length ? Math.ceil(pool.length / 3) : hls.length; while (hls.length > max) hls.splice(Math.floor(Math.random() * hls.length), 1);
+  pool.push(...hls);
   if (!pool.length) return;
   const prev = scnNoteCur, rest = pool.length > 1 && prev ? pool.filter(x => (x.id || x.pit) !== (prev.id || prev.pit)) : pool;
   const x = rest[Math.floor(Math.random() * rest.length)];
@@ -3452,7 +3464,8 @@ homeEl.addEventListener('pointerdown', e => {
   let held = false; const t = setTimeout(() => { held = true; c.classList.add('hold'); scnNoteHeld = Date.now() + 45000; scnNoteNext = scnNoteHeld; }, 380);
   const up = () => { clearTimeout(t); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     if (held || !scnNoteCur) return; const x = scnNoteCur; scnNoteHeld = 0;
-    go(x.pit ? { v: 'diario', pitFocus: x.pit } : { v: 'diario', jFocus: x.id }); };
+    if (x.bk) BK.open[x.bk.split('|')[0]] = true;
+    go(x.bk ? { v: 'diario', bkGo: x.bk } : x.pit ? { v: 'diario', pitFocus: x.pit } : { v: 'diario', jFocus: x.id }); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
 // a tela inicial acabou de aparecer (ou foi redesenhada): já mostra uma na hora; depois troca sozinha
@@ -3491,7 +3504,7 @@ function renderHome() {
   homeEl.dataset.sig = '';
   const tab = (id, ic, lb, on) => `<a data-tab="${id}" class="${on ? 'on' : ''}"><b>${ic}</b>${lb}</a>`;
   const onDiario = v === 'diario';
-  homeEl.innerHTML = `<div class="wrap">${v === 'rpg' ? viewRpgMobile() : v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : v === 'diario' ? viewDiario() : v === 'ficha' ? back('Ficha') + viewMain() : viewMain()}</div>
+  homeEl.innerHTML = `<div class="wrap">${v === 'rpg' ? viewRpgMobile() : v === 'area' ? viewArea() : v === 'skill' ? viewSkill() : v === 'review' ? viewReview() : v === 'diario' ? viewDiario() : v === 'ficha' ? back(homeLabel()) + viewMain() : viewMain()}</div>
     ${v !== 'skill' && v !== 'review' && v !== 'diario' ? '<button class="fab" data-h="anotar">✎ Anotar</button>' : ''}
     <nav class="tabs"><div class="in">${tab('home', '◉', 'Ficha', v === 'home' || v === 'ficha' || (v === 'area' && !onDiario) || v === 'skill')}${tab('graph', '◎', 'Rede', v === 'graph')}${tab('diario', '☰', 'Diário', onDiario)}${tab('review', reviewDue() ? '✓<i class="pend" title="Revisão de sábado pendente"></i>' : '✓', 'Sábado', v === 'review')}</div></nav>
     ${sheet ? sheetHTML() : ''}`;
@@ -3579,7 +3592,7 @@ function viewDiario() {
     else body = `<div class="nbpage${wide ? ' full' : ''}">${head(c, i)}${c.cult ? cultHTML() : c.livros ? livrosHTML() : (c.id === 'pessoas' ? nbTodos() : '') + items(c)}</div>`;
     return `<div class="nbch" id="nbch-${i}" data-ci="${i}">${body}</div>`;
   };
-  const out = back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
+  const out = back(homeLabel()) + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
     <div class="jbox"><textarea id="hJTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(HV.jTxt || '')}</textarea>
       <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${livrosAll().length ? `<optgroup label="Livros">${livrosAll().map(b => opt('b:' + b.id, b.titulo)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
         ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
@@ -3629,7 +3642,7 @@ function viewArea() {
       r('📖', 'Diário', CULT ? `${CULT.entradas.length} filmes, séries e livros · abrir` : (SY.token ? 'carregando…' : 'ligue a ☁ pra puxar'), cl, 'diario') +
       `<div style="height:8px"></div>` + musicHTML();
   }
-  return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default"><span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a.color};margin-right:8px;vertical-align:middle"></span>${esc(a.name)}</span><span class="lv" style="color:${a.color}">${fmtLv(lv)}</span></div>${line(lv, a.color)}` + top +
+  return back(history.state && history.state.p === 'ficha' ? 'Ficha' : homeLabel()) + `<div class="h"><span class="t serif" style="cursor:default"><span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a.color};margin-right:8px;vertical-align:middle"></span>${esc(a.name)}</span><span class="lv" style="color:${a.color}">${fmtLv(lv)}</span></div>${line(lv, a.color)}` + top +
     (a.kind === 'cultura' && !a.skills.length ? '' : `<div class="sec">Habilidades</div>
     ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i${l && Date.now() - l > 14 * 864e5 ? ' style="color:#b45309"' : ''}>${l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div>${stepper(k, a.color)}</div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
     <input class="add" id="hNewSkill" placeholder="+ nova habilidade (Enter)">`) + `
@@ -3688,7 +3701,7 @@ function redeWeekHTML() {
 function viewReview() {
   const wk = Date.now() - 7 * 864e5, areas = S.areas.filter(a => a.skills.length);
   HV.draft = HV.draft || {};
-  return back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Revisão da semana</span></div>
+  return back(homeLabel()) + `<div class="h"><span class="t serif" style="cursor:default">Revisão da semana</span></div>
     <div class="sm" style="margin-bottom:6px">Passe pelas habilidades, veja o que anotou nos últimos 7 dias e ajuste a nota se algo mudou. No fim, escolha um foco.</div>` +
     areas.map(a => `<div class="sec" style="color:${a.color}">${esc(a.name)}</div>` + a.skills.map(k => {
       const wn = k.notes.filter(n => n.ts > wk), v = HV.draft[k.id] ?? k.level;
@@ -3757,7 +3770,7 @@ function livrosHTML() {
     const on = bkOpen(b, i), id = esc(b.id), ns = [...b.notes].sort((x, y) => x.ts - y.ts), hids = new Set(b.hs.map(h => h.id)); let cap = null;
     const sub = [b.lendo ? `lendo${b.pct != null ? ` · ${b.pct}%` : ''}` : b.lido ? 'lido' : '', b.hs.length ? plural(b.hs.length, 'destaque', 'destaques') : '', ns.length ? plural(ns.length, 'anotação', 'anotações') : ''].filter(Boolean).join(' · ');
     const hl = h => { const c = h.capitulo || '', hd = c !== cap && c ? `<div class="bkc">${esc(c)}</div>` : ''; cap = c;
-      return `${hd}<div class="hlq" style="--hc:${HL_COL[h.cor] || 'color-mix(in srgb,' + col + ' 55%,transparent)'}">${h.texto ? `<div class="hlt">${esc(h.texto)}</div>` : ''}${h.nota ? `<div class="hlk"><span>nota no Kindle:</span> ${esc(h.nota)}</div>` : ''}
+      return `${hd}<div class="hlq" data-hl="${esc(h.id)}" style="--hc:${HL_COL[h.cor] || 'color-mix(in srgb,' + col + ' 55%,transparent)'}">${h.texto ? `<div class="hlt">${esc(h.texto)}</div>` : ''}${h.nota ? `<div class="hlk"><span>nota no Kindle:</span> ${esc(h.nota)}</div>` : ''}
         <div class="hlm"><span>${[h.pagina ? 'p. ' + esc(h.pagina) : '', hlDay(h.criadoEm)].filter(Boolean).join(' · ')}</span><a data-h="bknote" data-b="${id}|${esc(h.id)}" title="Escrever sobre este trecho">✎ comentar</a></div>
         ${ns.filter(n => n.hl === h.id).map(mine).join('')}${box(b.id + '|' + h.id)}</div>`; };
     return `<div class="bk${on ? ' on' : ''}" data-bid="${id}"><div class="bkh" data-h="bktog" data-b="${id}" role="button" aria-expanded="${on}">${posterTag(b.poster, '📖')}<div class="nm"><b>${esc(b.titulo)}</b>${b.autor ? `<i>${esc(b.autor)}</i>` : ''}${sub ? `<i>${sub}</i>` : ''}${b.lendo && b.pct != null ? `<div class="pbar"><i style="width:${b.pct}%"></i></div>` : ''}</div><u>›</u></div>
@@ -3766,8 +3779,10 @@ function livrosHTML() {
   }).join('') + (solt.length ? `<div class="bkc" style="margin-top:28px">Outras anotações do capítulo</div>${solt.map(mine).join('')}` : '');
 }
 // leva até o livro (ou até uma anotação dele), no caderno e no quadro
-function bkShow(id, note) {
-  const el = homeEl.querySelector(note ? `.bkmy[data-n="${CSS.escape(note)}"]` : `.bk[data-bid="${CSS.escape(id)}"]`); if (!el) return;
+function bkShow(id, note) { // id = '<livro>' ou '<livro>|<destaque>'
+  const [bid, hl] = id.split('|'); id = bid;
+  const q = hl && [...homeEl.querySelectorAll('.hlq')].find(e => e.dataset.hl === hl); if (q) { q.classList.add('fresh'); note = 1; }
+  const el = q || homeEl.querySelector(note ? `.bkmy[data-n="${CSS.escape(note)}"]` : `.bk[data-bid="${CSS.escape(id)}"]`); if (!el) return;
   const F = bdEl() && BD.F[livroKey()]; if (!F) return el.scrollIntoView({ block: note ? 'center' : 'start', behavior: 'smooth' });
   const r = el.getBoundingClientRect(), y = bdS2W(r.left, r.top)[1]; bdFit({ x: F.x, y: y - (note ? 260 : 70), w: F.w, h: 640 }, 30, false);
 }
@@ -4178,7 +4193,7 @@ homeEl.addEventListener('click', e => {
     setLevel(sk, sk.level == null ? 5 : Math.round(clamp(sk.level + +d, 0, 10) * 10) / 10); save(); return homeRefresh();
   }
   switch (t.dataset.h) {
-    case 'back': return history.back();
+    case 'back': return goUp();
     case 'ficha': return go({ v: 'ficha' });
     case 'rpg': return S.rpg.mesas.length ? goSlide({ v: 'rpg' }) : rpgPick(null);
     case 'rpgnew': return rpgPick(null);
@@ -4293,7 +4308,7 @@ ${fams}`, artGen(r).join(', '));
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !homeEl.classList.contains('on')) return;
   if (sheet) { sheet = null; return renderHome(); }
-  if (HV.v !== 'home' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) history.back();
+  if (HV.v !== 'home' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) goUp();
 });
 new MutationObserver(() => { const h = $('#hSync'); if (h) { h.className = 'sync ' + $('#bSync').className; h.title = $('#bSync').title; } }).observe($('#bSync'), { attributes: true });
 
@@ -4573,7 +4588,7 @@ function viewBoard() {
   return `<div class="board t-${BD.tool}" id="board"><div class="bd-world"></div>
     <aside class="bd-toc"><div class="in"></div></aside>
     <div class="bd-top">
-      <div class="bd-pill"><button data-h="back" title="Voltar (Esc)">‹</button>${BD.mode === 'rpg' ? `<span class="bd-title" data-bd="rpgname" title="Clique pra renomear a mesa">🎲 ${esc(MESA().name)}</span>${S.rpg.mesas.length > 1 ? `<select class="bd-msel" title="Trocar de mesa">${S.rpg.mesas.map(m => `<option value="${m.id}"${m === MESA() ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}` : '<span class="bd-title">Diário</span>'}</div>
+      <div class="bd-pill"><button data-h="back" title="Voltar pra tela inicial (Esc)">‹</button>${BD.mode === 'rpg' ? `<span class="bd-title" data-bd="rpgname" title="Clique pra renomear a mesa">🎲 ${esc(MESA().name)}</span>${S.rpg.mesas.length > 1 ? `<select class="bd-msel" title="Trocar de mesa">${S.rpg.mesas.map(m => `<option value="${m.id}"${m === MESA() ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select>` : ''}` : '<span class="bd-title">Diário</span>'}</div>
       <div class="bd-pill"><button data-bd="chnew" title="Criar um capítulo novo no quadro (C)">+ Capítulo</button></div>
       ${BD.mode === 'rpg' ? '<div class="bd-pill"><button data-bd="rpgpl" title="Escolher quem joga">👥 Jogadores</button><button data-bd="npc" title="Novo NPC no meio da tela">+ NPC</button></div>' : ''}
       <div class="bd-pill bd-tools"></div>
@@ -5267,9 +5282,9 @@ function rpgPick(m) {
 }
 // no celular o quadro não cabe: mostra o resumo da mesa
 function viewRpgMobile() {
-  const m = MESA(); if (!m) return back('Ficha') + '<div class="sm">Nenhuma mesa ainda.</div>';
+  const m = MESA(); if (!m) return back(homeLabel()) + '<div class="sm">Nenhuma mesa ainda.</div>';
   const ps = m.players.map(byId).filter(Boolean);
-  return back('Ficha') + `<div class="serif" style="font-size:24px;margin:6px 0 4px">🎲 ${esc(m.name)}</div><div class="sm" style="margin-bottom:14px">O quadro da mesa abre no computador. Aqui vai o resumo.</div>
+  return back(homeLabel()) + `<div class="serif" style="font-size:24px;margin:6px 0 4px">🎲 ${esc(m.name)}</div><div class="sm" style="margin-bottom:14px">O quadro da mesa abre no computador. Aqui vai o resumo.</div>
     <div class="k" style="margin:10px 0 6px">Jogadores</div>${ps.map(p => `<div class="row" data-h="openp" data-id="${p.id}"><span class="dot" style="background:${pcol(p)}"></span><div class="nm"><b>${esc(p.name)}</b><i>${esc(((m.pcs[p.id] || {}).t || '').split('\n')[0])}</i></div></div>`).join('') || '<div class="sm">ninguém</div>'}
     <div class="k" style="margin:16px 0 6px">NPCs</div>${m.npcs.map(c => { const [h, ...r] = (c.t || '').split('\n'); return `<div class="row"><span class="dot" style="background:${BD_C[c.c] || BD_C.purple}"></span><div class="nm"><b>${esc(h)}</b><i>${esc(r.join(' '))}</i></div></div>`; }).join('') || '<div class="sm">nenhum</div>'}
     ${m.board.chaps.length ? `<div class="k" style="margin:16px 0 6px">Capítulos</div>${bdMesaChaps(m).map(x => `<div class="row"><span class="dot" style="background:${x.col}"></span><div class="nm"><b>${esc(x.name)}</b><i>${esc(x.c.join(' · ')) || 'vazio'}</i></div></div>`).join('')}` : ''}
