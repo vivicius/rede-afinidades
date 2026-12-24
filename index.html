@@ -465,6 +465,10 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .x:hover{opacity:1}
 #home .trick{background:var(--card);border:1px solid var(--ln);border-left:3px solid var(--c,#b8901a);border-radius:6px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
 #home .trick:hover{border-color:var(--mut)}
+#home .trick.tec{border-left-color:#3b82c4}
+#home .tkk{font-weight:700;font-size:12.5px;color:#b98500;white-space:nowrap;flex:none}#home.dark .tkk{color:#e8bd55}#home .tkk.tec{color:#2f6fae}#home.dark .tkk.tec{color:#7db7ec}
+#home .tkp{display:flex;gap:8px;margin:10px 0}#home .tkp button{flex:1;padding:7px 10px;border:1px solid var(--ln);border-radius:14px;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
+#home .tkp button.on{border-color:#e0a920;background:color-mix(in srgb,#e0a920 18%,transparent);color:var(--ink);font-weight:700}#home .tkp button.tec.on{border-color:#3b82c4;background:color-mix(in srgb,#3b82c4 20%,transparent)}
 #home .trick .tt{display:flex;align-items:center;gap:10px}
 #home .trick .tt b{flex:1;font-weight:400;font-size:16.5px}
 #home .trick .td{font-size:14px;color:var(--mut);margin-top:4px;white-space:pre-wrap;user-select:text;line-height:1.5}
@@ -544,6 +548,7 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nbtr{margin:0 0 32px}
 #home .nbtrh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Caveat',cursive;font-weight:700;font-size:22px;line-height:32px;color:#b8901a}#home .nbtrh span{font-size:17px;opacity:.7}
 #home .nbtk{cursor:pointer;border-left:3px solid #b8901a;padding-left:10px}
+#home .nbtk.tec{border-left-color:#3b82c4}#home .nbtk .tkk{font-family:system-ui,sans-serif}
 #home .nbtk:hover .nbtkt{text-decoration:underline}
 #home .nbtkt{display:flex;align-items:baseline;gap:8px;font-family:'Caveat',cursive;font-weight:700;font-size:23px;line-height:32px;color:var(--ink)}
 #home .nbst{margin-left:auto;font-family:system-ui,sans-serif;font-size:13px;color:#e0a800;letter-spacing:1px;flex:none}#home .nbst i{font-style:normal;color:var(--ln)}
@@ -799,7 +804,7 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .bd-toc a.s i{width:6px;height:6px;opacity:.7}
 #home .bd-toc a small{margin-left:auto;color:var(--mut);font-size:12px}
 #home .bd-pick{position:absolute;z-index:9;width:260px;background:var(--card);border:1px solid var(--ln);border-radius:14px;box-shadow:0 10px 30px rgba(43,39,34,.2);padding:12px}
-#home .bd-tk{border-left:5px solid #e0a920}#home .bd-tk .bd-tag{--pc:#b98500}#home.dark .bd-tk .bd-tag{--pc:#e8bd55}#home .bd-tk .stars{margin-left:auto}#home .bd-tk .stars i{font-size:16px}#home .bd-tk .bd-txt b{font-size:1.06em}
+#home .bd-tk{border-left:5px solid #e0a920}#home .bd-tk .bd-tag{--pc:#b98500}#home.dark .bd-tk .bd-tag{--pc:#e8bd55}#home .bd-tk.tec{border-left-color:#3b82c4}#home .bd-tk.tec .bd-tag{--pc:#2f6fae}#home.dark .bd-tk.tec .bd-tag{--pc:#7db7ec}#home .bd-tk .stars{margin-left:auto}#home .bd-tk .stars i{font-size:16px}#home .bd-tk .bd-txt b{font-size:1.06em}
 #home .bd-tkn{position:absolute;right:12px;top:5px;height:27px;padding:0 11px;border:1px dashed color-mix(in srgb,#e0a920 70%,transparent);border-radius:14px;background:none;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}#home .bd-tkn:hover{background:color-mix(in srgb,#e0a920 18%,transparent)}
 #home .bd-tkf{width:340px;padding:16px;box-sizing:border-box}#home .bd-tkt{font-weight:700;margin-bottom:10px}#home .bd-tkf textarea{width:100%;box-sizing:border-box;height:130px;resize:vertical;padding:8px 10px;font:inherit;font-size:14.5px;line-height:1.5}
 #home .tks{display:flex;align-items:center;gap:10px;margin:10px 0}#home .tks .sm{margin:0}#home .tks .stars i{font-size:24px}#home .tkb{display:flex;align-items:center;gap:8px;margin-top:10px}#home .tkb span{flex:1}
@@ -3543,10 +3548,16 @@ function nbChapters() {
   return chs;
 }
 const nbWide = () => innerWidth >= 1000; // no PC o caderno abre em duas páginas
+// etiqueta do truque: tr.tipo 'tec' = técnica (azul); 'mag' ou vazio = mágica (dourado, os antigos)
+const tkTec = tr => !!tr && tr.tipo === 'tec', tkNome = tr => tkTec(tr) ? '✋ técnica' : '🪄 mágica';
+const tkTag = tr => `<span class="tkk${tkTec(tr) ? ' tec' : ''}">${tkNome(tr)}</span>`;
+const tkPick = tr => `<div class="tkp" role="group" aria-label="Tipo do truque">${[['mag', '🪄 Mágica'], ['tec', '✋ Técnica']].map(([v, n]) => { const on = (v === 'tec') === tkTec(tr); return `<button type="button" data-h="ttipo" data-tipo="${v}" class="${v}${on ? ' on' : ''}" aria-pressed="${on}">${n}</button>`; }).join('')}</div>`;
+const tkPickSet = b => b.parentNode.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+const tkPickVal = el => el.querySelector('.tkp .on').dataset.tipo;
 // truques conhecidos da Mágica, escritos na pauta do caderno (tocar abre a habilidade)
 function nbTricks(k) {
   const T = [...(k.tricks || [])].sort((a, b) => b.stars - a.stars || b.ts - a.ts); if (!T.length) return '';
-  return `<div class="nbtr"><div class="nbtrh">🪄 Truques conhecidos <span>· ${T.length}</span></div>${T.map(tr => `<div class="nbtk" data-skill="${k.id}" title="Abrir a Mágica"><div class="nbtkt">${esc(tr.title)}<span class="nbst">${'★'.repeat(tr.stars || 0)}<i>${'★'.repeat(5 - (tr.stars || 0))}</i></span></div>${tr.desc ? `<div class="nbtkd">${esc(tr.desc)}</div>` : ''}</div>`).join('')}</div>`;
+  return `<div class="nbtr"><div class="nbtrh">🪄 Truques conhecidos <span>· ${T.length}</span></div>${T.map(tr => `<div class="nbtk${tkTec(tr) ? ' tec' : ''}" data-skill="${k.id}" title="Abrir a Mágica"><div class="nbtkt">${esc(tr.title)}${tkTag(tr)}<span class="nbst">${'★'.repeat(tr.stars || 0)}<i>${'★'.repeat(5 - (tr.stars || 0))}</i></span></div>${tr.desc ? `<div class="nbtkd">${esc(tr.desc)}</div>` : ''}</div>`).join('')}</div>`;
 }
 // quem está em 7 ou mais com você: uma ficha por pessoa, com os gostos (os mesmos do painel da Rede)
 function nbProximas(ps, wide) {
@@ -3670,12 +3681,12 @@ function tricksHTML(k) {
   const T = k.tricks || [], ed = HV.trick;
   const form = (tr, key) => `<div class="trick edit">
       <input id="tT" placeholder="Título do truque" value="${esc(tr ? tr.title : '')}">
-      ${starRow(HV.tstars ?? (tr ? tr.stars : 0), key)}<span class="sm" style="margin-left:8px">quão bem você domina</span>
+      ${tkPick(tr)}${starRow(HV.tstars ?? (tr ? tr.stars : 0), key)}<span class="sm" style="margin-left:8px">quão bem você domina</span>
       <textarea id="tD" placeholder="Como funciona, quando usar, exemplo…">${esc(tr ? tr.desc : '')}</textarea>
       <div class="acts" style="justify-content:flex-end">${tr ? '<button class="danger" data-h="tdel">Apagar</button>' : ''}<button data-h="tcancel">Cancelar</button><button class="save" data-h="tsave">Salvar</button></div></div>`;
   const sorted = [...T].sort((a, b) => b.stars - a.stars || b.ts - a.ts);
   return `<div class="sec">Truques conhecidos${T.length ? ` · ${T.length}` : ''}</div>
-    ${sorted.map(tr => ed === tr.id ? form(tr, 'edit') : `<div class="trick" data-trick="${tr.id}"><div class="tt"><b class="serif">${esc(tr.title)}</b>${starRow(tr.stars, tr.id)}</div>${tr.desc ? `<div class="td">${esc(tr.desc)}</div>` : ''}</div>`).join('')}
+    ${sorted.map(tr => ed === tr.id ? form(tr, 'edit') : `<div class="trick${tkTec(tr) ? ' tec' : ''}" data-trick="${tr.id}"><div class="tt"><b class="serif">${esc(tr.title)}</b>${tkTag(tr)}${starRow(tr.stars, tr.id)}</div>${tr.desc ? `<div class="td">${esc(tr.desc)}</div>` : ''}</div>`).join('')}
     ${ed === 'new' ? form(null, 'edit') : `<button class="add" data-h="tnew">+ novo truque</button>`}`;
 }
 // a música na semana (mesma conta da nota da Música)
@@ -4219,12 +4230,13 @@ ${fams}`, artGen(r).join(', '));
     }
     case 'gunskip': S.music.skip = []; save(); return homeRefresh();
     case 'tnew': HV.trick = 'new'; HV.tstars = 0; homeRefresh(); return $('#tT').focus();
+    case 'ttipo': return tkPickSet(t);
     case 'tcancel': HV.trick = null; HV.tstars = undefined; return homeRefresh();
     case 'tsave': {
-      const title = $('#tT').value.trim(), desc = $('#tD').value.trim(); if (!title) { $('#tT').focus(); return toast('Dá um título pro truque'); }
+      const title = $('#tT').value.trim(), desc = $('#tD').value.trim(), tipo = tkPickVal($('#tT').closest('.trick')); if (!title) { $('#tT').focus(); return toast('Dá um título pro truque'); }
       k.tricks = k.tricks || [];
-      if (HV.trick === 'new') k.tricks.push({ id: uid(), ts: Date.now(), title, desc, stars: HV.tstars || 0 });
-      else { const tr = k.tricks.find(x => x.id === HV.trick); if (tr) Object.assign(tr, { title, desc, stars: HV.tstars ?? tr.stars }); }
+      if (HV.trick === 'new') k.tricks.push({ id: uid(), ts: Date.now(), title, desc, tipo, stars: HV.tstars || 0 });
+      else { const tr = k.tricks.find(x => x.id === HV.trick); if (tr) Object.assign(tr, { title, desc, tipo, stars: HV.tstars ?? tr.stars }); }
       HV.trick = null; HV.tstars = undefined; save(); homeRefresh(); return toast('🪄 Truque salvo');
     }
     case 'tdel': { const tr = (k.tricks || []).find(x => x.id === HV.trick); if (!tr || !confirm(`Apagar o truque "${tr.title}"?`)) return; k.tricks = k.tricks.filter(x => x !== tr); HV.trick = null; save(); return homeRefresh(); }
@@ -4554,7 +4566,7 @@ function bdItemHTML(it, P) {
   const cls = `bd-it${BD.sel === it.key ? ' sel' : ''}${BD.flash === it.key ? ' flash' : ''}`;
   if (it.kind === 'pc') { const p = it.p, d = (MESA().pcs || {})[p.id] || {}; return `<div class="${cls} bd-card bd-pc" data-k="${it.key}" style="${st};--pc:${pcol(p, 50)}"><div class="bd-hd"><span class="bd-tag">${esc(p.emoji || '🎲')} ${esc(p.name)}</span><span class="bd-dt">jogador</span></div><div class="bd-txt">${d.html ? bdClean(d.html) : esc(d.t || '')}</div><i class="rz"></i></div>`; }
   if (it.kind === 'npc') { const c = it.c; return `<div class="${cls} bd-card bd-npc" data-k="${it.key}" style="${st};--pc:${BD_C[c.c] || BD_C.purple}"><div class="bd-hd"><span class="bd-tag">NPC</span></div><div class="bd-txt">${c.html ? bdClean(c.html) : esc(c.t || '')}</div><i class="rz"></i></div>`; }
-  if (it.kind === 'tk') { const tr = it.tr; return `<div class="${cls} bd-card bd-tk" data-k="${it.key}" style="${st}"><div class="bd-hd"><span class="bd-tag">🪄 truque</span><span class="stars" title="Quão bem você domina">${[1, 2, 3, 4, 5].map(i => `<i data-bd="tkst" data-v="${i}" class="${i <= tr.stars ? 'on' : ''}">★</i>`).join('')}</span></div><div class="bd-txt"><b>${esc(tr.title)}</b>${tr.desc ? '\n' + esc(tr.desc) : ''}</div><i class="rz"></i></div>`; }
+  if (it.kind === 'tk') { const tr = it.tr; return `<div class="${cls} bd-card bd-tk${tkTec(tr) ? ' tec' : ''}" data-k="${it.key}" style="${st}"><div class="bd-hd"><span class="bd-tag">${tkNome(tr)}</span><span class="stars" title="Quão bem você domina">${[1, 2, 3, 4, 5].map(i => `<i data-bd="tkst" data-v="${i}" class="${i <= tr.stars ? 'on' : ''}">★</i>`).join('')}</span></div><div class="bd-txt"><b>${esc(tr.title)}</b>${tr.desc ? '\n' + esc(tr.desc) : ''}</div><i class="rz"></i></div>`; }
   if (it.kind === 'pit') return `<div class="${cls} bd-pit ${it.good ? 'ok' : 'no'}" data-k="${it.key}" style="${st}"><div class="bd-txt">${esc(it.d.t)}</div><i class="rz"></i></div>`;
   const n = it.n, p = it.person;
   const sw = n.raw && n.sum ? `<span class="bd-sw" title="Ver o resumo ou tudo o que foi falado"><b class="${n.show !== 'raw' ? 'on' : ''}" data-bd="show" data-v="sum">resumo</b><b class="${n.show === 'raw' ? 'on' : ''}" data-bd="show" data-v="raw">cru</b></span>` : '';
@@ -5005,6 +5017,7 @@ function bdTrick(id, sk) {
   const R = tr ? BD.R['tk:' + id] : BD.F['f:k:' + k.id], [sx, sy] = bdW2S(R.x + (tr ? 0 : R.w), R.y); let st = tr ? tr.stars || 0 : 0;
   const el = document.createElement('div'); el.className = 'bd-pick bd-tkf';
   el.innerHTML = `<div class="bd-tkt">🪄 ${tr ? 'Editar truque' : 'Truque novo'}</div><input class="tn" placeholder="Título do truque" maxlength="120" value="${esc(tr ? tr.title : '')}">
+    ${tkPick(tr)}
     <div class="tks"><span class="stars">${[1, 2, 3, 4, 5].map(i => `<i data-n="${i}">★</i>`).join('')}</span><span class="sm">quão bem você domina</span></div>
     <textarea placeholder="Como funciona, quando usar, exemplo…">${esc(tr ? tr.desc || '' : '')}</textarea>
     <div class="tkb">${tr ? '<button data-a="del">Apagar</button>' : ''}<span></span><button data-a="x">Cancelar</button><button class="save" data-a="ok">Salvar</button></div>`;
@@ -5012,12 +5025,13 @@ function bdTrick(id, sk) {
   const done = () => { if (BD.pick !== P) return; BD.pick = null; el.remove(); if (BD.pending) boardRender(); }, P = { el, done }; BD.pick = P;
   const ok = () => {
     const title = nm.value.trim(), desc = ds.value.trim(); if (!title) { nm.focus(); return toast('Dá um título pro truque'); }
-    const q = tr && trickRef(id), t = q ? q.tr : { id: tr ? id : uid(), ts: Date.now() }; Object.assign(t, { title, desc, stars: st });
+    const q = tr && trickRef(id), t = q ? q.tr : { id: tr ? id : uid(), ts: Date.now() }; Object.assign(t, { title, desc, tipo: tkPickVal(el), stars: st });
     if (!q) { const s2 = skillById(k.id)[1] || k; (s2.tricks = s2.tricks || []).push(t); }
     const key = 'tk:' + t.id; done(); BD.sel = key; if (!q) BD.flash = key; save(); boardRender(); setTimeout(() => { BD.flash = null; }, 2500); toast('🪄 Truque salvo');
     if (!q && BD.R[key] && !bdVisible(BD.R[key])) bdFit(BD.R[key], 260);
   };
-  el.onclick = e => { const i = e.target.closest('[data-n]'), a = (e.target.closest('[data-a]') || { dataset: {} }).dataset.a;
+  el.onclick = e => { const tp = e.target.closest('[data-tipo]'); if (tp) return tkPickSet(tp);
+    const i = e.target.closest('[data-n]'), a = (e.target.closest('[data-a]') || { dataset: {} }).dataset.a;
     if (i) { st = +i.dataset.n === st ? 0 : +i.dataset.n; paint(); } else if (a === 'ok') ok(); else if (a === 'x') done(); else if (a === 'del' && bdTrickDel(id)) { done(); BD.sel = null; save(); boardRender(); } };
   el.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); ok(); } else if (e.key === 'Enter' && e.target === nm) { e.preventDefault(); ds.focus(); } };
   paint(); bd.appendChild(el); bd.querySelector('.bd-mini').classList.remove('on');
@@ -5363,7 +5377,7 @@ function bdCopyAll() {
   if (ps.length) { L.push('## Pessoas'); ps.forEach(p => { const af = afinidade(p); L.push('', `### ${p.name}${af != null ? ` (afinidade ${fmtLv(af)}/10)` : ''}${p.tags.length ? ` · curte: ${p.tags.join(', ')}` : ''}`, ...[...p.notes].sort((a, b) => a.ts - b.ts).map(line)); }); L.push(''); }
   for (const a of S.areas) {
     const ks = a.skills.filter(k => k.notes.length || k.dos.length || k.donts.length || (k.tricks || []).length); if (!ks.length) continue;
-    L.push(`## ${a.name}`); ks.forEach(k => { L.push('', `### ${k.name}${k.level != null ? ` (nota ${fmtLv(k.level)})` : ''}`); k.dos.forEach(x => L.push(`- Fazer: ${x.t}`)); k.donts.forEach(x => L.push(`- Evitar: ${x.t}`)); (k.tricks || []).forEach(x => L.push(`- Truque (domínio ${x.stars || 0}/5): ${x.title}${x.desc ? ': ' + x.desc.replace(/\n+/g, ' / ') : ''}`)); [...k.notes].sort((x, y) => x.ts - y.ts).forEach(n => L.push(line(n))); }); L.push('');
+    L.push(`## ${a.name}`); ks.forEach(k => { L.push('', `### ${k.name}${k.level != null ? ` (nota ${fmtLv(k.level)})` : ''}`); k.dos.forEach(x => L.push(`- Fazer: ${x.t}`)); k.donts.forEach(x => L.push(`- Evitar: ${x.t}`)); (k.tricks || []).forEach(x => L.push(`- ${tkTec(x) ? 'Técnica' : 'Truque de mágica'} (domínio ${x.stars || 0}/5): ${x.title}${x.desc ? ': ' + x.desc.replace(/\n+/g, ' / ') : ''}`)); [...k.notes].sort((x, y) => x.ts - y.ts).forEach(n => L.push(line(n))); }); L.push('');
   }
   const sh = BB().shapes.filter(s => s.html).map(s => { const t = document.createElement('div'); t.innerHTML = bdClean(s.html); return t.innerText.trim(); }).filter(Boolean);
   if (sh.length) L.push('## Textos soltos no quadro', ...sh.map(t => '- ' + t.replace(/\n+/g, ' / ')), '');
