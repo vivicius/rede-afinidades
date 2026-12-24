@@ -383,7 +383,7 @@ body.desk.gnav #legend{bottom:14px}body.desk.gnav #toast{bottom:22px}body.desk.g
 #scn .scnote .nc.good b{background:color-mix(in srgb,#3f9a63 32%,var(--pp))}#scn .scnote .nc.bad b{background:color-mix(in srgb,#c8504a 32%,var(--pp))}
 #scn .scnote .nc{position:relative;max-width:480px;padding:16px 24px 17px;background:color-mix(in srgb,var(--pp) 93%,transparent);border:2px solid var(--ink);border-radius:18px 12px 20px 14px/14px 20px 12px 18px;box-shadow:4px 5px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
 #scn .scnote .tx{font-family:'Literata',Georgia,serif;font-style:italic;font-size:25px;line-height:1.45;color:var(--ink);white-space:pre-wrap;word-wrap:break-word;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-#scn .scnote b{position:absolute;top:-17px;right:16px;font-family:'Caveat',cursive;font-size:25px;font-weight:700;color:var(--ink);background:var(--pp);padding:0 9px;border:1.5px solid var(--ink);border-radius:10px 13px 9px 12px;line-height:1.25}
+#scn .scnote b{display:block;box-sizing:border-box;width:max-content;max-width:calc(100% + 16px);margin:-33px -8px 4px auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'Caveat',cursive;font-size:25px;font-weight:700;color:var(--ink);background:var(--pp);padding:0 9px;border:1.5px solid var(--ink);border-radius:10px 13px 9px 12px;line-height:1.25}
 #scn .fruit{transition:transform .25s;transform-box:fill-box;transform-origin:center}#scn .fruit:hover{transform:scale(1.08)}
 #scn .swing{animation:scnSwing 5s ease-in-out infinite alternate;transform-origin:0 0}
 @keyframes scnSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
