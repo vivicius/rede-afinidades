@@ -3207,7 +3207,19 @@ function goUp() {
   if (HV.v === 'skill' || p === 'home' || (HV.v === 'area' && p === 'ficha')) return history.back(); // é a tela de trás mesmo: não empilha outra
   goSlide({ v: 'home' });
 }
-const homeRefresh = () => { if (homeEl.classList.contains('on')) { const y = homeEl.scrollTop; renderHome(); homeEl.scrollTop = y; } };
+const homeRefresh = () => { if (!homeEl.classList.contains('on')) return;
+  const y = homeEl.scrollTop, f = document.activeElement, foc = f && /^(tT|tD|hNote|hLong)$/.test(f.id) ? [f.id, f.selectionStart, f.selectionEnd] : null; renderHome(); homeEl.scrollTop = y;
+  const n = foc && document.getElementById(foc[0]); if (n) { n.focus({ preventScroll: true }); n.setSelectionRange(foc[1], foc[2]); } }; // redesenhou no meio da escrita (sincronia): o cursor fica onde estava
+// rascunhos: o que está pela metade fica guardado neste aparelho até salvar ou cancelar (sair, trocar de tela ou a sincronia não apagam)
+const RASC_KEY = 'rede-rascunhos'; let RASC = (() => { try { return JSON.parse(localStorage.getItem(RASC_KEY)) || {}; } catch (e) { return {}; } })();
+const rascSet = (k, v) => { if (v) RASC[k] = v; else if (k in RASC) delete RASC[k]; else return; try { localStorage.setItem(RASC_KEY, JSON.stringify(RASC)); } catch (e) {} };
+const tkRasc = (id, k) => id && id !== 'new' ? 'tk:' + id : 'tknovo:' + k.id;
+// guarda o truque só se estiver diferente do que já está salvo
+const tkRascSet = (key, tr, d) => { const o = tr || {}; rascSet(key, d.title === (o.title || '') && d.desc === (o.desc || '') && d.stars === (o.stars || 0) && (d.tipo === 'tec') === tkTec(tr) ? null : d); };
+const tkRascForm = k => { const f = homeEl.querySelector('.trick.edit'); if (!f || !k) return; const tr = (k.tricks || []).find(x => x.id === HV.trick);
+  tkRascSet(tkRasc(HV.trick, k), tr, { title: $('#tT').value, desc: $('#tD').value, tipo: tkPickVal(f), stars: f.querySelectorAll('.stars i.on').length }); };
+// ao entrar na tela, reabre o truque que ficou pela metade
+const tkRascOpen = k => RASC['tknovo:' + k.id] ? 'new' : ((k.tricks || []).find(t => RASC['tk:' + t.id]) || {}).id;
 $('#top h1').innerHTML = '<i></i>‹ Início'; // só aparece no PC
 $('#top h1').title = 'Voltar pra tela inicial';
 $('#top h1').onclick = goUp;
@@ -3494,11 +3506,12 @@ function renderHome() {
       if (bdEl()) homeEl.innerHTML = ''; BD.modeKey = mk; BD.mode = v === 'rpg' ? 'rpg' : 'diario';
       Object.assign(BD, { sel: null, undo: [], tree: null, R: {}, F: {}, linkFrom: null, tool: 'sel' }); try { BD.cam = JSON.parse(localStorage.getItem(bdCamKey())); } catch (e) { BD.cam = null; }
     }
-    if (!bdEl()) { Object.assign(BD, { edit: null, op: null, pick: null, linkFrom: null, drawing: null, pending: false }); homeEl.innerHTML = viewBoard(); bindBoard(); }
+    const novo = !bdEl(); if (novo) { Object.assign(BD, { edit: null, op: null, pick: null, linkFrom: null, drawing: null, pending: false }); homeEl.innerHTML = viewBoard(); bindBoard(); }
     bkOpenFor(HV.jFocus); boardRender(); loadArt(); if (!CULT) loadCultura();
     const fk = HV.jFocus ? 'n:' + HV.jFocus : HV.pitFocus ? 'pit:' + HV.pitFocus : null; HV.jFocus = HV.pitFocus = null;
     if (fk) { const r = fk.startsWith('n:') && noteRef(fk.slice(2)); if (r && (r.livro || (r.chap && r.chap === livroChap()))) bkShow('', r.n.id); else bdFocus(fk); }
     if (HV.bkGo) { const id = HV.bkGo; HV.bkGo = null; bkShow(id); }
+    else if (novo && !fk && v === 'diario') for (const a of S.areas) for (const k of a.skills) { const id = !BD.pick && tkRascOpen(k); if (id && (id === 'new' ? BD.F['f:k:' + k.id] : BD.R['tk:' + id])) bdTrick(id === 'new' ? null : id, k); } // truque pela metade volta aberto
     return;
   }
   if (v === 'home' && isDesk()) {
@@ -3667,8 +3680,8 @@ function viewSkill() {
   return back(a.name) + `<div class="h" style="--c:${a.color}"><span class="t serif" data-h="rename" title="Renomear">${esc(k.name)}${fstar(k)}</span></div>
     <div class="stpbar">${stepper(k, a.color, 'big')}</div>
     <div class="sm">${lastH ? `${lastH.from == null ? 'primeira nota' : `era ${fmtLv(lastH.from)}`} · mudou ${dayStr(lastH.ts)} · ` : ''}toque no − ou + pra mudar 0,1 · segure pra ir rápido</div>
-    <div class="write"><input id="hNote" placeholder="O que você fez? (Enter salva)"><button data-h="long">texto maior</button></div>
-    <div id="hLongBox" style="display:none"><textarea id="hLong" placeholder="Conte como você desenvolveu essa habilidade…"></textarea><div style="text-align:right;margin-top:6px"><button class="save" data-h="savelong">Salvar</button></div></div>
+    <div class="write"><input id="hNote" placeholder="O que você fez? (Enter salva)" value="${esc(RASC['nota:' + k.id] || '')}"><button data-h="long">texto maior</button></div>
+    <div id="hLongBox" style="display:${RASC['longa:' + k.id] ? 'block' : 'none'}"><textarea id="hLong" placeholder="Conte como você desenvolveu essa habilidade…">${esc(RASC['longa:' + k.id] || '')}</textarea><div style="text-align:right;margin-top:6px"><button class="save" data-h="savelong">Salvar</button></div></div>
     <div class="pkbar"><span class="sec" style="margin:0">Dos e Don'ts</span>${pitBtns(k)}</div>${k.dos.length || k.donts.length ? pitsHTML(k) : '<div class="sm" style="margin:6px 0 18px">nenhum post-it ainda</div>'}
     ${hasTricks(k) ? tricksHTML(k) + (notes.length ? '<div class="sec">Anotações</div>' : '') : ''}${notes.map(n => `<div class="hnote"><div class="w"><span>${new Date(n.ts).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><button class="x" data-h="nedit" data-id="${n.id}" title="Editar">✎</button><button class="x" data-h="ndel" data-id="${n.id}" title="Apagar">✕</button></div>${esc(n.text)}</div>`).join('')}
     <div class="sec">Habilidade</div>
@@ -3678,12 +3691,13 @@ const starRow = (n, key) => `<span class="stars">${[1, 2, 3, 4, 5].map(i => `<i 
 // truques só na habilidade Mágica (ou em uma que já tenha truques)
 const hasTricks = k => deacc(k.name).trim() === 'magica' || (k.tricks || []).length > 0;
 function tricksHTML(k) {
+  if (HV.trick === undefined) HV.trick = tkRascOpen(k);
   const T = k.tricks || [], ed = HV.trick;
-  const form = (tr, key) => `<div class="trick edit">
+  const form = (tr0, key) => { const tr = RASC[tkRasc(ed, k)] || tr0; return `<div class="trick edit">
       <input id="tT" placeholder="Título do truque" value="${esc(tr ? tr.title : '')}">
-      ${tkPick(tr)}${starRow(HV.tstars ?? (tr ? tr.stars : 0), key)}<span class="sm" style="margin-left:8px">quão bem você domina</span>
+      ${tkPick(tr)}${starRow(tr ? tr.stars : 0, key)}<span class="sm" style="margin-left:8px">quão bem você domina</span>
       <textarea id="tD" placeholder="Como funciona, quando usar, exemplo…">${esc(tr ? tr.desc : '')}</textarea>
-      <div class="acts" style="justify-content:flex-end">${tr ? '<button class="danger" data-h="tdel">Apagar</button>' : ''}<button data-h="tcancel">Cancelar</button><button class="save" data-h="tsave">Salvar</button></div></div>`;
+      <div class="acts" style="justify-content:flex-end">${tr0 ? '<button class="danger" data-h="tdel">Apagar</button>' : ''}<button data-h="tcancel">Cancelar</button><button class="save" data-h="tsave">Salvar</button></div></div>`; };
   const sorted = [...T].sort((a, b) => b.stars - a.stars || b.ts - a.ts);
   return `<div class="sec">Truques conhecidos${T.length ? ` · ${T.length}` : ''}</div>
     ${sorted.map(tr => ed === tr.id ? form(tr, 'edit') : `<div class="trick${tkTec(tr) ? ' tec' : ''}" data-trick="${tr.id}"><div class="tt"><b class="serif">${esc(tr.title)}</b>${tkTag(tr)}${starRow(tr.stars, tr.id)}</div>${tr.desc ? `<div class="td">${esc(tr.desc)}</div>` : ''}</div>`).join('')}
@@ -4143,7 +4157,7 @@ function bindHome() {
   const nn = $('#hNewSkill');
   if (nn) nn.onkeydown = e => { if (e.key === 'Enter' && nn.value.trim()) { a.skills.push({ id: uid(), name: nn.value.trim(), level: null, notes: [], hist: [], dos: [], donts: [] }); save(); homeRefresh(); $('#hNewSkill').focus(); } };
   const hn = $('#hNote');
-  if (hn) hn.onkeydown = e => { if (e.key === 'Enter' && addEntry('k:' + k.id, hn.value)) homeRefresh(); };
+  if (hn) hn.onkeydown = e => { if (e.key === 'Enter' && addEntry('k:' + k.id, hn.value)) { hn.value = ''; rascSet('nota:' + k.id); homeRefresh(); } };
 
   const fs = $('#hFocus'); if (fs) fs.onchange = () => { HV.focus = fs.value; };
   const st = $('#hSheetTxt');
@@ -4177,7 +4191,8 @@ homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointerc
 // Ctrl+Enter (ou Cmd+Enter) salva qualquer caixa de texto da ficha, do diário e do sábado
 const CTRL_SAVE = { hJTxt: 'jsave', hLong: 'savelong', hRvTxt: 'rvnotesave', hSheetTxt: 'savesheet', hPxTxt: 'pxnotesave', tT: 'tsave', tD: 'tsave' };
 homeEl.addEventListener('keydown', e => { const k = CTRL_SAVE[e.target.id]; if (!k || e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); e.stopPropagation(); const b = homeEl.querySelector(`[data-h="${k}"]`); if (b) b.click(); }, true);
-homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; if (e.target.id === 'hPxTxt') HV.pxTxt = e.target.value; if (e.target.id === 'hBkTxt') BK.txt = e.target.value; });
+homeEl.addEventListener('input', e => { const ri = e.target.id, rk = HV.v === 'skill' && /^(tT|tD|hNote|hLong)$/.test(ri) && skillById(HV.skill)[1]; if (rk) { if (ri[0] === 't') tkRascForm(rk); else rascSet((ri === 'hNote' ? 'nota:' : 'longa:') + rk.id, e.target.value); }
+   if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; if (e.target.id === 'hPxTxt') HV.pxTxt = e.target.value; if (e.target.id === 'hBkTxt') BK.txt = e.target.value; });
 homeEl.addEventListener('change', e => { if (e.target.id === 'hJTo') HV.jTo = e.target.value; });
 homeEl.addEventListener('contextmenu', e => { if (e.target.closest('[data-rv]')) e.preventDefault(); });
 homeEl.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
@@ -4193,11 +4208,11 @@ homeEl.addEventListener('click', e => {
   if (t.dataset.color) { a.color = t.dataset.color; save(); return homeRefresh(); }
   if (t.dataset.star) {
     const [key, n] = t.dataset.star.split(':');
-    if (key === 'edit') { HV.tstars = +n === HV.tstars ? 0 : +n; t.parentNode.querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i < HV.tstars)); return; }
+    if (key === 'edit') { const I = [...t.parentNode.querySelectorAll('i')], v = I.filter(x => x.classList.contains('on')).length === +n ? 0 : +n; I.forEach((el, i) => el.classList.toggle('on', i < v)); return tkRascForm(k); }
     const tr = (k.tricks || []).find(x => x.id === key); if (tr) { tr.stars = tr.stars === +n ? 0 : +n; save(); homeRefresh(); }
     return;
   }
-  if (t.dataset.trick) { HV.trick = t.dataset.trick; HV.tstars = undefined; return homeRefresh(); }
+  if (t.dataset.trick) { HV.trick = t.dataset.trick; return homeRefresh(); }
   if (t.dataset.rv) {
     const [id, d] = t.dataset.rv.split(':'), [, sk] = skillById(id); if (!sk) return;
     if (HV.v === 'review') { const cur = HV.draft[id] ?? sk.level; HV.draft[id] = Math.round(clamp((cur == null ? 0 : cur) + +d, 0, 10) * 10) / 10; return homeRefresh(); }
@@ -4229,17 +4244,17 @@ ${fams}`, artGen(r).join(', '));
       G[id] = { ...r, g, s: g.length ? 'eu' : '-' , r: 2 }; save(); homeRefresh(); return toast(g.length ? `${r.n}: ${g.map(genFam).filter((x, i, a) => a.indexOf(x) === i).join(', ')}` : `${r.n} sem gênero`);
     }
     case 'gunskip': S.music.skip = []; save(); return homeRefresh();
-    case 'tnew': HV.trick = 'new'; HV.tstars = 0; homeRefresh(); return $('#tT').focus();
-    case 'ttipo': return tkPickSet(t);
-    case 'tcancel': HV.trick = null; HV.tstars = undefined; return homeRefresh();
+    case 'tnew': HV.trick = 'new'; homeRefresh(); return $('#tT').focus();
+    case 'ttipo': tkPickSet(t); return tkRascForm(k);
+    case 'tcancel': rascSet(tkRasc(HV.trick, k)); HV.trick = null; return homeRefresh();
     case 'tsave': {
-      const title = $('#tT').value.trim(), desc = $('#tD').value.trim(), tipo = tkPickVal($('#tT').closest('.trick')); if (!title) { $('#tT').focus(); return toast('Dá um título pro truque'); }
+      const title = $('#tT').value.trim(), desc = $('#tD').value.trim(), fm = $('#tT').closest('.trick'), tipo = tkPickVal(fm), stars = fm.querySelectorAll('.stars i.on').length; if (!title) { $('#tT').focus(); return toast('Dá um título pro truque'); }
       k.tricks = k.tricks || [];
-      if (HV.trick === 'new') k.tricks.push({ id: uid(), ts: Date.now(), title, desc, tipo, stars: HV.tstars || 0 });
-      else { const tr = k.tricks.find(x => x.id === HV.trick); if (tr) Object.assign(tr, { title, desc, tipo, stars: HV.tstars ?? tr.stars }); }
-      HV.trick = null; HV.tstars = undefined; save(); homeRefresh(); return toast('🪄 Truque salvo');
+      if (HV.trick === 'new') k.tricks.push({ id: uid(), ts: Date.now(), title, desc, tipo, stars });
+      else { const tr = k.tricks.find(x => x.id === HV.trick); if (tr) Object.assign(tr, { title, desc, tipo, stars }); }
+      rascSet(tkRasc(HV.trick, k)); HV.trick = null; save(); homeRefresh(); return toast('🪄 Truque salvo');
     }
-    case 'tdel': { const tr = (k.tricks || []).find(x => x.id === HV.trick); if (!tr || !confirm(`Apagar o truque "${tr.title}"?`)) return; k.tricks = k.tricks.filter(x => x !== tr); HV.trick = null; save(); return homeRefresh(); }
+    case 'tdel': { const tr = (k.tricks || []).find(x => x.id === HV.trick); if (!tr || !confirm(`Apagar o truque "${tr.title}"?`)) return; k.tricks = k.tricks.filter(x => x !== tr); rascSet('tk:' + tr.id); HV.trick = null; save(); return homeRefresh(); }
     case 'mrange': musRange = t.dataset.r; return homeRefresh();
     case 'sppull': spMsg = 'puxando…'; homeRefresh(); return spPull();
     case 'spoff': if (!confirm('Desconectar o Spotify neste aparelho? O histórico já guardado fica.')) return; SP = {}; spSave(); return homeRefresh();
@@ -4253,7 +4268,7 @@ ${fams}`, artGen(r).join(', '));
       if (!addEntry(sheet.to, txt)) return; sheet = null; return homeRefresh();
     }
     case 'long': { const b = $('#hLongBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; if (b.style.display === 'block') $('#hLong').focus(); return; }
-    case 'savelong': { if (addEntry('k:' + k.id, $('#hLong').value)) homeRefresh(); return; }
+    case 'savelong': { if (addEntry('k:' + k.id, $('#hLong').value)) { rascSet('longa:' + k.id); homeRefresh(); } return; }
     case 'rename': { const v = prompt('Nome da habilidade:', k.name); if (v && v.trim()) { k.name = v.trim(); save(); homeRefresh(); } return; }
     case 'setfocus': S.review.focus = S.review.focus === k.id ? null : k.id; save(); homeRefresh(); return toast(S.review.focus ? `★ Foco da semana: ${k.name}` : 'Sem foco agora');
     case 'moveskill': {
@@ -5011,28 +5026,30 @@ function bdTricksIn() {
   S.areas.forEach(a => a.skills.forEach(k => { if (!(k.tricks || []).length) return; for (const i of ['f:k:' + k.id, 'g:a:' + a.id]) { const f = bdFind(i); if (f && bdFOver(f).length) bdMakeRoom(i); } })); save();
 }
 const trickRef = id => { for (const a of S.areas) for (const k of a.skills) { const tr = (k.tricks || []).find(x => x.id === id); if (tr) return { tr, k }; } return null; };
-function bdTrickDel(id) { const r = trickRef(id); if (!r || !confirm(`Apagar o truque "${r.tr.title}"?`)) return false; r.k.tricks = r.k.tricks.filter(x => x !== r.tr); return true; }
+function bdTrickDel(id) { const r = trickRef(id); if (!r || !confirm(`Apagar o truque "${r.tr.title}"?`)) return false; r.k.tricks = r.k.tricks.filter(x => x !== r.tr); rascSet('tk:' + id); return true; }
 function bdTrick(id, sk) {
   if (BD.pick) BD.pick.done(null); const r = id && trickRef(id), tr = r && r.tr, k = r ? r.k : sk, bd = bdEl(); if (!k || !bd || (id && !r)) return;
   const R = tr ? BD.R['tk:' + id] : BD.F['f:k:' + k.id], [sx, sy] = bdW2S(R.x + (tr ? 0 : R.w), R.y); let st = tr ? tr.stars || 0 : 0;
+  const rk = tkRasc(id, k), v = RASC[rk] || tr; if (v) st = v.stars || 0; // v = o que ficou pela metade, ou o que está salvo
   const el = document.createElement('div'); el.className = 'bd-pick bd-tkf';
-  el.innerHTML = `<div class="bd-tkt">🪄 ${tr ? 'Editar truque' : 'Truque novo'}</div><input class="tn" placeholder="Título do truque" maxlength="120" value="${esc(tr ? tr.title : '')}">
-    ${tkPick(tr)}
+  el.innerHTML = `<div class="bd-tkt">🪄 ${tr ? 'Editar truque' : 'Truque novo'}</div><input class="tn" placeholder="Título do truque" maxlength="120" value="${esc(v ? v.title : '')}">
+    ${tkPick(v)}
     <div class="tks"><span class="stars">${[1, 2, 3, 4, 5].map(i => `<i data-n="${i}">★</i>`).join('')}</span><span class="sm">quão bem você domina</span></div>
-    <textarea placeholder="Como funciona, quando usar, exemplo…">${esc(tr ? tr.desc || '' : '')}</textarea>
+    <textarea placeholder="Como funciona, quando usar, exemplo…">${esc(v ? v.desc || '' : '')}</textarea>
     <div class="tkb">${tr ? '<button data-a="del">Apagar</button>' : ''}<span></span><button data-a="x">Cancelar</button><button class="save" data-a="ok">Salvar</button></div>`;
   const nm = el.querySelector('.tn'), ds = el.querySelector('textarea'), paint = () => el.querySelectorAll('[data-n]').forEach(i => i.classList.toggle('on', +i.dataset.n <= st));
   const done = () => { if (BD.pick !== P) return; BD.pick = null; el.remove(); if (BD.pending) boardRender(); }, P = { el, done }; BD.pick = P;
+  const keep = () => tkRascSet(rk, tr, { title: nm.value, desc: ds.value, tipo: tkPickVal(el), stars: st }); el.oninput = keep;
   const ok = () => {
     const title = nm.value.trim(), desc = ds.value.trim(); if (!title) { nm.focus(); return toast('Dá um título pro truque'); }
     const q = tr && trickRef(id), t = q ? q.tr : { id: tr ? id : uid(), ts: Date.now() }; Object.assign(t, { title, desc, tipo: tkPickVal(el), stars: st });
     if (!q) { const s2 = skillById(k.id)[1] || k; (s2.tricks = s2.tricks || []).push(t); }
-    const key = 'tk:' + t.id; done(); BD.sel = key; if (!q) BD.flash = key; save(); boardRender(); setTimeout(() => { BD.flash = null; }, 2500); toast('🪄 Truque salvo');
+    rascSet(rk); const key = 'tk:' + t.id; done(); BD.sel = key; if (!q) BD.flash = key; save(); boardRender(); setTimeout(() => { BD.flash = null; }, 2500); toast('🪄 Truque salvo');
     if (!q && BD.R[key] && !bdVisible(BD.R[key])) bdFit(BD.R[key], 260);
   };
-  el.onclick = e => { const tp = e.target.closest('[data-tipo]'); if (tp) return tkPickSet(tp);
+  el.onclick = e => { const tp = e.target.closest('[data-tipo]'); if (tp) { tkPickSet(tp); return keep(); }
     const i = e.target.closest('[data-n]'), a = (e.target.closest('[data-a]') || { dataset: {} }).dataset.a;
-    if (i) { st = +i.dataset.n === st ? 0 : +i.dataset.n; paint(); } else if (a === 'ok') ok(); else if (a === 'x') done(); else if (a === 'del' && bdTrickDel(id)) { done(); BD.sel = null; save(); boardRender(); } };
+    if (i) { st = +i.dataset.n === st ? 0 : +i.dataset.n; paint(); keep(); } else if (a === 'ok') ok(); else if (a === 'x') { rascSet(rk); done(); } else if (a === 'del' && bdTrickDel(id)) { done(); BD.sel = null; save(); boardRender(); } };
   el.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); ok(); } else if (e.key === 'Enter' && e.target === nm) { e.preventDefault(); ds.focus(); } };
   paint(); bd.appendChild(el); bd.querySelector('.bd-mini').classList.remove('on');
   el.style.left = clamp(tr ? sx : sx - el.offsetWidth, 56, bd.clientWidth - el.offsetWidth - 12) + 'px'; el.style.top = clamp(tr ? sy : sy + 40 * BD.cam.z, 66, bd.clientHeight - el.offsetHeight - 80) + 'px';
