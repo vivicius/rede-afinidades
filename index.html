@@ -508,7 +508,7 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nbn .jm .jtag{line-height:18px}
 @media (hover:hover){#home .nbn .jx{opacity:0;transition:opacity .15s}#home .nbn:hover .jx{opacity:.45}#home .nbn .jx:hover{opacity:1}}
 #home .nbem{margin-right:6px}
-#home .nbn.fresh,#home .pit.fresh{animation:nbFresh 1.6s ease}
+#home .nbn.fresh,#home .bkmy.fresh,#home .pit.fresh{animation:nbFresh 1.6s ease}
 @keyframes nbFresh{0%,40%{background:color-mix(in srgb,#ffd84d 35%,transparent)}100%{background:transparent}}
 #home .nbn .jt{white-space:pre-wrap;font-family:var(--rd);font-size:17px;line-height:1.68;color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
 #home .nbe{font-family:'Caveat',cursive;font-size:24px;line-height:32px;color:var(--mut);text-align:center;padding:64px 0}
@@ -587,6 +587,18 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .rvpen{font-size:12px;opacity:.35;font-weight:400}
 #home .rvbox{padding:4px 0 12px}
 #home .rvbox textarea{width:100%;min-height:64px;box-sizing:border-box}
+/* livros: destaques do Kindle + o que você anotou */
+#home .bk{max-width:46em;scroll-margin-top:70px}#home .bd-wbody .bk{max-width:none}#home .bk+.bk{border-top:1px solid var(--ln)}
+#home .bkh{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}#home .bkh .nm{flex:1;min-width:0}
+#home .bkh .nm b{display:block;font-weight:600;font-size:16px;line-height:1.3;color:var(--ink)}#home .bkh .nm i{display:block;font-style:normal;font-size:12.5px;line-height:1.5;color:var(--mut)}
+#home .bkh>u{text-decoration:none;color:var(--mut);font-size:20px;flex:none;transition:transform .15s}#home .bk.on .bkh>u{transform:rotate(90deg)}
+#home .bkin{padding:0 0 22px}#home .bkact{display:flex;margin:2px 0 8px}#home .bkact .pka{margin-left:0;padding:4px 12px;border-radius:12px}
+#home .bkc{font-size:12.5px;line-height:1.4;font-weight:600;color:var(--mut);margin:22px 0 2px}
+#home .hlq{border-left:3px solid var(--hc);padding:1px 0 1px 14px;margin:12px 0 16px}
+#home .hlt{font-family:'Literata',Georgia,serif;font-size:16.5px;line-height:1.6;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:pretty;user-select:text;-webkit-user-select:text}
+#home .hlk{font-size:14.5px;line-height:1.5;color:var(--ink);margin-top:6px;overflow-wrap:anywhere}#home .hlk span{color:var(--mut)}
+#home .hlm{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:28px;color:var(--mut)}#home .hlm a{margin-left:auto;padding:0 6px;cursor:pointer;color:var(--mut)}#home .hlm a:hover{color:var(--ink)}
+#home .bkmy{padding:6px 0;font-size:15px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}#home .bkmy .jx{padding:4px 6px}
 #home .poster{width:40px;height:58px;border-radius:3px;object-fit:cover;background:var(--pp2);flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 #home .mbar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}#home .mbar span{width:82px;flex:none}#home .mbar i{flex:1;height:8px;border-radius:4px;background:var(--ln);overflow:hidden}#home .mbar i b{display:block;height:100%;background:#c2702e;border-radius:4px}#home .mbar em{font-style:normal;color:var(--mut);font-size:12px;flex:0 1 45%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #home .stats{display:flex;gap:0;margin:10px 0 4px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
@@ -980,6 +992,7 @@ function fixup() {
   const nid = n => { if (n && !n.id) n.id = uid(); };
   S.journal = S.journal || []; S.journal.forEach(nid);
   S.chaps = S.chaps || []; S.chaps.forEach(c => { c.notes = c.notes || []; c.notes.forEach(nid); }); // capítulos criados por você no diário
+  S.livros = S.livros || []; S.livros.forEach(b => { b.notes = b.notes || []; b.notes.forEach(nid); }); // só o que você escreveu sobre cada livro (os destaques do Kindle vêm do destaques.json)
   (S.areas || []).forEach(a => (a.skills || []).forEach(k => { k.notes = k.notes || []; k.dos = k.dos || []; k.donts = k.donts || []; k.notes.forEach(nid); k.dos.forEach(nid); k.donts.forEach(nid); }));
   if (matchMedia("(max-width:700px)").matches) S.side = false; // no celular o Resumo começa fechado
   if (!S.pinFix1) { S.people.forEach(p => delete p.pin); S.pinFix1 = true; } // arrastar fixava sem querer: solta todo mundo uma vez
@@ -3050,6 +3063,7 @@ fixupSkills();
 /* ---------- níveis ---------- */
 const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
 const CULT_T = [0, 2, 5, 9, 14, 20, 28, 38, 50, 65, 85];
+let DEST = (() => { try { return JSON.parse(localStorage.getItem('rede-destaques-cache')); } catch (e) { return null; } })(); // destaques do Kindle: só leitura, nunca entra no S
 let CULT = (() => { try { return JSON.parse(localStorage.getItem('rede-cultura-cache')); } catch (e) { return null; } })();
 function cultPoints() {
   if (!CULT) return null;
@@ -3419,6 +3433,7 @@ function scnNoteTick(now) {
   const el = homeEl.querySelector('#scn .scnote'); if (!el || (!now && (document.hidden || Date.now() < scnNoteHeld))) return;
   const pool = [...(S.journal || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), id: n.id })),
     ...S.chaps.flatMap(c => c.notes.filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), sk: c.name, id: n.id }))),
+    ...S.livros.flatMap(b => b.notes.filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), sk: '📖 ' + b.titulo, id: n.id }))),
     ...S.people.filter(p => !p.center).flatMap(p => (p.notes || []).filter(n => n.text && n.text.trim()).map(n => ({ t: n.text.trim(), p: p.name, id: n.id }))),
     ...S.areas.flatMap(a => a.skills.flatMap(k => [...(k.dos || []).map(d => ({ t: d.t, sk: k.name, good: true, pit: d.id })), ...(k.donts || []).map(d => ({ t: d.t, sk: k.name, good: false, pit: d.id }))])).filter(x => x.t && x.t.trim())];
   if (!pool.length) return;
@@ -3462,9 +3477,10 @@ function renderHome() {
       Object.assign(BD, { sel: null, undo: [], tree: null, R: {}, F: {}, linkFrom: null, tool: 'sel' }); try { BD.cam = JSON.parse(localStorage.getItem(bdCamKey())); } catch (e) { BD.cam = null; }
     }
     if (!bdEl()) { Object.assign(BD, { edit: null, op: null, pick: null, linkFrom: null, drawing: null, pending: false }); homeEl.innerHTML = viewBoard(); bindBoard(); }
-    boardRender(); loadArt(); if (!CULT) loadCultura();
+    bkOpenFor(HV.jFocus); boardRender(); loadArt(); if (!CULT) loadCultura();
     const fk = HV.jFocus ? 'n:' + HV.jFocus : HV.pitFocus ? 'pit:' + HV.pitFocus : null; HV.jFocus = HV.pitFocus = null;
-    if (fk) bdFocus(fk);
+    if (fk) { const r = fk.startsWith('n:') && noteRef(fk.slice(2)); if (r && (r.livro || (r.chap && r.chap === livroChap()))) bkShow('', r.n.id); else bdFocus(fk); }
+    if (HV.bkGo) { const id = HV.bkGo; HV.bkGo = null; bkShow(id); }
     return;
   }
   if (v === 'home' && isDesk()) {
@@ -3509,6 +3525,7 @@ function nbChapters() {
   if (prox.length) chs.push({ id: 'proximas', title: 'Pessoas próximas', col: '#e0457b', to: '', items: [], close: prox });
   chs.push({ id: 'pessoas', title: 'Pessoas', col: '#d4537e', to: '', items });
   for (const a of S.areas) if (a.skills.length) chs.push({ id: 'a:' + a.id, area: a, title: a.name, col: a.color, to: 'k:' + a.skills[0].id, skills: a.skills, items: a.skills.flatMap(k => k.notes.map(n => ({ n, tag: k.name, skill: k.id }))).sort(byTs) });
+  if (livrosAll().length) { const c = livroChap(), x = c && chs.find(x => x.id === 'c:' + c.id); if (x) x.livros = true; else chs.push({ id: 'livros', title: 'Livros', col: LIVRO_COL, to: '', items: [], livros: true }); }
   chs.push({ id: 'cult', title: 'Filmes, séries e livros', col: '#c2702e', to: '', cult: true });
   return chs;
 }
@@ -3539,6 +3556,7 @@ function nbTodos() {
 }
 function viewDiario() {
   // caderno contínuo: todos os capítulos um embaixo do outro (é só rolar)
+  bkOpenFor(HV.jFocus);
   const wide = HV.nbWide = nbWide(), chs = nbChapters(), to = HV.jTo ?? '';
   const opt = (v, l) => `<option value="${v}" ${to === v ? 'selected' : ''}>${esc(l)}</option>`;
   const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
@@ -3551,26 +3569,27 @@ function viewDiario() {
   const dos = c => c.skills.map(k => (!k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}${fstar(k)}</div><div style="height:12px"></div>`
     : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}${fstar(k)}</span>${stepper(k, c.col, 'mini')}${pitBtns(k)}</div>${pitsHTML(k)}`) + nbTricks(k)).join('');
   const head = (c, i) => `<div class="nbk">Capítulo ${i + 1}${c.area ? `<span class="nbgr" style="color:${c.col}">${fmtLv(areaLevel(c.area))}<small>/10</small></span>` : ''}</div><div class="nbt" style="--cc:${c.col}">${esc(c.title)}</div>`;
-  const nb = c => c.items.filter(x => x.n).length;
+  const nb = c => c.livros ? livrosAll().reduce((n, b) => n + b.hs.length + b.notes.length, c.items.length) : c.items.filter(x => x.n).length;
   const toc = `<div class="nbch" id="nbch-toc"><div class="nbpage"><div class="nbt">Sumário</div>${chs.map((c, i) => `<a class="toc" data-h="nbjump" data-i="${i}"><span class="tn" style="color:${c.col}">${i + 1}.</span><span class="tt">${esc(c.title)}${!c.cult && nb(c) ? ` <small>${nb(c)}</small>` : ''}</span><i></i>${c.area ? `<span class="tgr">${fmtLv(areaLevel(c.area))}/10</span>` : ''}</a>`).join('')}</div>${wide ? `<div class="nbpage r"><div class="nbcover">Diário<br><span>${esc((byId(CENTER) || {}).name || '')}</span></div></div>` : ''}</div>`;
   const sec = (c, i) => {
     let body;
     if (c.skills) body = wide ? `<div class="nbpage">${head(c, i)}${dos(c)}</div><div class="nbpage r"><div class="nbk">&nbsp;</div><div class="nbr" style="margin-bottom:0"><span style="color:${c.col}">●</span> Anotações</div>${items(c)}</div>`
       : `<div class="nbpage">${head(c, i)}${dos(c)}<div class="nbr" style="margin:32px 0 0"><span style="color:${c.col}">●</span> Anotações</div>${items(c)}</div>`;
     else if (c.close) body = `<div class="nbpage${wide ? ' full' : ''}">${head(c, i)}${nbProximas(c.close, wide)}</div>`;
-    else body = `<div class="nbpage${wide ? ' full' : ''}">${head(c, i)}${c.cult ? cultHTML() : (c.id === 'pessoas' ? nbTodos() : '') + items(c)}</div>`;
+    else body = `<div class="nbpage${wide ? ' full' : ''}">${head(c, i)}${c.cult ? cultHTML() : c.livros ? livrosHTML() : (c.id === 'pessoas' ? nbTodos() : '') + items(c)}</div>`;
     return `<div class="nbch" id="nbch-${i}" data-ci="${i}">${body}</div>`;
   };
   const out = back('Ficha') + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
     <div class="jbox"><textarea id="hJTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(HV.jTxt || '')}</textarea>
-      <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
+      <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${livrosAll().length ? `<optgroup label="Livros">${livrosAll().map(b => opt('b:' + b.id, b.titulo)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
         ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
         <button class="mic" data-h="micj" title="Falar em vez de digitar">🎤</button><button class="save" data-h="jsave">Anotar</button></div></div>
     <div class="nb${wide ? ' wide' : ''}">
       <div class="bms"><div class="bmsin">${chs.map((c, i) => `<a class="bm" data-h="nbjump" data-i="${i}" style="--bc:${c.col}">${esc(c.title)}</a>`).join('')}</div></div>
       ${toc}${chs.map(sec).join('')}
     </div><button class="jfab" data-h="jfab">✎ Anotar</button>`;
-  if (HV.jFocus) { const id = HV.jFocus; HV.jFocus = null; setTimeout(() => { const el = homeEl.querySelector('.nbn.fresh'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60); }
+  if (HV.jFocus) { const id = HV.jFocus; HV.jFocus = null; setTimeout(() => { const el = homeEl.querySelector('.nbn.fresh,.bkmy.fresh'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60); }
+  if (HV.bkGo) { const id = HV.bkGo; HV.bkGo = null; setTimeout(() => bkShow(id), 60); }
   if (HV.pitFocus) { const id = HV.pitFocus; HV.pitFocus = null; setTimeout(() => { const el = homeEl.querySelector(`.pit[data-i="${id}"]`); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('fresh'); } }, 60); }
   return out;
 }
@@ -3690,7 +3709,7 @@ function sheetHTML() {
   const all = S.areas.flatMap(a => a.skills.map(k => ({ a, k })));
   const fk = S.review.focus, recent = [...all].filter(x => x.k.notes.length).sort((x, y) => lastNote(y.k) - lastNote(x.k)).slice(0, 4).map(x => x.k.id);
   const top = [...new Set([fk, ...recent].filter(id => id && all.some(x => x.k.id === id)))];
-  const on = v => sheet.to === v ? 'on' : '';
+  const on = v => sheet.to === v ? 'on' : '', lendo = livrosAll().filter(b => b.lendo);
   const chip = ({ a, k }) => `<span data-pk="k:${k.id}" class="${on('k:' + k.id)}"><i style="background:${a.color}"></i>${esc(k.name)}${fstar(k)}</span>`;
   const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   return `<div class="shade" data-h="closesheet"><div class="sheet" data-stop="1">
@@ -3699,6 +3718,7 @@ function sheetHTML() {
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="sm" style="flex:1">sobre o quê? escolha e digite, ou</div><button class="mic save" data-h="micsheet" title="Falar em vez de digitar: transcreve e já anota">🎤 Ditar</button></div>
     <div class="pk"><span data-pk="solto" class="${on('')}">✎ Solto</span>${top.map(id => chip(all.find(x => x.k.id === id))).join('')}</div>
     ${S.chaps.length ? `<div class="sec" style="margin-top:14px">Capítulos</div><div class="pk">${S.chaps.map(c => `<span data-pk="c:${c.id}" class="${on('c:' + c.id)}"><i style="background:${c.col}"></i>${esc(c.name)}</span>`).join('')}</div>` : ''}
+    ${lendo.length ? `<div class="sec" style="margin-top:14px">Lendo agora</div><div class="pk">${lendo.map(b => `<span data-pk="b:${esc(b.id)}" class="${on('b:' + b.id)}">📖 ${esc(b.titulo)}</span>`).join('')}</div>` : ''}
     <div class="sec" style="margin-top:14px">Habilidades</div>
     ${S.areas.filter(a => a.skills.length).map(a => `<div class="pk" style="margin-bottom:4px">${a.skills.filter(k => !top.includes(k.id)).map(k => chip({ a, k })).join('')}</div>`).join('')}
     ${people.length ? `<div class="sec" style="margin-top:14px">Pessoas</div><div class="pk">${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : ''}
@@ -3708,13 +3728,56 @@ function sheetHTML() {
 
 /* ---------- cultura (diário do TorrentFlix, via repositório de dados) ---------- */
 const artURL = {};
+/* livros: junta os destaques do Kindle (DEST), o que está sendo lido (CULT) e o que você anotou (S.livros).
+   O que está lendo vem primeiro e já aberto; os outros abrem no toque. */
+const LIVRO_COL = '#9a6b2f', BK = { open: {}, note: null, txt: '' }; // note = 'livro' ou 'livro|destaque'
+const HL_COL = { yellow: '#d9a514', red: '#d0473f', orange: '#e07b1f', green: '#4c9a4a', olive: '#8a8a2a', cyan: '#2a9aa8', blue: '#3a7bd5', purple: '#8b5cc7' };
+// se você tem um capítulo chamado "Livros", os livros moram dentro dele; senão ganham um próprio
+const livroChap = () => S.chaps.find(c => c.name.replace(/[^\p{L}]/gu, '').toLowerCase() === 'livros');
+const livroKey = () => { const c = livroChap(); return c ? 'g:c:' + c.id : 'g:livros'; };
+function livrosAll() {
+  const m = new Map(), get = (id, o) => { const b = m.get(id) || { id, titulo: '', hs: [], notes: [], ts: 0 }; for (const k of ['titulo', 'autor', 'poster']) if (!b[k] && o[k]) b[k] = o[k]; m.set(id, b); return b; };
+  const ts = v => +new Date(typeof v === 'string' ? v.replace(' ', 'T') : v) || 0;
+  for (const l of (CULT && CULT.lendo) || []) { const b = get(l.id, l); b.lendo = true; b.pct = Math.round((l.percentual || 0) * 100); b.ts = ts(l.ultimaLeitura); }
+  for (const l of (DEST && DEST.livros) || []) { const b = get(l.id, l); if (!CULT && l.lendo) b.lendo = true; b.hs = l.destaques || []; b.ts = Math.max(b.ts, ...b.hs.map(h => ts(h.criadoEm))); }
+  for (const e of (CULT && CULT.entradas) || []) if (e.tipo === 'livro') { const b = get(String(e.id).replace(/^livro:/, ''), e); b.lido = true; b.ts = Math.max(b.ts, ...(e.vezes || []).map(ts)); }
+  for (const l of S.livros) if (l.notes.length) { const b = get(l.id, l); b.notes = l.notes; b.ts = Math.max(b.ts, ...l.notes.map(n => n.ts)); }
+  return [...m.values()].sort((a, b) => !!b.lendo - !!a.lendo || b.ts - a.ts);
+}
+const bkOpen = (b, i) => BK.open[b.id] ?? (i === 0 || !!b.lendo);
+function bkOpenFor(noteId) { const r = noteId && noteRef(noteId); if (r && r.livro) BK.open[r.livro.id] = true; }
+const hlDay = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(+m[1] !== new Date().getFullYear() ? { year: 'numeric' } : {}) }) : ''; }; // hora do relógio do Kindle, sem fuso: só o dia
+const bkN = id => (((DEST && DEST.livros) || []).find(l => l.id === id) || { destaques: [] }).destaques.length;
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+function livrosHTML() {
+  const ch = livroChap(), col = ch ? ch.col : LIVRO_COL, solt = ch ? [...ch.notes].sort((x, y) => y.ts - x.ts) : [];
+  const box = key => BK.note === key ? `<div class="rvbox nbpxbox"><textarea id="hBkTxt" placeholder="${key.includes('|') ? 'o que esse trecho te fez pensar?' : 'o que você está achando do livro?'}">${esc(BK.txt)}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="bknoteclose">Cancelar</button><button class="save" data-h="bknotesave">Anotar</button></div></div>` : '';
+  const mine = n => `<div class="bkmy${n.id === HV.jFocus ? ' fresh' : ''}" data-n="${n.id}"><span class="sm">✎ ${dayStr(n.ts)} ·</span> ${esc(n.text)} <i class="jx" data-h="nedit" data-id="${n.id}" title="Editar">✎</i><i class="jx" data-h="ndel" data-id="${n.id}" title="Apagar">✕</i></div>`;
+  return livrosAll().map((b, i) => {
+    const on = bkOpen(b, i), id = esc(b.id), ns = [...b.notes].sort((x, y) => x.ts - y.ts), hids = new Set(b.hs.map(h => h.id)); let cap = null;
+    const sub = [b.lendo ? `lendo${b.pct != null ? ` · ${b.pct}%` : ''}` : b.lido ? 'lido' : '', b.hs.length ? plural(b.hs.length, 'destaque', 'destaques') : '', ns.length ? plural(ns.length, 'anotação', 'anotações') : ''].filter(Boolean).join(' · ');
+    const hl = h => { const c = h.capitulo || '', hd = c !== cap && c ? `<div class="bkc">${esc(c)}</div>` : ''; cap = c;
+      return `${hd}<div class="hlq" style="--hc:${HL_COL[h.cor] || 'color-mix(in srgb,' + col + ' 55%,transparent)'}">${h.texto ? `<div class="hlt">${esc(h.texto)}</div>` : ''}${h.nota ? `<div class="hlk"><span>nota no Kindle:</span> ${esc(h.nota)}</div>` : ''}
+        <div class="hlm"><span>${[h.pagina ? 'p. ' + esc(h.pagina) : '', hlDay(h.criadoEm)].filter(Boolean).join(' · ')}</span><a data-h="bknote" data-b="${id}|${esc(h.id)}" title="Escrever sobre este trecho">✎ comentar</a></div>
+        ${ns.filter(n => n.hl === h.id).map(mine).join('')}${box(b.id + '|' + h.id)}</div>`; };
+    return `<div class="bk${on ? ' on' : ''}" data-bid="${id}"><div class="bkh" data-h="bktog" data-b="${id}" role="button" aria-expanded="${on}">${posterTag(b.poster, '📖')}<div class="nm"><b>${esc(b.titulo)}</b>${b.autor ? `<i>${esc(b.autor)}</i>` : ''}${sub ? `<i>${sub}</i>` : ''}${b.lendo && b.pct != null ? `<div class="pbar"><i style="width:${b.pct}%"></i></div>` : ''}</div><u>›</u></div>
+      ${on ? `<div class="bkin"><div class="bkact"><a class="pka nt" data-h="bknote" data-b="${id}">✎ anotar sobre o livro</a></div>${box(b.id)}
+        ${ns.filter(n => !n.hl || !hids.has(n.hl)).map(mine).join('')}${b.hs.map(hl).join('') || '<div class="sm" style="margin-top:8px">nenhum destaque do Kindle neste livro</div>'}</div>` : ''}</div>`;
+  }).join('') + (solt.length ? `<div class="bkc" style="margin-top:28px">Outras anotações do capítulo</div>${solt.map(mine).join('')}` : '');
+}
+// leva até o livro (ou até uma anotação dele), no caderno e no quadro
+function bkShow(id, note) {
+  const el = homeEl.querySelector(note ? `.bkmy[data-n="${CSS.escape(note)}"]` : `.bk[data-bid="${CSS.escape(id)}"]`); if (!el) return;
+  const F = bdEl() && BD.F[livroKey()]; if (!F) return el.scrollIntoView({ block: note ? 'center' : 'start', behavior: 'smooth' });
+  const r = el.getBoundingClientRect(), y = bdS2W(r.left, r.top)[1]; bdFit({ x: F.x, y: y - (note ? 260 : 70), w: F.w, h: 640 }, 30, false);
+}
 function cultHTML() {
   if (!SY.token) return `<div class="sm" style="margin-top:10px">Ligue a ☁ (sincronização) pra puxar filmes, séries e livros do seu diário.</div>`;
   if (!CULT) return `<div class="sm" style="margin-top:10px">carregando o diário…</div>`;
   const st = CULT.stats || {}, p = cultPoints(), l = levelFromPoints(p);
   return `<div class="sm" style="margin-top:6px">${p} pontos (filme, temporada ou documentário = 1 · livro = 3)${l.next ? ` · faltam ${l.next} pro nível ${Math.floor(l.lv) + 1}` : ''}</div>
     <div class="stats"><div><b>${st.filmes || 0}</b><span class="sm">filmes</span></div><div><b>${st.temporadas || 0}</b><span class="sm">temporadas</span></div><div><b>${st.livros || 0}</b><span class="sm">livros</span></div><div><b>${st.horas || 0}</b><span class="sm">horas</span></div></div>
-    ${(CULT.lendo || []).length ? `<div class="sec">Lendo agora</div>${CULT.lendo.map(b => `<div class="row" style="cursor:default">${posterTag(b.poster, '📖')}<div class="nm"><b>${esc(b.titulo)}</b><i>${esc(b.autor || '')} · ${Math.round((b.percentual || 0) * 100)}%</i><div class="pbar"><i style="width:${Math.round((b.percentual || 0) * 100)}%"></i></div></div></div>`).join('')}` : ''}
+    ${(CULT.lendo || []).length ? `<div class="sec">Lendo agora</div>${CULT.lendo.map(b => `<div class="row" data-h="bkgo" data-b="${esc(b.id)}" title="Ver destaques e anotações">${posterTag(b.poster, '📖')}<div class="nm"><b>${esc(b.titulo)}</b><i>${Math.round((b.percentual || 0) * 100)}%${bkN(b.id) ? ' · ' + plural(bkN(b.id), 'destaque', 'destaques') : ''}${b.autor ? ' · ' + esc(b.autor) : ''}</i><div class="pbar"><i style="width:${Math.round((b.percentual || 0) * 100)}%"></i></div></div></div>`).join('')}` : ''}
     <div class="sec">Últimos no diário</div>
     ${CULT.entradas.slice(0, 30).map(e => `<div class="row" style="cursor:default">${posterTag(e.poster, e.tipo === 'livro' ? '📖' : e.tipo === 'temporada' ? '📺' : '🎬')}<div class="nm"><b>${esc(e.titulo)}${e.tipo === 'temporada' ? ` · T${e.temporada}` : ''}</b><i>${{ filme: 'filme', temporada: 'temporada', livro: 'livro', documentario: 'documentário' }[e.tipo] || e.tipo} · ${dayStr(e.vezes[e.vezes.length - 1])}${e.vezes.length > 1 ? ' · revisto' : ''}</i></div>${e.nota ? `<span class="sm" style="color:#c2702e;white-space:nowrap">${'★'.repeat(Math.floor(e.nota))}${e.nota % 1 ? '½' : ''}</span>` : ''}</div>`).join('') || '<div class="sm">nada no diário ainda</div>'}
     <div class="sm" style="margin-top:10px">atualizado ${CULT.atualizadoEm ? new Date(CULT.atualizadoEm).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}</div>`;
@@ -3732,10 +3795,16 @@ async function loadArt() {
 let cultLoading = false;
 async function loadCultura() {
   if (!SY.token || cultLoading) return; cultLoading = true;
-  try {
-    const r = await fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/cultura.json`, { cache: 'no-store', headers: { Authorization: 'Bearer ' + SY.token, Accept: 'application/vnd.github.raw' } });
-    if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.entradas) && JSON.stringify(j) !== JSON.stringify(CULT)) { CULT = j; try { localStorage.setItem('rede-cultura-cache', JSON.stringify(j)); } catch (e) {} if (!sheet) homeRefresh(); } }
-  } catch (e) {}
+  const get = async (file, cur, ok, key) => { // devolve o conteúdo só se mudou; falhou ou não existe: fica o que já tinha
+    try {
+      const r = await fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/${file}`, { cache: 'no-store', headers: { Authorization: 'Bearer ' + SY.token, Accept: 'application/vnd.github.raw' } });
+      if (!r.ok) return null; const j = await r.json(); if (!ok(j) || JSON.stringify(j) === JSON.stringify(cur)) return null;
+      try { localStorage.setItem(key, JSON.stringify(j)); } catch (e) {} return j;
+    } catch (e) { return null; }
+  };
+  const [c, d] = await Promise.all([get('cultura.json', CULT, j => j && Array.isArray(j.entradas), 'rede-cultura-cache'), get('destaques.json', DEST, j => j && Array.isArray(j.livros), 'rede-destaques-cache')]);
+  if (c) CULT = c; if (d) DEST = d;
+  if ((c || d) && !sheet) homeRefresh();
   cultLoading = false;
 }
 
@@ -4002,12 +4071,17 @@ function setLevel(k, v) {
 }
 function addSkillNote(k, text) { k.notes.push({ id: uid(), ts: Date.now(), text }); save(); }
 /* anotações: o mesmo caminho em todo lugar (Ficha, Diário, Revisão, Rede)
-   to = 'k:<habilidade>' | 'p:<pessoa>' | 'c:<capítulo>' | '' (solta) */
+   to = 'k:<habilidade>' | 'p:<pessoa>' | 'c:<capítulo>' | 'b:<livro>' | '' (solta) */
 const chapById = id => S.chaps.find(c => c.id === id);
 function addEntry(to, text) {
   text = (text || '').trim(); if (!text) return null;
   if (to && to.startsWith('k:')) { const [, sk] = skillById(to.slice(2)); if (!sk) return null; addSkillNote(sk, text); toast(`✎ Anotado em ${sk.name}`); return sk.notes[sk.notes.length - 1]; }
   if (to && to.startsWith('p:')) { const p = byId(to.slice(2)); if (!p || !addNote(p, text)) return null; return p.notes[p.notes.length - 1]; }
+  if (to && to.startsWith('b:')) { // livro, ou um destaque dele: 'b:<livro>|<destaque>'
+    const [bid, hl] = to.slice(2).split('|'), b = livrosAll().find(x => x.id === bid); if (!b) return null;
+    let l = S.livros.find(x => x.id === bid); if (!l) S.livros.push(l = { id: bid, titulo: b.titulo, ...(b.autor ? { autor: b.autor } : {}), notes: [] });
+    const n = { id: uid(), ts: Date.now(), text, ...(hl ? { hl } : {}) }; l.notes.push(n); save(); toast(`✎ Anotado em ${b.titulo}`); return n;
+  }
   if (to && to.startsWith('c:')) { const c = chapById(to.slice(2)); if (c) { const n = { id: uid(), ts: Date.now(), text }; c.notes.push(n); save(); toast(`✎ Anotado em ${c.name}`); return n; } }
   const n = { id: uid(), ts: Date.now(), text }; S.journal.push(n); save(); toast('✎ Anotado'); return n;
 }
@@ -4015,6 +4089,7 @@ function noteRef(id) {
   for (const a of S.areas) for (const k of a.skills) { const n = k.notes.find(x => x.id === id); if (n) return { n, own: k, key: 'notes' }; }
   for (const p of S.people) { const n = (p.notes || []).find(x => x.id === id); if (n) return { n, own: p, key: 'notes', person: p }; }
   for (const c of S.chaps) { const n = c.notes.find(x => x.id === id); if (n) return { n, own: c, key: 'notes', chap: c }; }
+  for (const b of S.livros) { const n = b.notes.find(x => x.id === id); if (n) return { n, own: b, key: 'notes', livro: b }; }
   const n = S.journal.find(x => x.id === id); return n ? { n, own: S, key: 'journal' } : null;
 }
 function editNote(id) {
@@ -4076,7 +4151,7 @@ homeEl.addEventListener('pointerup', holdEnd); homeEl.addEventListener('pointerc
 // Ctrl+Enter (ou Cmd+Enter) salva qualquer caixa de texto da ficha, do diário e do sábado
 const CTRL_SAVE = { hJTxt: 'jsave', hLong: 'savelong', hRvTxt: 'rvnotesave', hSheetTxt: 'savesheet', hPxTxt: 'pxnotesave', tT: 'tsave', tD: 'tsave' };
 homeEl.addEventListener('keydown', e => { const k = CTRL_SAVE[e.target.id]; if (!k || e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); e.stopPropagation(); const b = homeEl.querySelector(`[data-h="${k}"]`); if (b) b.click(); }, true);
-homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; if (e.target.id === 'hPxTxt') HV.pxTxt = e.target.value; });
+homeEl.addEventListener('input', e => { if (e.target.id === 'hRvTxt') HV.rvTxt = e.target.value; if (e.target.id === 'hJTxt') HV.jTxt = e.target.value; if (e.target.id === 'hPxTxt') HV.pxTxt = e.target.value; if (e.target.id === 'hBkTxt') BK.txt = e.target.value; });
 homeEl.addEventListener('change', e => { if (e.target.id === 'hJTo') HV.jTo = e.target.value; });
 homeEl.addEventListener('contextmenu', e => { if (e.target.closest('[data-rv]')) e.preventDefault(); });
 homeEl.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
@@ -4192,6 +4267,11 @@ ${fams}`, artGen(r).join(', '));
     case 'nvote': voteNote(byId(t.dataset.p), t.dataset.id, +t.dataset.v); return homeRefresh();
     case 'todo': toggleTodo(t.dataset.id); return homeRefresh();
     case 'pxnote': { const id = t.dataset.p; if (HV.pxNote !== id) { HV.pxNote = id; HV.pxTxt = ''; } else HV.pxNote = null; homeRefresh(); const ta = $('#hPxTxt'); if (ta) ta.focus({ preventScroll: true }); return; }
+    case 'bktog': { const i = livrosAll().findIndex(b => b.id === t.dataset.b), b = livrosAll()[i]; if (!b) return; BK.open[b.id] = !bkOpen(b, i); return homeRefresh(); }
+    case 'bkgo': BK.open[t.dataset.b] = true; if (HV.v !== 'diario') return go({ v: 'diario', bkGo: t.dataset.b }); homeRefresh(); return bkShow(t.dataset.b);
+    case 'bknote': { BK.note = BK.note === t.dataset.b ? null : t.dataset.b; BK.txt = ''; homeRefresh(); const ta = $('#hBkTxt'); if (ta) ta.focus({ preventScroll: true }); return; }
+    case 'bknoteclose': BK.note = null; BK.txt = ''; return homeRefresh();
+    case 'bknotesave': { const ta = $('#hBkTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } if (!addEntry('b:' + BK.note, txt)) return; BK.note = null; BK.txt = ''; return homeRefresh(); }
     case 'pxnoteclose': HV.pxNote = null; HV.pxTxt = ''; return homeRefresh();
     case 'pxnotesave': { const ta = $('#hPxTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } const nn = addEntry('p:' + t.dataset.p, txt); if (!nn) return; HV.pxNote = null; HV.pxTxt = ''; return homeRefresh(); }
     case 'gostoadd': { const p = byId(t.dataset.p); if (!p) return; const v = prompt(`Do que ${p.name} gosta? (dá pra pôr vários separados por vírgula)`); if (!v) return;
@@ -4443,6 +4523,7 @@ function bdTree() {
   T.push({ key: 'g:pessoas', title: 'Pessoas', col: '#d4537e', subs: ps.filter(p => (p.notes || []).length).map(p => ({ key: 'f:p:' + p.id, title: (p.emoji || '👤') + ' ' + p.name, cat: 'p:' + p.id, person: p, items: [...p.notes].sort(byNew).map(n => note(n, { person: p })) })) });
   for (const a of S.areas) if (a.skills.length) T.push({ key: 'g:a:' + a.id, title: a.name, col: a.color, area: a, subs: a.skills.map(k => ({ key: 'f:k:' + k.id, title: k.name, cat: 'k:' + k.id, skill: k,
     items: [...k.dos.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: true, skill: k })), ...k.donts.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: false, skill: k })), ...(S.board.tk1 ? [...(k.tricks || [])] : []).sort((a, b) => b.stars - a.stars || b.ts - a.ts).map(tr => ({ key: 'tk:' + tr.id, kind: 'tk', tr, skill: k })), ...[...k.notes].sort(byNew).map(n => note(n, { skill: k }))] })) });
+  if (livrosAll().length) { const g = T.find(g => g.key === livroKey()); if (g) { delete g.items; Object.assign(g, { widget: livrosHTML, ww: 760 }); } else T.push({ key: 'g:livros', title: 'Livros', col: LIVRO_COL, widget: livrosHTML, ww: 760 }); }
   T.push({ key: 'g:cult', title: 'Filmes, séries e livros', col: '#c2702e', widget: cultHTML, ww: 760 });
   T.forEach(g => (g.subs || []).forEach(s => { s.col = g.col; s.parent = g; }));
   return T;
@@ -4521,6 +4602,11 @@ function boardRender(force) {
   const all = []; T.forEach(g => { all.push({ f: g }); (g.subs || []).forEach(s => all.push({ f: s, sub: 1 })); });
   const items = all.flatMap(x => x.f.items || []);
   // limpa o que já não existe (anotação apagada em outro aparelho, por exemplo)
+  if (BD.mode === 'diario' && !B.lv1 && livroChap() && livrosAll().length) { // o capítulo Livros passou a ter os livros dentro: alarga uma vez, pro lado que estiver livre
+    const k = livroKey(), F = B.frames[k]; B.lv1 = 1;
+    if (F && F.w < 760) { const L = { x: F.x + F.w - 760, y: F.y, w: 760, h: 1500 }; if (!T.some(g => g.key !== k && B.frames[g.key] && bdHit(L, B.frames[g.key]))) F.x = L.x; F.w = 760; }
+    setTimeout(save, 0);
+  }
   let ch = false; const live = new Set(items.map(i => i.key)), lf = new Set(all.map(x => x.f.key));
   for (const k of Object.keys(B.pos)) if (!live.has(k)) { delete B.pos[k]; ch = true; }
   for (const k of Object.keys(B.frames)) if (!lf.has(k)) { delete B.frames[k]; ch = true; }
@@ -4851,7 +4937,7 @@ function bdNewCard(wx, wy) {
 function bdCatAt(x, y) {
   if (BD.mode === 'rpg') return { cat: '', f: null };
   const inR = r => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; let top = null, sub = null;
-  for (const g of BD.tree || []) { if (g.widget || !inR(BD.F[g.key])) continue; top = g; for (const s of g.subs || []) if (inR(BD.F[s.key])) sub = s; }
+  for (const g of BD.tree || []) { if ((g.widget && !g.cat) || !inR(BD.F[g.key])) continue; top = g; for (const s of g.subs || []) if (inR(BD.F[s.key])) sub = s; }
   if (sub) return { cat: sub.cat, f: sub };
   if (!top) return { cat: '', f: null };
   if (top.key === 'g:solto' || top.chap) return { cat: top.cat, f: top };
@@ -5255,6 +5341,9 @@ function bdCopyAll() {
   L.push('Estas são as minhas anotações pessoais (diário, pessoas e habilidades), copiadas em ' + d(Date.now()) + '.', 'Organize meus pensamentos e destaque os pontos principais de tudo. Não julgue e não dê opinião sobre o conteúdo: só organize e resuma.', '');
   const sol = [...S.journal].sort((a, b) => a.ts - b.ts); if (sol.length) L.push('## Anotações soltas', ...sol.map(line), '');
   S.chaps.filter(c => c.notes.length).forEach(c => L.push('## ' + c.name, ...[...c.notes].sort((a, b) => a.ts - b.ts).map(line), ''));
+  const bks = livrosAll().filter(b => b.hs.length || b.notes.length); if (bks.length) { L.push('## Livros (trechos que destaquei no Kindle e o que anotei)'); bks.forEach(b => { L.push('', `### ${b.titulo}${b.autor ? ` (${b.autor})` : ''}${b.lendo ? ' · lendo agora' : ''}`);
+    b.hs.forEach(h => { cnt++; L.push(`- Trecho${h.pagina ? ` (p. ${h.pagina})` : ''}: “${(h.texto || '').replace(/\n+/g, ' / ')}”${h.nota ? ` · minha nota: ${h.nota.replace(/\n+/g, ' / ')}` : ''}`); b.notes.filter(n => n.hl === h.id).forEach(n => L.push('  ' + line(n))); });
+    b.notes.filter(n => !n.hl || !b.hs.some(h => h.id === n.hl)).forEach(n => L.push(line(n))); }); L.push(''); }
   const ps = S.people.filter(p => !p.center && (p.notes || []).length);
   if (ps.length) { L.push('## Pessoas'); ps.forEach(p => { const af = afinidade(p); L.push('', `### ${p.name}${af != null ? ` (afinidade ${fmtLv(af)}/10)` : ''}${p.tags.length ? ` · curte: ${p.tags.join(', ')}` : ''}`, ...[...p.notes].sort((a, b) => a.ts - b.ts).map(line)); }); L.push(''); }
   for (const a of S.areas) {
