@@ -3577,7 +3577,7 @@ function nbTricks(k) {
 function nbProximas(ps, wide) {
   const card = p => { const td = S.todos.filter(t => t.person === p.id && !t.done), ns = [...p.notes].sort((a, b) => b.ts - a.ts);
     return `<div class="nbpx" data-pid="${p.id}"><div class="pkh"><span data-h="openp" data-id="${p.id}" title="Abrir na Rede">${p.emoji || '👤'} ${esc(p.name)}</span><span class="pklv">${fmtLv(afinidade(p))}/10</span><a class="pka ok" data-h="gostoadd" data-p="${p.id}">+ gosto</a><a class="pka nt" data-h="pxnote" data-p="${p.id}">✎ anotar</a></div>
-      ${HV.pxNote === p.id ? `<div class="rvbox nbpxbox"><textarea id="hPxTxt" placeholder="o que rolou com ${esc(p.name)}?">${esc(HV.pxTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="pxnoteclose">Cancelar</button><button class="save" data-h="pxnotesave" data-p="${p.id}">Anotar</button></div></div>` : ''}
+      ${HV.pxNote === p.id ? `<div class="rvbox nbpxbox">${ckPick('px', HV.pxCk)}<textarea id="hPxTxt" placeholder="${HV.pxCk ? CK_PH : `o que rolou com ${esc(p.name)}?`}">${esc(HV.pxTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="pxnoteclose">Cancelar</button><button class="save" data-h="pxnotesave" data-p="${p.id}">Anotar</button></div></div>` : ''}
       <div class="nbgs">${p.tags.map((t, i) => gostoChip(t, `data-h="gostoedit" data-p="${p.id}" data-i="${i}" title="Tocar pra editar"`)).join('') || '<span class="sm">o que essa pessoa curte? toque em + gosto</span>'}</div>
       ${td.map(todoHome).join('')}
       ${ns.map(n => `<div class="nbpxl"><span class="sm">${dayStr(n.ts)} ·</span> ${esc(n.text)}</div>`).join('')}</div>`; };
@@ -3618,10 +3618,10 @@ function viewDiario() {
     return `<div class="nbch" id="nbch-${i}" data-ci="${i}">${body}</div>`;
   };
   const out = back(homeLabel()) + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
-    <div class="jbox"><textarea id="hJTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(HV.jTxt || '')}</textarea>
-      <div class="jrow"><select id="hJTo">${opt('', '✎ Solto (sem categoria)')}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${livrosAll().length ? `<optgroup label="Livros">${livrosAll().map(b => opt('b:' + b.id, b.titulo)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}
+    <div class="jbox">${ckPick('j', HV.jCk)}<textarea id="hJTxt" placeholder="${HV.jCk ? CK_PH : 'o que rolou? uma ideia, algo que aprendeu, alguém…'}">${esc(HV.jTxt || '')}</textarea>
+      <div class="jrow"><select id="hJTo">${HV.jCk ? opt('', '☐ Sem pessoa') : `${opt('', '✎ Solto (sem categoria)')}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${livrosAll().length ? `<optgroup label="Livros">${livrosAll().map(b => opt('b:' + b.id, b.titulo)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}`}
         ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
-        <button class="mic" data-h="micj" title="Falar em vez de digitar">🎤</button><button class="save" data-h="jsave">Anotar</button></div></div>
+        ${HV.jCk ? '' : '<button class="mic" data-h="micj" title="Falar em vez de digitar">🎤</button>'}<button class="save" data-h="jsave">Anotar</button></div></div>
     <div class="nb${wide ? ' wide' : ''}">
       <div class="bms"><div class="bmsin">${chs.map((c, i) => `<a class="bm" data-h="nbjump" data-i="${i}" style="--bc:${c.col}">${esc(c.title)}</a>`).join('')}</div></div>
       ${toc}${chs.map(sec).join('')}
@@ -3753,14 +3753,14 @@ function sheetHTML() {
   const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   return `<div class="shade" data-h="closesheet"><div class="sheet" data-stop="1">
     <div class="serif" style="font-size:20px">Anotar</div>
-    <textarea id="hSheetTxt" placeholder="o que rolou? uma ideia, algo que aprendeu, alguém…">${esc(sheet.text || '')}</textarea>
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="sm" style="flex:1">sobre o quê? escolha e digite, ou</div><button class="mic save" data-h="micsheet" title="Falar em vez de digitar: transcreve e já anota">🎤 Ditar</button></div>
+    ${ckPick('sheet', sheet.ck)}<textarea id="hSheetTxt" placeholder="${sheet.ck ? CK_PH : 'o que rolou? uma ideia, algo que aprendeu, alguém…'}">${esc(sheet.text || '')}</textarea>
+    ${sheet.ck ? `<div class="sm">de quem é essa checklist?</div><div class="pk"><span data-pk="solto" class="${on('')}">☐ Sem pessoa</span>${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="sm" style="flex:1">sobre o quê? escolha e digite, ou</div><button class="mic save" data-h="micsheet" title="Falar em vez de digitar: transcreve e já anota">🎤 Ditar</button></div>
     <div class="pk"><span data-pk="solto" class="${on('')}">✎ Solto</span>${top.map(id => chip(all.find(x => x.k.id === id))).join('')}</div>
     ${S.chaps.length ? `<div class="sec" style="margin-top:14px">Capítulos</div><div class="pk">${S.chaps.map(c => `<span data-pk="c:${c.id}" class="${on('c:' + c.id)}"><i style="background:${c.col}"></i>${esc(c.name)}</span>`).join('')}</div>` : ''}
     ${lendo.length ? `<div class="sec" style="margin-top:14px">Lendo agora</div><div class="pk">${lendo.map(b => `<span data-pk="b:${esc(b.id)}" class="${on('b:' + b.id)}">📖 ${esc(b.titulo)}</span>`).join('')}</div>` : ''}
     <div class="sec" style="margin-top:14px">Habilidades</div>
     ${S.areas.filter(a => a.skills.length).map(a => `<div class="pk" style="margin-bottom:4px">${a.skills.filter(k => !top.includes(k.id)).map(k => chip({ a, k })).join('')}</div>`).join('')}
-    ${people.length ? `<div class="sec" style="margin-top:14px">Pessoas</div><div class="pk">${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : ''}
+    ${people.length ? `<div class="sec" style="margin-top:14px">Pessoas</div><div class="pk">${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : ''}`}
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button data-h="closesheet">Cancelar</button><button class="save" data-h="savesheet">Salvar</button></div>
   </div></div>`;
 }
@@ -4126,6 +4126,15 @@ function addEntry(to, text) {
   if (to && to.startsWith('c:')) { const c = chapById(to.slice(2)); if (c) { const n = { id: uid(), ts: Date.now(), text }; c.notes.push(n); save(); toast(`✎ Anotado em ${c.name}`); return n; } }
   const n = { id: uid(), ts: Date.now(), text }; S.journal.push(n); save(); toast('✎ Anotado'); return n;
 }
+// checklist pelo Anotar: um item por linha, na mesma lista da Rede (S.todos); 'p:<pessoa>' ou sem pessoa
+function addChecklist(to, text) {
+  const its = (text || '').split('\n').map(x => x.replace(/^\s*(?:[-*•☐]\s+|☐|\[ ?\]\s*)/, '').trim()).filter(Boolean); if (!its.length) return 0;
+  const p = to && to.startsWith('p:') && byId(to.slice(2)), now = Date.now();
+  its.forEach((text, i) => S.todos.push({ id: uid(), text, person: p ? p.id : null, done: false, ts: now - i })); // o primeiro item fica em cima
+  save(); toast(`☐ ${its.length > 1 ? its.length + ' itens' : 'Item'} na checklist${p ? ' de ' + p.name : ''}`); return its.length;
+}
+const ckPick = (w, ck) => `<div class="tkp" role="group" aria-label="Anotação ou checklist">${[['', '✎ Anotação'], ['1', '☐ Checklist']].map(([v, n]) => `<button type="button" data-h="ckmode" data-w="${w}" data-v="${v}" class="${!!v === !!ck ? 'on' : ''}" aria-pressed="${!!v === !!ck}">${n}</button>`).join('')}</div>`;
+const CK_PH = 'um item por linha: devolver o livro, chamar pro cinema…';
 function noteRef(id) {
   for (const a of S.areas) for (const k of a.skills) { const n = k.notes.find(x => x.id === id); if (n) return { n, own: k, key: 'notes' }; }
   for (const p of S.people) { const n = (p.notes || []).find(x => x.id === id); if (n) return { n, own: p, key: 'notes', person: p }; }
@@ -4162,7 +4171,7 @@ function bindHome() {
 
   const fs = $('#hFocus'); if (fs) fs.onchange = () => { HV.focus = fs.value; };
   const st = $('#hSheetTxt');
-  if (st) { st.oninput = () => { sheet.text = st.value; }; st.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); homeEl.querySelector('[data-h="savesheet"]').click(); } }; if (!sheet.focused) { sheet.focused = true; st.focus(); } }
+  if (st) { st.oninput = () => { sheet.text = st.value; }; st.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !(sheet && sheet.ck)) { e.preventDefault(); homeEl.querySelector('[data-h="savesheet"]').click(); } }; if (!sheet.focused) { sheet.focused = true; st.focus(); } }
   if (HV.v === 'diario' || (HV.v === 'area' && a && a.kind === 'cultura')) { loadArt(); if (!CULT) loadCultura(); }
 }
 let holdT = null, rep_ = null, eatClick = false;
@@ -4264,9 +4273,14 @@ ${fams}`, artGen(r).join(', '));
     case 'closesheet': if (e.target !== t) return; sheet = null; return renderHome();
     case 'micsheet': { const to = sheet ? sheet.to : ''; return dictate(r => { if (!micEntry(to, r)) return; if (!(sheet && (sheet.text || '').trim())) sheet = null; homeRefresh(); }); }
     case 'micj': { const sl = $('#hJTo'), to = sl ? sl.value : ''; return dictate(r => { const n = micEntry(to, r); if (n) { HV.jTo = ''; HV.jFocus = n.id; homeRefresh(); } }); }
+    case 'ckmode': { // troca entre anotação e checklist sem perder o texto; checklist só vai pra pessoa
+      const ck = !!t.dataset.v, w = t.dataset.w;
+      if (w === 'sheet') { sheet.ck = ck; if (ck && !sheet.to.startsWith('p:')) sheet.to = ''; } else if (w === 'j') { HV.jCk = ck; if (ck && !(HV.jTo || '').startsWith('p:')) HV.jTo = ''; } else HV.pxCk = ck;
+      homeRefresh(); const ta = $({ sheet: '#hSheetTxt', j: '#hJTxt', px: '#hPxTxt' }[w]); if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } return;
+    }
     case 'savesheet': {
-      const txt = (sheet.text || '').trim(); if (!txt) { $('#hSheetTxt').focus(); return toast('Escreva a anotação'); }
-      if (!addEntry(sheet.to, txt)) return; sheet = null; return homeRefresh();
+      const txt = (sheet.text || '').trim(); if (!txt) { $('#hSheetTxt').focus(); return toast(sheet.ck ? 'Escreva pelo menos um item' : 'Escreva a anotação'); }
+      if (!(sheet.ck ? addChecklist : addEntry)(sheet.to, txt)) return; sheet = null; return homeRefresh();
     }
     case 'long': { const b = $('#hLongBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; if (b.style.display === 'block') $('#hLong').focus(); return; }
     case 'savelong': { if (addEntry('k:' + k.id, $('#hLong').value)) { rascSet('longa:' + k.id); homeRefresh(); } return; }
@@ -4289,6 +4303,7 @@ ${fams}`, artGen(r).join(', '));
     case 'jsave': {
       const ta = $('#hJTxt'), txt = (ta ? ta.value : '').trim(), to = ($('#hJTo') || {}).value || '';
       if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); }
+      if (HV.jCk) { if (addChecklist(to, txt)) { HV.jTxt = HV.jTo = ''; HV.jCk = false; homeRefresh(); } return; }
       const nn = addEntry(to, txt); if (!nn) return;
       HV.jTxt = HV.jTo = ''; HV.jFocus = nn.id; return homeRefresh();
     }
@@ -4309,14 +4324,14 @@ ${fams}`, artGen(r).join(', '));
     case 'ndel': if (delNote(t.dataset.id)) homeRefresh(); return;
     case 'nvote': voteNote(byId(t.dataset.p), t.dataset.id, +t.dataset.v); return homeRefresh();
     case 'todo': toggleTodo(t.dataset.id); return homeRefresh();
-    case 'pxnote': { const id = t.dataset.p; if (HV.pxNote !== id) { HV.pxNote = id; HV.pxTxt = ''; } else HV.pxNote = null; homeRefresh(); const ta = $('#hPxTxt'); if (ta) ta.focus({ preventScroll: true }); return; }
+    case 'pxnote': { const id = t.dataset.p; if (HV.pxNote !== id) { HV.pxNote = id; HV.pxTxt = ''; HV.pxCk = false; } else HV.pxNote = null; homeRefresh(); const ta = $('#hPxTxt'); if (ta) ta.focus({ preventScroll: true }); return; }
     case 'bktog': { const i = livrosAll().findIndex(b => b.id === t.dataset.b), b = livrosAll()[i]; if (!b) return; BK.open[b.id] = !bkOpen(b, i); return homeRefresh(); }
     case 'bkgo': BK.open[t.dataset.b] = true; if (HV.v !== 'diario') return go({ v: 'diario', bkGo: t.dataset.b }); homeRefresh(); return bkShow(t.dataset.b);
     case 'bknote': { BK.note = BK.note === t.dataset.b ? null : t.dataset.b; BK.txt = ''; homeRefresh(); const ta = $('#hBkTxt'); if (ta) ta.focus({ preventScroll: true }); return; }
     case 'bknoteclose': BK.note = null; BK.txt = ''; return homeRefresh();
     case 'bknotesave': { const ta = $('#hBkTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } if (!addEntry('b:' + BK.note, txt)) return; BK.note = null; BK.txt = ''; return homeRefresh(); }
     case 'pxnoteclose': HV.pxNote = null; HV.pxTxt = ''; return homeRefresh();
-    case 'pxnotesave': { const ta = $('#hPxTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } const nn = addEntry('p:' + t.dataset.p, txt); if (!nn) return; HV.pxNote = null; HV.pxTxt = ''; return homeRefresh(); }
+    case 'pxnotesave': { const ta = $('#hPxTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } if (!(HV.pxCk ? addChecklist : addEntry)('p:' + t.dataset.p, txt)) return; HV.pxNote = null; HV.pxTxt = ''; return homeRefresh(); }
     case 'gostoadd': { const p = byId(t.dataset.p); if (!p) return; const v = prompt(`Do que ${p.name} gosta? (dá pra pôr vários separados por vírgula)`); if (!v) return;
       let n = 0; v.split(',').map(s => s.trim()).filter(Boolean).forEach(s => { if (!p.tags.some(x => norm(x) === norm(s))) { p.tags.push(s); n++; } }); if (n) { save(); homeRefresh(); toast(`♥ ${n > 1 ? n + ' gostos' : 'Gosto'} de ${p.name} salvo${n > 1 ? 's' : ''}`); } return; }
     case 'gostoedit': { const p = byId(t.dataset.p), i = +t.dataset.i; if (!p || p.tags[i] == null) return; const v = prompt(`Editar gosto de ${p.name} (deixe vazio pra tirar):`, p.tags[i]); if (v == null) return;
