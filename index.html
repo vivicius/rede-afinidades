@@ -3671,7 +3671,7 @@ function viewArea() {
   }
   return back(history.state && history.state.p === 'ficha' ? 'Ficha' : homeLabel()) + `<div class="h"><span class="t serif" style="cursor:default"><span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a.color};margin-right:8px;vertical-align:middle"></span>${esc(a.name)}</span><span class="lv" style="color:${a.color}">${fmtLv(lv)}</span></div>${line(lv, a.color)}` + top +
     (a.kind === 'cultura' && !a.skills.length ? '' : `<div class="sec">Habilidades</div>
-    ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i${l && Date.now() - l > 14 * 864e5 ? ' style="color:#b45309"' : ''}>${l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div>${stepper(k, a.color)}</div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
+    ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i>${l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div>${stepper(k, a.color)}</div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
     <input class="add" id="hNewSkill" placeholder="+ nova habilidade (Enter)">`) + `
     <div class="sec">Área</div>
     <div class="acts"><button data-h="renarea">Renomear</button><button data-h="colorarea">Cor</button><button class="danger" data-h="delarea">Apagar área</button></div>
@@ -4801,50 +4801,73 @@ const bdHolds = (A, b) => b.x >= A.x && b.y >= A.y && b.x + b.w <= A.x + A.w && 
 const bdFOver = f => (f.parent ? f.parent.subs : BD.tree || []).filter(o => { const a = BD.F[f.key], b = BD.F[o.key]; return o !== f && a && b && bdHit(a, b) && !(f.free && bdHolds(a, b)) && !(o.free && bdHolds(b, a)); });
 const bdCOver = k => /^(n|pit|pc|npc|tk):/.test(k) && BD.R[k] ? Object.keys(BD.R).filter(j => j !== k && /^(n|pit|pc|npc|tk):/.test(j) && bdHit(BD.R[k], BD.R[j])) : [];
 // lugar livre mais perto de onde o retângulo já está
-function bdFree(r, obs, gap) {
-  if (!obs.some(o => bdHit(r, o))) return [0, 0];
-  const xs = [r.x], ys = [r.y]; for (const o of obs) { xs.push(o.x + o.w + gap, o.x - r.w - gap); ys.push(o.y + o.h + gap, o.y - r.h - gap); }
+function bdFree(r, obs, gap, m0 = -3, m = 2) {
+  if (!obs.some(o => bdHit(r, o, m0))) return [0, 0];
+  let xs = [r.x], ys = [r.y]; for (const o of obs) { xs.push(o.x + o.w + gap, o.x - r.w - gap); ys.push(o.y + o.h + gap, o.y - r.h - gap); }
+  const cost = (v, v0) => Math.abs(v - v0) * (v < v0 ? 1.5 : 1), up = (a, v0) => [...new Set(a)].sort((p, q) => cost(p, v0) - cost(q, v0)); xs = up(xs, r.x); ys = up(ys, r.y);
   let best = [0, 0], bc = Infinity;
-  for (const x of xs) for (const y of ys) { const c = Math.abs(x - r.x) * (x < r.x ? 1.5 : 1) + Math.abs(y - r.y) * (y < r.y ? 1.5 : 1); if (c < bc && !obs.some(o => bdHit({ x, y, w: r.w, h: r.h }, o, 2))) { bc = c; best = [Math.round(x - r.x), Math.round(y - r.y)]; } }
+  for (const x of xs) { const cx = cost(x, r.x); if (cx >= bc) break; for (const y of ys) { const c = cx + cost(y, r.y); if (c >= bc) break; if (!obs.some(o => bdHit({ x, y, w: r.w, h: r.h }, o, m))) { bc = c; best = [Math.round(x - r.x), Math.round(y - r.y)]; break; } } }
   return best;
 }
-// k (cartão ou moldura) fica parado; só quem está encavalado com ele sai, e leva junto o que é dele
+// dominó: quem está em cima dos parados (seeds) anda só o necessário; se cair em cima de outro, o outro anda também, até todos caberem.
+// Cada um se acomoda uma vez só, do mais perto pro mais longe, então a fila sempre termina.
+function bdDomino(R, seeds, ids, move, gap, { skip = () => false, fixed = () => [] } = {}) {
+  const at = i => ({ ...R[i] }), R0 = Object.fromEntries([...seeds, ...ids].map(i => [i, at(i)])), done = [...seeds], left = new Set(ids.filter(i => !seeds.includes(i))), c = R0[seeds[0]], moved = [];
+  const far = i => Math.hypot(R[i].x + R[i].w / 2 - c.x - c.w / 2, R[i].y + R[i].h / 2 - c.y - c.h / 2);
+  const hits = (i, j) => !skip(i, j) && (bdHit(R[i], R[j]) || (moved.includes(j) && bdHit(R[i], R[j], gap - 1) && !bdHit(R0[i], R0[j], gap - 1)));
+  for (;;) {
+    let n = null, nd = Infinity; for (const i of left) if (done.some(j => hits(i, j))) { const d = far(i); if (d < nd) { nd = d; n = i; } }
+    if (n == null) return moved;
+    move(n, ...bdFree(R[n], [...done.filter(j => !skip(n, j)).map(j => R[j]), ...fixed(n)], gap, gap - 1, gap - 1));
+    // quem foi carregado junto (moldura dentro de moldura) também já está acomodado
+    for (const i of [...left]) if (i === n || R[i].x !== (R0[i].x) || R[i].y !== (R0[i].y)) { left.delete(i); done.push(i); moved.push(i); }
+  }
+}
+// k (cartão ou moldura) fica parado; quem está encavalado sai, leva junto o que é dele e empurra quem estiver no caminho
 function bdMakeRoom(k) {
   const B = BB(), T = BD.tree || [], cp = O => Object.fromEntries(Object.entries(O).map(([i, r]) => [i, { x: r.x, y: r.y }])), R0 = cp(BD.R), F0 = cp(BD.F); bdSnap();
   const refit = () => { for (const [i, R] of Object.entries(bdFrames().out)) { B.frames[i] = { ...R }; BD.F[i] = { ...R }; } };
-  const card = (i, dx, dy) => { const r = BD.R[i], o = i.startsWith('s:') ? B.shapes.find(s => 's:' + s.id === i) : B.pos[i]; r.x += dx; r.y += dy; if (o) { o.x = r.x; o.y = r.y; } };
-  const frame = (i, dx, dy) => { const c = bdContents(i); c.frames.forEach(f => [B.frames[f], BD.F[f]].forEach(F => { if (F) { F.x += dx; F.y += dy; } })); c.items.forEach(j => card(j, dx, dy)); c.strokes.forEach(s => { for (let n = 0; n < s.p.length; n += 2) { s.p[n] += dx; s.p[n + 1] += dy; } }); };
+  const ord = {}; let step = 0; // a vez de cada um na fila, pra animação sair em sequência
+  const card = (i, dx, dy) => { ord[i] = step; const r = BD.R[i], o = i.startsWith('s:') ? B.shapes.find(s => 's:' + s.id === i) : B.pos[i]; r.x += dx; r.y += dy; if (o) { o.x = r.x; o.y = r.y; } };
+  const frame = (i, dx, dy) => { const c = bdContents(i); c.frames.forEach(f => { ord[f] = step; }); c.frames.forEach(f => [B.frames[f], BD.F[f]].forEach(F => { if (F) { F.x += dx; F.y += dy; } })); c.items.forEach(j => card(j, dx, dy)); c.strokes.forEach(s => { for (let n = 0; n < s.p.length; n += 2) { s.p[n] += dx; s.p[n + 1] += dy; } }); };
   const cards = Object.keys(BD.R).filter(i => /^(n|pit|pc|npc|tk):/.test(i)), own = Object.fromEntries(cards.map(i => [i, bdOwn(i)])), isC = k in own;
+  const cardStep = (...a) => { step++; card(...a); }, frameStep = (...a) => { step++; frame(...a); }, looseIds = cards.filter(i => !own[i] && i !== k);
+  // solto empurra solto; desvia do resto
+  const looseFix = i => [...cards.filter(j => own[j]).map(j => BD.R[j]), ...B.shapes.map(s => BD.R['s:' + s.id]).filter(r => r && !bdHit(r, R0b[i])), ...T.map(g => [g.key, BD.F[g.key]]).filter(([g, F]) => F && !(F0b[g] && bdIn(R0b[i], F0b[g]))).map(x => x[1])];
+  const full = O => Object.fromEntries(Object.entries(O).map(([i, r]) => [i, { ...r }])), R0b = full(BD.R), F0b = full(BD.F);
   // cartão fora de qualquer bloco: desvia dos cartões, das formas e dos blocos em que ele não está
   const looseObs = i => [...cards.filter(j => j !== i).map(j => BD.R[j]), ...B.shapes.map(s => BD.R['s:' + s.id]).filter(r => r && !bdHit(r, BD.R[i])), ...T.map(g => BD.F[g.key]).filter(F => F && !bdIn(BD.R[i], F))];
-  const near = (a, i, j) => Math.hypot(i.x + i.w / 2 - a.x - a.w / 2, i.y + i.h / 2 - a.y - a.h / 2) - Math.hypot(j.x + j.w / 2 - a.x - a.w / 2, j.y + j.h / 2 - a.y - a.h / 2);
-  const fr = bdFind(isC ? own[k] : k), g = fr && (fr.parent || fr), keys = f => new Set(f ? bdFOver(f).map(o => o.key) : []);
-  const s0 = fr && fr.parent ? keys(fr) : new Set(), g0 = keys(g); let fs = !isC && s0.size > 0, fg = !isC && !fs;
+  const fr = bdFind(isC ? own[k] : k), g = fr && (fr.parent || fr), area = (f, o) => { const a = BD.F[f], b = BD.F[o]; return Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); }, keys = f => new Map(f ? bdFOver(f).map(o => [o.key, area(f.key, o.key)]) : []);
+  const s0 = fr && fr.parent ? keys(fr) : new Map(), g0 = keys(g); let fs = !isC && s0.size > 0, fg = !isC && !fs;
   if (isC) {
-    const ov = bdCOver(k), same = ov.filter(j => own[j] && own[j] === own[k]).sort((a, b) => near(BD.R[k], BD.R[a], BD.R[b])), loose = ov.filter(j => !own[j]);
+    const ov = bdCOver(k), mates = own[k] ? cards.filter(j => j !== k && own[j] === own[k]) : [];
     let me = false; ov.forEach(j => { if (!own[j] || own[j] === own[k]) return; if (!own[k]) me = true; else if (fr.parent && bdFind(own[j]).parent === fr.parent) fs = true; else fg = true; });
-    const fix = cards.filter(j => own[j] === own[k] && !same.includes(j)).map(j => BD.R[j]);
-    for (const j of same) { card(j, ...bdFree(BD.R[j], fix, BD_G)); fix.push(BD.R[j]); }
+    const same = bdDomino(BD.R, [k], mates, cardStep, BD_G), fix = [k, ...mates].map(j => BD.R[j]);
     if (same.length && !fr.parent) { // a moldura cresce junto, senão o cartão que saiu ficaria de fora dela
       const F = B.frames[fr.key], x = Math.min(F.x, ...fix.map(r => r.x - BD_P)), y = Math.min(F.y, ...fix.map(r => r.y - BD_TH)); Object.assign(F, { w: Math.max(F.x + F.w, ...fix.map(r => r.x + r.w + BD_P)) - x, h: Math.max(F.y + F.h, ...fix.map(r => r.y + r.h + BD_P)) - y, x, y });
     }
-    for (const j of loose) card(j, ...bdFree(BD.R[j], looseObs(j), BD_G));
+    bdDomino(BD.R, [k, ...same], looseIds, cardStep, BD_G, { fixed: looseFix });
     if (me) card(k, ...bdFree(BD.R[k], looseObs(k), BD_G));
     refit();
   }
   // moldura encavalada (ou que acabou de crescer pra cima da vizinha): a vizinha dá licença
   const push = (f, all, was, gap) => {
-    const who = bdFOver(f).filter(o => all || !was.has(o.key)).sort((a, b) => near(BD.F[f.key], BD.F[a.key], BD.F[b.key])); if (!who.length) return;
-    const fix = (f.parent ? f.parent.subs : T).filter(o => !who.includes(o) && BD.F[o.key]).map(o => BD.F[o.key]);
-    for (const o of who) { frame(o.key, ...bdFree(BD.F[o.key], fix, gap)); fix.push(BD.F[o.key]); } refit();
+    const same = new Set([...was].filter(([i, a]) => !all && area(f.key, i) <= a).map(x => x[0])); // já estava assim e não piorou
+    if (!bdFOver(f).some(o => !same.has(o.key))) return false;
+    const sib = Object.fromEntries((f.parent ? f.parent.subs : T).filter(o => BD.F[o.key]).map(o => [o.key, o]));
+    // capítulo livre da mesa pode abraçar outra moldura; e o que já estava encavalado sem ser o assunto fica quieto
+    const skip = (i, j) => (sib[i].free && bdHolds(F0b[i], F0b[j])) || (sib[j].free && bdHolds(F0b[j], F0b[i])) || (j === f.key && same.has(i));
+    bdDomino(BD.F, [f.key], Object.keys(sib), frameStep, gap, { skip }); refit(); return true;
   };
-  if (fr && fr.parent) push(fr, fs, s0, BD_G);
+  if (fr && fr.parent && push(fr, fs, s0, BD_G)) fg = true; // mexeu nos de dentro: o bloco grande também abre espaço em volta
   if (g) push(g, fg, g0, 60);
+  // cartão solto que ficou debaixo de um bloco que andou ou cresceu também sai
+  for (const i of looseIds) { const o = T.map(g => g.key).filter(f => BD.F[f] && F0b[f] && ord[i] == null && bdHit(BD.R[i], BD.F[f]) && !bdHit(R0b[i], F0b[f])); if (o.length) { cardStep(i, ...bdFree(BD.R[i], looseObs(i), BD_G)); } }
   save(); boardRender();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; // desliza até o lugar novo em vez de pular
-  const W = bdEl().querySelector('.bd-world'), op = { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }, go = (e, a, b) => { if (e && a && b && (a.x !== b.x || a.y !== b.y)) e.animate([{ translate: `${a.x - b.x}px ${a.y - b.y}px` }, { translate: '0px 0px' }], op); };
-  W.querySelectorAll('.bd-it[data-k]').forEach(e => go(e, R0[e.dataset.k], BD.R[e.dataset.k])); W.querySelectorAll('.bd-fr').forEach(e => go(e, F0[e.dataset.f], BD.F[e.dataset.f]));
-  W.querySelectorAll('.bd-svg').forEach(e => e.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], op));
+  const W = bdEl().querySelector('.bd-world'), op = { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }, gap = Math.min(60, 420 / (step || 1)), go = (e, a, b, i) => { if (e && a && b && (a.x !== b.x || a.y !== b.y)) e.animate([{ translate: `${a.x - b.x}px ${a.y - b.y}px` }, { translate: '0px 0px' }], { ...op, delay: Math.max(0, (ord[i] || 1) - 1) * gap, fill: 'backwards' }); };
+  W.querySelectorAll('.bd-it[data-k]').forEach(e => go(e, R0[e.dataset.k], BD.R[e.dataset.k], e.dataset.k)); W.querySelectorAll('.bd-fr').forEach(e => go(e, F0[e.dataset.f], BD.F[e.dataset.f], e.dataset.f));
+  W.querySelectorAll('.bd-svg').forEach(e => e.animate([{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], { ...op, duration: 420 + step * gap }));
 }
 // ---------- capítulos criados por você ----------
 const CH_COLS = ['#3a7bd5', '#2e9b5e', '#8b5cc7', '#e08a2c', '#d64545', '#1f9aa5', '#b5893a', '#e0457b'];
