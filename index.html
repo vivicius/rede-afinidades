@@ -628,6 +628,8 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .shade{position:fixed;inset:0;z-index:8;background:rgba(43,39,34,.35);display:flex;align-items:flex-end;justify-content:center}
 #home .sheet{background:var(--pp);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px 22px;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
 #home .sheet textarea{min-height:90px;margin:8px 0 6px}
+#home .shsend{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -18px 4px;padding:6px 18px;background:var(--pp)}
+#home .shsend .sm{flex:1}
 #home .pk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #home .pk span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--ln);border-radius:20px;font-size:13px;cursor:pointer;background:var(--card)}
 #home .pk span i{width:8px;height:8px;border-radius:50%}
@@ -3744,6 +3746,8 @@ function viewReview() {
 }
 
 /* ---------- anotar (botão fixo) ---------- */
+// microfone e Enviar logo abaixo do texto; a linha gruda no topo ao rolar a lista de destinos
+const shSend = (lab, mic) => `<div class="shsend"><div class="sm">${lab}</div>${mic ? '<button class="mic" data-h="micsheet" title="Falar em vez de digitar: transcreve e já anota" aria-label="Ditar">🎤</button>' : ''}<button class="save" data-h="savesheet">Enviar</button></div>`;
 function sheetHTML() {
   const all = S.areas.flatMap(a => a.skills.map(k => ({ a, k })));
   const fk = S.review.focus, recent = [...all].filter(x => x.k.notes.length).sort((x, y) => lastNote(y.k) - lastNote(x.k)).slice(0, 4).map(x => x.k.id);
@@ -3754,14 +3758,14 @@ function sheetHTML() {
   return `<div class="shade" data-h="closesheet"><div class="sheet" data-stop="1">
     <div class="serif" style="font-size:20px">Anotar</div>
     ${ckPick('sheet', sheet.ck)}<textarea id="hSheetTxt" placeholder="${sheet.ck ? CK_PH : 'o que rolou? uma ideia, algo que aprendeu, alguém…'}">${esc(sheet.text || '')}</textarea>
-    ${sheet.ck ? `<div class="sm">de quem é essa checklist?</div><div class="pk"><span data-pk="solto" class="${on('')}">☐ Sem pessoa</span>${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div class="sm" style="flex:1">sobre o quê? escolha e digite, ou</div><button class="mic save" data-h="micsheet" title="Falar em vez de digitar: transcreve e já anota">🎤 Ditar</button></div>
+    ${sheet.ck ? `${shSend('de quem é essa checklist?')}<div class="pk"><span data-pk="solto" class="${on('')}">☐ Sem pessoa</span>${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : `${shSend('sobre o quê?', true)}
     <div class="pk"><span data-pk="solto" class="${on('')}">✎ Solto</span>${top.map(id => chip(all.find(x => x.k.id === id))).join('')}</div>
     ${S.chaps.length ? `<div class="sec" style="margin-top:14px">Capítulos</div><div class="pk">${S.chaps.map(c => `<span data-pk="c:${c.id}" class="${on('c:' + c.id)}"><i style="background:${c.col}"></i>${esc(c.name)}</span>`).join('')}</div>` : ''}
     ${lendo.length ? `<div class="sec" style="margin-top:14px">Lendo agora</div><div class="pk">${lendo.map(b => `<span data-pk="b:${esc(b.id)}" class="${on('b:' + b.id)}">📖 ${esc(b.titulo)}</span>`).join('')}</div>` : ''}
     <div class="sec" style="margin-top:14px">Habilidades</div>
     ${S.areas.filter(a => a.skills.length).map(a => `<div class="pk" style="margin-bottom:4px">${a.skills.filter(k => !top.includes(k.id)).map(k => chip({ a, k })).join('')}</div>`).join('')}
     ${people.length ? `<div class="sec" style="margin-top:14px">Pessoas</div><div class="pk">${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : ''}`}
-    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button data-h="closesheet">Cancelar</button><button class="save" data-h="savesheet">Salvar</button></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button data-h="closesheet">Cancelar</button></div>
   </div></div>`;
 }
 
@@ -4171,7 +4175,7 @@ function bindHome() {
 
   const fs = $('#hFocus'); if (fs) fs.onchange = () => { HV.focus = fs.value; };
   const st = $('#hSheetTxt');
-  if (st) { st.oninput = () => { sheet.text = st.value; }; st.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !(sheet && sheet.ck)) { e.preventDefault(); homeEl.querySelector('[data-h="savesheet"]').click(); } }; if (!sheet.focused) { sheet.focused = true; st.focus(); } }
+  if (st) { st.oninput = () => { sheet.text = st.value; }; if (!sheet.focused) { sheet.focused = true; st.focus(); } }
   if (HV.v === 'diario' || (HV.v === 'area' && a && a.kind === 'cultura')) { loadArt(); if (!CULT) loadCultura(); }
 }
 let holdT = null, rep_ = null, eatClick = false;
