@@ -3606,7 +3606,7 @@ function nbTricks(k) {
 function nbProximas(ps, wide) {
   const card = p => { const td = S.todos.filter(t => t.person === p.id && !t.done), ns = [...p.notes].sort((a, b) => b.ts - a.ts);
     return `<div class="nbpx" data-pid="${p.id}"><div class="pkh"><span data-h="openp" data-id="${p.id}" title="Abrir na Rede">${p.emoji || '👤'} ${esc(p.name)}</span><span class="pklv">${fmtLv(afinidade(p))}/10</span><a class="pka ok" data-h="gostoadd" data-p="${p.id}">+ gosto</a><a class="pka nt" data-h="pxnote" data-p="${p.id}">✎ anotar</a></div>
-      ${HV.pxNote === p.id ? `<div class="rvbox nbpxbox">${ckPick('px', HV.pxCk)}<textarea id="hPxTxt" placeholder="${HV.pxCk ? CK_PH : `o que rolou com ${esc(p.name)}?`}">${esc(HV.pxTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="pxnoteclose">Cancelar</button><button class="save" data-h="pxnotesave" data-p="${p.id}">Anotar</button></div></div>` : ''}
+      ${HV.pxNote === p.id ? `<div class="rvbox nbpxbox">${ckPick('px', HV.pxCk)}<textarea id="hPxTxt" placeholder="${ckPh(HV.pxCk, `o que rolou com ${esc(p.name)}?`)}">${esc(HV.pxTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="pxnoteclose">Cancelar</button><button class="save" data-h="pxnotesave" data-p="${p.id}">Anotar</button></div></div>` : ''}
       <div class="nbgs">${p.tags.map((t, i) => gostoChip(t, `data-h="gostoedit" data-p="${p.id}" data-i="${i}" title="Tocar pra editar"`)).join('') || '<span class="sm">o que essa pessoa curte? toque em + gosto</span>'}</div>
       <div class="nbgs">${p.gifts.map((t, i) => giftChip(t, `data-h="giftedit" data-p="${p.id}" data-i="${i}" title="Tocar pra editar"`)).join('')}<span class="gchip gift giftnew" data-h="giftadd" data-p="${p.id}">+ 🎁 presente</span></div>
       ${td.map(todoHome).join('')}
@@ -3648,8 +3648,8 @@ function viewDiario() {
     return `<div class="nbch" id="nbch-${i}" data-ci="${i}">${body}</div>`;
   };
   const out = back(homeLabel()) + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
-    <div class="jbox">${ckPick('j', HV.jCk)}<textarea id="hJTxt" placeholder="${HV.jCk ? CK_PH : 'o que rolou? uma ideia, algo que aprendeu, alguém…'}">${esc(HV.jTxt || '')}</textarea>
-      <div class="jrow"><select id="hJTo">${HV.jCk ? opt('', '☐ Sem pessoa') : `${opt('', '✎ Solto (sem categoria)')}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${livrosAll().length ? `<optgroup label="Livros">${livrosAll().map(b => opt('b:' + b.id, b.titulo)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}`}
+    <div class="jbox">${ckPick('j', HV.jCk)}<textarea id="hJTxt" placeholder="${ckPh(HV.jCk, 'o que rolou? uma ideia, algo que aprendeu, alguém…')}">${esc(HV.jTxt || '')}</textarea>
+      <div class="jrow"><select id="hJTo">${HV.jCk ? opt('', HV.jCk === 'g' ? '🎁 Pra quem?' : '☐ Sem pessoa') : `${opt('', '✎ Solto (sem categoria)')}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${livrosAll().length ? `<optgroup label="Livros">${livrosAll().map(b => opt('b:' + b.id, b.titulo)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}`}
         ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
         ${HV.jCk ? '' : '<button class="mic" data-h="micj" title="Falar em vez de digitar">🎤</button>'}<button class="save" data-h="jsave">Anotar</button></div></div>
     <div class="nb${wide ? ' wide' : ''}">
@@ -3785,8 +3785,8 @@ function sheetHTML() {
   const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   return `<div class="shade" data-h="closesheet"><div class="sheet" data-stop="1">
     <div class="serif" style="font-size:20px">Anotar</div>
-    ${ckPick('sheet', sheet.ck)}<textarea id="hSheetTxt" placeholder="${sheet.ck ? CK_PH : 'o que rolou? uma ideia, algo que aprendeu, alguém…'}">${esc(sheet.text || '')}</textarea>
-    ${sheet.ck ? `${shSend('de quem é essa checklist?')}<div class="pk"><span data-pk="solto" class="${on('')}">☐ Sem pessoa</span>${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : `${shSend('sobre o quê?', true)}
+    ${ckPick('sheet', sheet.ck)}<textarea id="hSheetTxt" placeholder="${ckPh(sheet.ck, 'o que rolou? uma ideia, algo que aprendeu, alguém…')}">${esc(sheet.text || '')}</textarea>
+    ${sheet.ck ? `${shSend(sheet.ck === 'g' ? 'pra quem é o presente?' : 'de quem é essa checklist?')}<div class="pk">${sheet.ck === 'g' ? '' : `<span data-pk="solto" class="${on('')}">☐ Sem pessoa</span>`}${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : `${shSend('sobre o quê?', true)}
     <div class="pk"><span data-pk="solto" class="${on('')}">✎ Solto</span>${top.map(id => chip(all.find(x => x.k.id === id))).join('')}</div>
     ${S.chaps.length ? `<div class="sec" style="margin-top:14px">Capítulos</div><div class="pk">${S.chaps.map(c => `<span data-pk="c:${c.id}" class="${on('c:' + c.id)}"><i style="background:${c.col}"></i>${esc(c.name)}</span>`).join('')}</div>` : ''}
     ${lendo.length ? `<div class="sec" style="margin-top:14px">Lendo agora</div><div class="pk">${lendo.map(b => `<span data-pk="b:${esc(b.id)}" class="${on('b:' + b.id)}">📖 ${esc(b.titulo)}</span>`).join('')}</div>` : ''}
@@ -4165,8 +4165,19 @@ function addChecklist(to, text) {
   its.forEach((text, i) => S.todos.push({ id: uid(), text, person: p ? p.id : null, done: false, ts: now - i })); // o primeiro item fica em cima
   save(); toast(`☐ ${its.length > 1 ? its.length + ' itens' : 'Item'} na checklist${p ? ' de ' + p.name : ''}`); return its.length;
 }
-const ckPick = (w, ck) => `<div class="tkp" role="group" aria-label="Anotação ou checklist">${[['', '✎ Anotação'], ['1', '☐ Checklist']].map(([v, n]) => `<button type="button" data-h="ckmode" data-w="${w}" data-v="${v}" class="${!!v === !!ck ? 'on' : ''}" aria-pressed="${!!v === !!ck}">${n}</button>`).join('')}</div>`;
-const CK_PH = 'um item por linha: devolver o livro, chamar pro cinema…';
+// presentes pelo Anotar: uma ideia por linha, sempre pra uma pessoa (p.gifts)
+function addGifts(to, text) {
+  const p = to && to.startsWith('p:') && byId(to.slice(2)); if (!p) { toast('🎁 Escolha pra quem é o presente'); return 0; }
+  const its = (text || '').split('\n').map(x => x.replace(/^\s*[-*•]\s+/, '').trim()).filter(Boolean); let n = 0;
+  its.forEach(v => { if (!p.gifts.some(x => norm(x) === norm(v))) { p.gifts.push(v); n++; } });
+  if (!n) { toast('🎁 Essa ideia já está na lista'); return 0; }
+  save(); toast(`🎁 ${n > 1 ? n + ' presentes' : 'Presente'} pra ${p.name} anotado${n > 1 ? 's' : ''}`); return n;
+}
+// tipo escolhido no Anotar: '' anotação, '1' checklist, 'g' presente
+const ckAdd = ck => ck === 'g' ? addGifts : ck ? addChecklist : addEntry;
+const ckPick = (w, ck) => `<div class="tkp" role="group" aria-label="Anotação, checklist ou presente">${[['', '✎ Anotação'], ['1', '☐ Checklist'], ['g', '🎁 Presente']].map(([v, n]) => `<button type="button" data-h="ckmode" data-w="${w}" data-v="${v}" class="${v === (ck || '') ? 'on' : ''}" aria-pressed="${v === (ck || '')}">${n}</button>`).join('')}</div>`;
+const CK_PH = 'um item por linha: devolver o livro, chamar pro cinema…', GIFT_PH = 'uma ideia por linha: caneca do Totoro, um livro…';
+const ckPh = (ck, normal) => ck === 'g' ? GIFT_PH : ck ? CK_PH : normal;
 function noteRef(id) {
   for (const a of S.areas) for (const k of a.skills) { const n = k.notes.find(x => x.id === id); if (n) return { n, own: k, key: 'notes' }; }
   for (const p of S.people) { const n = (p.notes || []).find(x => x.id === id); if (n) return { n, own: p, key: 'notes', person: p }; }
@@ -4305,14 +4316,14 @@ ${fams}`, artGen(r).join(', '));
     case 'closesheet': if (e.target !== t) return; sheet = null; return renderHome();
     case 'micsheet': { const to = sheet ? sheet.to : ''; return dictate(r => { if (!micEntry(to, r)) return; if (!(sheet && (sheet.text || '').trim())) sheet = null; homeRefresh(); }); }
     case 'micj': { const sl = $('#hJTo'), to = sl ? sl.value : ''; return dictate(r => { const n = micEntry(to, r); if (n) { HV.jTo = ''; HV.jFocus = n.id; homeRefresh(); } }); }
-    case 'ckmode': { // troca entre anotação e checklist sem perder o texto; checklist só vai pra pessoa
-      const ck = !!t.dataset.v, w = t.dataset.w;
+    case 'ckmode': { // troca o tipo sem perder o texto; checklist e presente só vão pra pessoa
+      const ck = t.dataset.v, w = t.dataset.w;
       if (w === 'sheet') { sheet.ck = ck; if (ck && !sheet.to.startsWith('p:')) sheet.to = ''; } else if (w === 'j') { HV.jCk = ck; if (ck && !(HV.jTo || '').startsWith('p:')) HV.jTo = ''; } else HV.pxCk = ck;
       homeRefresh(); const ta = $({ sheet: '#hSheetTxt', j: '#hJTxt', px: '#hPxTxt' }[w]); if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } return;
     }
     case 'savesheet': {
-      const txt = (sheet.text || '').trim(); if (!txt) { $('#hSheetTxt').focus(); return toast(sheet.ck ? 'Escreva pelo menos um item' : 'Escreva a anotação'); }
-      if (!(sheet.ck ? addChecklist : addEntry)(sheet.to, txt)) return; sheet = null; return homeRefresh();
+      const txt = (sheet.text || '').trim(); if (!txt) { $('#hSheetTxt').focus(); return toast(sheet.ck === 'g' ? 'Escreva a ideia de presente' : sheet.ck ? 'Escreva pelo menos um item' : 'Escreva a anotação'); }
+      if (!ckAdd(sheet.ck)(sheet.to, txt)) return; sheet = null; return homeRefresh();
     }
     case 'long': { const b = $('#hLongBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; if (b.style.display === 'block') $('#hLong').focus(); return; }
     case 'savelong': { if (addEntry('k:' + k.id, $('#hLong').value)) { rascSet('longa:' + k.id); homeRefresh(); } return; }
@@ -4335,7 +4346,7 @@ ${fams}`, artGen(r).join(', '));
     case 'jsave': {
       const ta = $('#hJTxt'), txt = (ta ? ta.value : '').trim(), to = ($('#hJTo') || {}).value || '';
       if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); }
-      if (HV.jCk) { if (addChecklist(to, txt)) { HV.jTxt = HV.jTo = ''; HV.jCk = false; homeRefresh(); } return; }
+      if (HV.jCk) { if (ckAdd(HV.jCk)(to, txt)) { HV.jTxt = HV.jTo = ''; HV.jCk = false; homeRefresh(); } return; }
       const nn = addEntry(to, txt); if (!nn) return;
       HV.jTxt = HV.jTo = ''; HV.jFocus = nn.id; return homeRefresh();
     }
@@ -4363,7 +4374,7 @@ ${fams}`, artGen(r).join(', '));
     case 'bknoteclose': BK.note = null; BK.txt = ''; return homeRefresh();
     case 'bknotesave': { const ta = $('#hBkTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } if (!addEntry('b:' + BK.note, txt)) return; BK.note = null; BK.txt = ''; return homeRefresh(); }
     case 'pxnoteclose': HV.pxNote = null; HV.pxTxt = ''; return homeRefresh();
-    case 'pxnotesave': { const ta = $('#hPxTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } if (!(HV.pxCk ? addChecklist : addEntry)('p:' + t.dataset.p, txt)) return; HV.pxNote = null; HV.pxTxt = ''; return homeRefresh(); }
+    case 'pxnotesave': { const ta = $('#hPxTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } if (!ckAdd(HV.pxCk)('p:' + t.dataset.p, txt)) return; HV.pxNote = null; HV.pxTxt = ''; return homeRefresh(); }
     case 'gostoadd': { const p = byId(t.dataset.p); if (!p) return; const v = prompt(`Do que ${p.name} gosta? (dá pra pôr vários separados por vírgula)`); if (!v) return;
       let n = 0; v.split(',').map(s => s.trim()).filter(Boolean).forEach(s => { if (!p.tags.some(x => norm(x) === norm(s))) { p.tags.push(s); n++; } }); if (n) { save(); homeRefresh(); toast(`♥ ${n > 1 ? n + ' gostos' : 'Gosto'} de ${p.name} salvo${n > 1 ? 's' : ''}`); } return; }
     case 'giftadd': { const p = byId(t.dataset.p); if (p && askGift(p)) homeRefresh(); return; }
