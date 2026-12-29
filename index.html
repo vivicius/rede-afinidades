@@ -90,7 +90,8 @@ details.more[open]>summary{margin-bottom:8px}
 .chip:hover{transform:translateY(-1px);background:rgba(var(--ac),.4)}
 .chip b{font-weight:400;opacity:.55;padding:0 5px;border-radius:99px}
 .chip b:hover{opacity:1;background:rgba(var(--fg),.15)}
-#tagin{width:100%}
+#tagin,#giftin{width:100%}
+.gchip.gift{--h:38;max-width:100%;box-sizing:border-box}.gchip.gift>span{min-width:0;overflow-wrap:anywhere}
 .lk{background:rgba(var(--fg),.035);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;transition:border-color .15s,background .15s}
 .lk:hover{border-color:var(--line2);background:rgba(var(--fg),.05)}
 .lk.me{border-color:rgba(var(--ac),.55);background:linear-gradient(135deg,rgba(var(--ac),.24),rgba(var(--fg),.03));box-shadow:0 0 18px rgba(var(--ac),.18)}
@@ -563,6 +564,7 @@ body.gnav #top h1,body.gnav #bSync,body.gnav #bTheme{display:none}
 #home .nbpx{margin:0 0 32px}#home .nbpx .pkh [data-h="openp"]{cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #home .pka.nt{background:var(--ink);color:var(--pp);margin-left:0}#home .nbpxbox{margin:0 0 8px}#home .nbpxbox textarea{width:100%;min-height:64px;box-sizing:border-box}
 #home .nbgs{line-height:32px}#home .nbgs>.sm{display:inline-block;line-height:32px;vertical-align:top}#home .nbgs .gchip{padding:0 10px 0 8px;margin:4px 6px 4px 0;height:24px;box-sizing:border-box;font-size:13.5px;line-height:20px;vertical-align:top;font-family:system-ui,sans-serif;font-weight:400}
+#home .nbgs .gchip.gift{height:auto;min-height:24px}#home .nbgs .gchip.giftnew{background:none;border-style:dashed;padding:0 10px}
 #home .nbpxl{line-height:1.5;padding:6px 0;font-size:15px;color:var(--ink);white-space:pre-wrap;word-wrap:break-word}
 #home .nbpxl+.nbpxl{border-top:1px dashed var(--ln)}
 #home .nbpxg{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:start}#home .nbpxg>div{min-width:0}
@@ -963,11 +965,11 @@ const avatar = (p, cls = '') => `<span class="av ${cls}${p.emoji ? ' emo' : ''}"
 function mkLink(a, b, w) { return { id: uid(), a, b, directed: false, w, wab: w, wba: w }; }
 function seed() {
   const names = ["Aurora","Baltazar","Celeste","Dionísio","Elvira","Florêncio","Genoveva","Hermínio","Iolanda","Jacinto","Leocádia","Melquior","Norberto","Ofélia","Policarpo","Quitéria","Rosaura","Serafim","Teodora","Ubaldo","Violeta"];
-  const people = [{ id: CENTER, name: 'Vini', tags: [], notes: [], center: true, x: 0, y: 0 }];
+  const people = [{ id: CENTER, name: 'Vini', tags: [], gifts: [], notes: [], center: true, x: 0, y: 0 }];
   const links = [], by = {};
   names.forEach((n, i) => {
     const a = i / names.length * Math.PI * 2;
-    const p = { id: uid(), name: n, tags: [], notes: [], x: Math.cos(a) * 240, y: Math.sin(a) * 240 };
+    const p = { id: uid(), name: n, tags: [], gifts: [], notes: [], x: Math.cos(a) * 240, y: Math.sin(a) * 240 };
     people.push(p); by[n] = p; links.push(mkLink(CENTER, p.id, N));
   });
   links.push(mkLink(by['Dionísio'].id, by['Celeste'].id, 6));
@@ -1010,7 +1012,7 @@ function fixup() {
     S.v = 2;
   }
   S.people.forEach(p => {
-    p.tags = p.tags || []; p.notes = p.notes || []; p.notes.forEach(nid);
+    p.tags = p.tags || []; p.gifts = p.gifts || []; p.notes = p.notes || []; p.notes.forEach(nid);
     if (!isFinite(p.x)) { p.x = (Math.random() - .5) * 300; p.y = (Math.random() - .5) * 300; }
     p.vx = 0; p.vy = 0; p._v = 1; p._s = 1;
   });
@@ -1112,7 +1114,7 @@ function addLink(a, b) {
 function addPerson(x, y) {
   const n = (prompt('Nome da pessoa:') || '').trim(); if (!n) return;
   const c = byId(CENTER) || { x: 0, y: 0 }, a = Math.random() * Math.PI * 2;
-  const p = { id: uid(), name: n, tags: [], notes: [], x: x ?? c.x + Math.cos(a) * 260, y: y ?? c.y + Math.sin(a) * 260, vx: 0, vy: 0, _v: 1, _s: 2 };
+  const p = { id: uid(), name: n, tags: [], gifts: [], notes: [], x: x ?? c.x + Math.cos(a) * 260, y: y ?? c.y + Math.sin(a) * 260, vx: 0, vy: 0, _v: 1, _s: 2 };
   S.people.push(p);
   if (byId(CENTER)) addLink(CENTER, p.id);
   select('p', p.id); reheat(1); save();
@@ -1824,7 +1826,7 @@ function draw(t) {
   if (focus) { nb = new Set([focus]); linksOf(focus).forEach(l => { nb.add(l.a); nb.add(l.b); }); }
   else if (selL) { const l = S.links.find(x => x.id === selL); if (l) nb = new Set([l.a, l.b]); }
   const q = norm($('#search').value.trim());
-  const match = q ? new Set(S.people.filter(p => norm(p.name).includes(q) || p.tags.some(tg => norm(tg).includes(q)) || groupsOf(p.id).some(g => norm(g.name).includes(q))).map(p => p.id)) : null;
+  const match = q ? new Set(S.people.filter(p => norm(p.name).includes(q) || p.tags.concat(p.gifts).some(tg => norm(tg).includes(q)) || groupsOf(p.id).some(g => norm(g.name).includes(q))).map(p => p.id)) : null;
   drawAuras(t, m);
 
   // animação de visibilidade / tamanho
@@ -2070,6 +2072,7 @@ function showTip(e) {
     html = `<div class="tt-h">${avatar(p)}<div><b>${esc(p.name)}</b><div class="tt-s">${p.center ? (DEG[p.id] || 0) + ' ligações' : relWithVini(p)}</div></div></div>`
       + (groupsOf(p.id).length ? `<div class="tt-s" style="margin-top:5px">${groupsOf(p.id).map(g => `<b style="color:${gcol(g, 76)}">● ${esc(g.name)}</b>`).join(' &nbsp;')}</div>` : '')
       + (p.tags.length ? `<div class="tt-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '')
+      + (p.gifts.length ? `<div class="tt-n">🎁 ${p.gifts.map(esc).join(' · ')}</div>` : '')
       + (last ? `<div class="tt-n">📝 ${p.notes.length} · “${esc(last.text.slice(0, 80))}”</div>` : '');
   } else if (hoverEdge) {
     const l = hoverEdge, A = esc(nameOf(l.a)), B = esc(nameOf(l.b));
@@ -2281,6 +2284,20 @@ const GOSTO_IC = [[/m[uú]sic|jazz|rock|samba|rap|mpb|funk|pagode|sertanej|indie
 const gostoHue = t => { let x = 0; for (const c of norm(t)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x % 360; };
 const gostoIc = t => { const s = norm(t); const m = GOSTO_IC.find(([re]) => re.test(s)); return m ? m[1] : ''; };
 const gostoChip = (t, attrs, rm) => `<span class="gchip" style="--h:${gostoHue(t)}" ${attrs || ''}>${gostoIc(t) ? `<i>${gostoIc(t)}</i>` : '<u></u>'}${esc(t)}${rm || ''}</span>`;
+// presentes: ideias do que dar pra cada pessoa (lista de textos em p.gifts, igual aos gostos, mas sem separar por vírgula)
+const giftChip = (t, attrs, rm) => `<span class="gchip gift" ${attrs || ''}><i>🎁</i><span>${esc(t)}</span>${rm || ''}</span>`;
+function addGift(p, v) {
+  v = (v || '').trim(); if (!p || !v) return false;
+  if (p.gifts.some(x => norm(x) === norm(v))) { toast('🎁 Essa ideia já está na lista'); return false; }
+  p.gifts.push(v); save(); toast(`🎁 Presente pra ${p.name} anotado`); return true;
+}
+const askGift = p => addGift(p, prompt(`Ideia de presente pra ${p.name}:`));
+function editGift(p, i) {
+  if (!p || p.gifts[i] == null) return false;
+  const v = prompt(`Editar presente de ${p.name} (deixe vazio pra tirar):`, p.gifts[i]); if (v == null) return false;
+  if (v.trim()) p.gifts[i] = v.trim(); else p.gifts.splice(i, 1);
+  save(); return true;
+}
 // afinidade com o Vini (média dos dois lados quando cada um sente de um jeito)
 const afinidade = p => { const l = linkBetween(CENTER, p.id); return l ? linkVal(l) : null; };
 let openSec = new Set();
@@ -2396,6 +2413,10 @@ function renderPanel0() {
       ${p.center ? '' : `<section class="ps"><h3>♥ Gostos <span class="n">${p.tags.length}</span></h3>
         <div class="gostos">${p.tags.map((t, i) => gostoChip(t, `data-act="tagsearch" data-t="${esc(t)}" title="Destacar quem curte isso também"`, `<b data-act="tagrm" data-i="${i}" title="Tirar">×</b>`)).join('') || '<span class="sub">nada ainda — o que essa pessoa curte?</span>'}</div>
         <input id="tagin" list="alltags" placeholder="+ gosto (Enter) · ex: jazz, tarot, brechós">
+      </section>
+      <section class="ps"><h3>🎁 Presentes <span class="n">${p.gifts.length}</span></h3>
+        <div class="gostos">${p.gifts.map((t, i) => giftChip(t, `data-act="giftedit" data-i="${i}" title="Tocar pra editar"`, `<b data-act="giftrm" data-i="${i}" title="Tirar">×</b>`)).join('') || '<span class="sub">nada ainda — o que essa pessoa gostaria de ganhar?</span>'}</div>
+        <input id="giftin" placeholder="+ presente (Enter) · ex: caneca do Totoro">
       </section>`}
       ${!p.center && S.todos.some(t => t.person === p.id && !t.done) ? `<section class="ps"><h3>☐ Checklist <span class="n">${S.todos.filter(t => t.person === p.id && !t.done).length}</span></h3>
         ${todoList(S.todos.filter(t => t.person === p.id), false)}
@@ -2462,6 +2483,8 @@ function renderPanel0() {
   }
   const pn = $('#pname');
   if (pn) pn.onchange = () => { const p = byId(sel.id), v = pn.value.trim(); if (p && v) { p.name = v; save(); renderPanel(); } };
+  const gi = $('#giftin');
+  if (gi) gi.onkeydown = e => { if (e.key !== 'Enter') return; addGift(byId(sel.id), gi.value); renderPanel(); $('#giftin').focus(); };
   const ti = $('#tagin');
   if (ti) ti.onkeydown = e => {
     if (e.key !== 'Enter') return;
@@ -2521,6 +2544,7 @@ function renderMenu() {
     if (lv) h += `<div class="ms">${lv.directed ? linkBody(lv, CENTER) : scaleHTML(lv, 'w', 'Vínculo com o Vini')}</div>`;
     h += `<div class="ms" style="padding-bottom:2px"><input id="mnote" placeholder="📝 Anotação rápida… (Enter)"></div>
       <button class="mb" data-act="m-open">📇 Abrir ficha</button>
+      ${p.center ? '' : `<button class="mb" data-act="m-gift">🎁 Anotar presente…</button>`}
       <button class="mb" data-act="m-look">🎨 Cor e emoji…</button>
       <button class="mb" data-act="m-link">🔗 Ligar com alguém…</button>
       <button class="mb" data-act="m-focus">🎯 Centralizar</button>
@@ -2649,6 +2673,9 @@ function onAct(e) {
     case 'noterm': if (delNote(el.dataset.n)) renderPanel(); break;
     case 'noteed': if (editNote(el.dataset.n)) renderPanel(); break;
     case 'tagrm': e.stopPropagation(); p.tags.splice(+el.dataset.i, 1); save(); renderPanel(); break;
+    case 'giftrm': e.stopPropagation(); p.gifts.splice(+el.dataset.i, 1); save(); renderPanel(); break;
+    case 'giftedit': if (editGift(p, +el.dataset.i)) renderPanel(); break;
+    case 'm-gift': closeMenu(); if (askGift(p)) renderPanel(); break;
     case 'tagsearch': $('#search').value = el.dataset.t; toast(`Destacando quem tem “${el.dataset.t}”`); break;
     case 'delp': deletePerson(p); break;
     case 'm-open': closeMenu(); select('p', p.id); break;
@@ -2749,7 +2776,7 @@ $('#search').addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.target.value = ''; e.target.blur(); }
   if (e.key !== 'Enter') return;
   const q = norm(e.target.value.trim()); if (!q) return;
-  const p = S.people.find(p => norm(p.name).includes(q)) || S.people.find(p => p.tags.some(t => norm(t).includes(q)));
+  const p = S.people.find(p => norm(p.name).includes(q)) || S.people.find(p => p.tags.concat(p.gifts).some(t => norm(t).includes(q)));
   if (p) select('p', p.id, true);
 });
 addEventListener('keydown', e => {
@@ -3581,11 +3608,12 @@ function nbProximas(ps, wide) {
     return `<div class="nbpx" data-pid="${p.id}"><div class="pkh"><span data-h="openp" data-id="${p.id}" title="Abrir na Rede">${p.emoji || '👤'} ${esc(p.name)}</span><span class="pklv">${fmtLv(afinidade(p))}/10</span><a class="pka ok" data-h="gostoadd" data-p="${p.id}">+ gosto</a><a class="pka nt" data-h="pxnote" data-p="${p.id}">✎ anotar</a></div>
       ${HV.pxNote === p.id ? `<div class="rvbox nbpxbox">${ckPick('px', HV.pxCk)}<textarea id="hPxTxt" placeholder="${HV.pxCk ? CK_PH : `o que rolou com ${esc(p.name)}?`}">${esc(HV.pxTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="pxnoteclose">Cancelar</button><button class="save" data-h="pxnotesave" data-p="${p.id}">Anotar</button></div></div>` : ''}
       <div class="nbgs">${p.tags.map((t, i) => gostoChip(t, `data-h="gostoedit" data-p="${p.id}" data-i="${i}" title="Tocar pra editar"`)).join('') || '<span class="sm">o que essa pessoa curte? toque em + gosto</span>'}</div>
+      <div class="nbgs">${p.gifts.map((t, i) => giftChip(t, `data-h="giftedit" data-p="${p.id}" data-i="${i}" title="Tocar pra editar"`)).join('')}<span class="gchip gift giftnew" data-h="giftadd" data-p="${p.id}">+ 🎁 presente</span></div>
       ${td.map(todoHome).join('')}
       ${ns.map(n => `<div class="nbpxl"><span class="sm">${dayStr(n.ts)} ·</span> ${esc(n.text)}</div>`).join('')}</div>`; };
-  const est = p => 90 + Math.ceil(p.tags.reduce((s, x) => s + x.length + 7, 0) / 44) * 36 + S.todos.filter(x => x.person === p.id && !x.done).length * 34 + p.notes.reduce((s, n) => s + 12 + 23 * Math.ceil(((n.text || '').length + 16) / 52), 0);
+  const est = p => 90 + Math.ceil(p.tags.reduce((s, x) => s + x.length + 7, 0) / 44) * 36 + Math.ceil(p.gifts.reduce((s, x) => s + x.length + 7, 14) / 44) * 32 + S.todos.filter(x => x.person === p.id && !x.done).length * 34 + p.notes.reduce((s, n) => s + 12 + 23 * Math.ceil(((n.text || '').length + 16) / 52), 0);
   const cols = [[], []], hs = [0, 0]; if (wide) ps.forEach(p => { const i = hs[1] < hs[0] ? 1 : 0; cols[i].push(p); hs[i] += est(p); });
-  return `<div class="sm" style="line-height:32px">quem está em 7 ou mais com você · o que cada um curte</div>${wide ? `<div class="nbpxg">${cols.map(c => `<div>${c.map(card).join('')}</div>`).join('')}</div>` : ps.map(card).join('')}`;
+  return `<div class="sm" style="line-height:32px">quem está em 7 ou mais com você · o que cada um curte e ideias de presente</div>${wide ? `<div class="nbpxg">${cols.map(c => `<div>${c.map(card).join('')}</div>`).join('')}</div>` : ps.map(card).join('')}`;
 }
 // checklist da Rede (o que fazer com/por alguém) também mora no caderno
 function nbTodos() {
@@ -4338,6 +4366,8 @@ ${fams}`, artGen(r).join(', '));
     case 'pxnotesave': { const ta = $('#hPxTxt'), txt = (ta ? ta.value : '').trim(); if (!txt) { if (ta) ta.focus(); return toast('Escreva a anotação'); } if (!(HV.pxCk ? addChecklist : addEntry)('p:' + t.dataset.p, txt)) return; HV.pxNote = null; HV.pxTxt = ''; return homeRefresh(); }
     case 'gostoadd': { const p = byId(t.dataset.p); if (!p) return; const v = prompt(`Do que ${p.name} gosta? (dá pra pôr vários separados por vírgula)`); if (!v) return;
       let n = 0; v.split(',').map(s => s.trim()).filter(Boolean).forEach(s => { if (!p.tags.some(x => norm(x) === norm(s))) { p.tags.push(s); n++; } }); if (n) { save(); homeRefresh(); toast(`♥ ${n > 1 ? n + ' gostos' : 'Gosto'} de ${p.name} salvo${n > 1 ? 's' : ''}`); } return; }
+    case 'giftadd': { const p = byId(t.dataset.p); if (p && askGift(p)) homeRefresh(); return; }
+    case 'giftedit': if (editGift(byId(t.dataset.p), +t.dataset.i)) homeRefresh(); return;
     case 'gostoedit': { const p = byId(t.dataset.p), i = +t.dataset.i; if (!p || p.tags[i] == null) return; const v = prompt(`Editar gosto de ${p.name} (deixe vazio pra tirar):`, p.tags[i]); if (v == null) return;
       if (v.trim()) p.tags[i] = v.trim(); else p.tags.splice(i, 1); save(); return homeRefresh(); }
     case 'openp': { const id = t.dataset.id; go({ v: 'graph' }); return setTimeout(() => select('p', id, true), 60); }
@@ -5433,8 +5463,8 @@ function bdCopyAll() {
   const bks = livrosAll().filter(b => b.hs.length || b.notes.length); if (bks.length) { L.push('## Livros (trechos que destaquei no Kindle e o que anotei)'); bks.forEach(b => { L.push('', `### ${b.titulo}${b.autor ? ` (${b.autor})` : ''}${b.lendo ? ' · lendo agora' : ''}`);
     b.hs.forEach(h => { cnt++; L.push(`- Trecho${h.pagina ? ` (p. ${h.pagina})` : ''}: “${(h.texto || '').replace(/\n+/g, ' / ')}”${h.nota ? ` · minha nota: ${h.nota.replace(/\n+/g, ' / ')}` : ''}`); b.notes.filter(n => n.hl === h.id).forEach(n => L.push('  ' + line(n))); });
     b.notes.filter(n => !n.hl || !b.hs.some(h => h.id === n.hl)).forEach(n => L.push(line(n))); }); L.push(''); }
-  const ps = S.people.filter(p => !p.center && (p.notes || []).length);
-  if (ps.length) { L.push('## Pessoas'); ps.forEach(p => { const af = afinidade(p); L.push('', `### ${p.name}${af != null ? ` (afinidade ${fmtLv(af)}/10)` : ''}${p.tags.length ? ` · curte: ${p.tags.join(', ')}` : ''}`, ...[...p.notes].sort((a, b) => a.ts - b.ts).map(line)); }); L.push(''); }
+  const ps = S.people.filter(p => !p.center && (p.notes.length || p.gifts.length));
+  if (ps.length) { L.push('## Pessoas'); ps.forEach(p => { const af = afinidade(p); L.push('', `### ${p.name}${af != null ? ` (afinidade ${fmtLv(af)}/10)` : ''}${p.tags.length ? ` · curte: ${p.tags.join(', ')}` : ''}`, ...(p.gifts.length ? [`- Ideias de presente: ${p.gifts.join('; ')}`] : []), ...[...p.notes].sort((a, b) => a.ts - b.ts).map(line)); }); L.push(''); }
   for (const a of S.areas) {
     const ks = a.skills.filter(k => k.notes.length || k.dos.length || k.donts.length || (k.tricks || []).length); if (!ks.length) continue;
     L.push(`## ${a.name}`); ks.forEach(k => { L.push('', `### ${k.name}${k.level != null ? ` (nota ${fmtLv(k.level)})` : ''}`); k.dos.forEach(x => L.push(`- Fazer: ${x.t}`)); k.donts.forEach(x => L.push(`- Evitar: ${x.t}`)); [...(k.tricks || [])].sort(tkOrd).forEach(x => L.push(`- ${tkTec(x) ? 'Técnica' : 'Truque de mágica'} (domínio ${x.stars || 0}/5): ${x.title}${x.desc ? ': ' + x.desc.replace(/\n+/g, ' / ') : ''}`)); [...k.notes].sort((x, y) => x.ts - y.ts).forEach(n => L.push(line(n))); }); L.push('');
