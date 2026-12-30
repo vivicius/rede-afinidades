@@ -808,6 +808,13 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .bd-toc a.s i{width:6px;height:6px;opacity:.7}
 #home .bd-toc a small{margin-left:auto;color:var(--mut);font-size:12px}
 #home .bd-pick{position:absolute;z-index:9;width:260px;background:var(--card);border:1px solid var(--ln);border-radius:14px;box-shadow:0 10px 30px rgba(43,39,34,.2);padding:12px}
+/* saúde: medida pelo relógio. Risquinhos iguais aos do Treino, na cor da área */
+#home .sdr{fill:none;stroke-linecap:round;overflow:visible}#home .sdr .f{stroke:var(--sd,#8b6cc7);stroke-width:2.6}#home .sdr .p{stroke:var(--mut);stroke-width:1.500;opacity:.42}#home.dark{--sd:#b9a0ea}
+#home .sdw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:16px 0 4px;max-width:430px}#home .sdw>span{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--mut)}#home .sdw>.on{color:var(--ink);font-weight:600}
+#home .sdlv{display:flex;align-items:center;gap:16px;margin:6px 0 0}#home .sdlv .lv{font-family:Georgia,serif;font-size:44px;line-height:1;min-width:64px}#home .sdlv .sm{line-height:1.5}
+#home a.sdt{color:inherit;text-decoration:none}#home .sdt .nm i.fala{font-family:'Caveat',cursive;font-size:19px;line-height:1.15;color:var(--ink);white-space:normal;margin-top:2px}#home .sdir{text-decoration:underline;padding:8px 0;display:inline-block}
+#home .stp.med b{min-width:44px!important}#home .row .stp.med{width:114px;justify-content:center}#home .nbsd .nbtrh{color:#7a5bb8}#home.dark .nbsd .nbtrh{color:#b9a0ea}#home .nbsd .nbtk{border-left-color:var(--sd,#8b6cc7)}#home .nbsd .nbtkt .sm{font-family:system-ui,sans-serif;font-weight:400}
+#home .bd-sd{border-left:5px solid var(--sd,#8b6cc7)}#home .bd-sd .bd-tag{--pc:#7a5bb8}#home.dark .bd-sd .bd-tag{--pc:#b9a0ea}#home .bd-sd .sdw{margin:8px 0;gap:2px}#home .bd-sd .sdq{margin-top:7px;line-height:1.35}
 #home .bd-tk{border-left:5px solid #e0a920}#home .bd-tk .bd-tag{--pc:#b98500}#home.dark .bd-tk .bd-tag{--pc:#e8bd55}#home .bd-tk.tec{border-left-color:#3b82c4}#home .bd-tk.tec .bd-tag{--pc:#2f6fae}#home.dark .bd-tk.tec .bd-tag{--pc:#7db7ec}#home .bd-tk .stars{margin-left:auto}#home .bd-tk .stars i{font-size:16px}#home .bd-tk .bd-txt b{font-size:1.06em}
 #home .bd-tkn{position:absolute;right:12px;top:5px;height:27px;padding:0 11px;border:1px dashed color-mix(in srgb,#e0a920 70%,transparent);border-radius:14px;background:none;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}#home .bd-tkn:hover{background:color-mix(in srgb,#e0a920 18%,transparent)}
 #home .bd-tkf{width:340px;padding:16px;box-sizing:border-box}#home .bd-tkt{font-weight:700;margin-bottom:10px}#home .bd-tkf textarea{width:100%;box-sizing:border-box;height:130px;resize:vertical;padding:8px 10px;font:inherit;font-size:14.5px;line-height:1.5}
@@ -3058,6 +3065,85 @@ const SKILL_SEED = [
     ['Resolver problemas', ['Quebrar o problema em pedaços pequenos', 'Escrever o problema antes de pedir ajuda'], ['Tentar a mesma coisa várias vezes esperando outro resultado']]] },
   { name: 'Cultura e música', icon: '🎬', kind: 'cultura', color: '#c2702e', skills: [] }
 ];
+/* ---------- saúde: treino e comida, do app do relógio e do site do Treino ---------- */
+// Vem da pasta treino/ do repositório de dados. Só leitura: nunca entra no S. { 'plano.json': { sha, d }, '2026-12.json': … }
+let TREINO = (() => { try { return JSON.parse(localStorage.getItem('rede-treino-cache')) || {}; } catch (e) { return {}; } })(), sdMemo = null;
+const SAUDE = 'saude1', SAUDE_SITE = 'https://vivicius.github.io/treino/';
+const sdDia = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+const sdMais = (dia, n) => { const [a, m, d] = dia.split('-').map(Number); return sdDia(new Date(a, m - 1, d + n, 12)); };
+const sdVivos = c => Object.entries(c || {}).filter(([, v]) => isObj(v) && !v.del).map(([id, v]) => ({ id, ...v }));
+const sdVale = s => (s.itens || []).some(i => (i.series || []).length);
+// 0 a 10: até 8 pelas últimas 8 semanas batendo a meta de treinos e até 2 pela comida no combinado em 28 dias.
+// É a mesma conta do site do Treino (saude, em nucleo.js); o teste de lá confere se as duas dão igual.
+function saudeCalc(plano, sessoes, comida, hoje) {
+  const ar = (v, c) => { const f = 10 ** c; return Math.round((v + Number.EPSILON) * f) / f; };
+  const meta = Math.max(1, ((plano.ajustes || {}).meta || {}).val || 3), S2 = sessoes.filter(x => !x.del && sdVale(x)), R = sdVivos(plano.refeicoes);
+  const seg = sdMais(hoje, -((new Date(hoje + 'T12:00').getDay() + 6) % 7));
+  const semanas = Array.from({ length: 9 }, (_, i) => { const a = sdMais(seg, -7 * i), b = sdMais(a, 6); return { ini: a, n: new Set(S2.filter(x => x.dia >= a && x.dia <= b).map(x => x.dia)).size }; });
+  const soma = (i, j) => semanas.slice(i, j).reduce((t, w) => t + Math.min(1, w.n / meta), 0), treino = Math.max(soma(0, 8), soma(1, 9)); // a semana que está correndo só soma
+  const ok = (dia, r) => { const c = (comida || {})[dia + '_' + r.id]; return !!(c && !c.del && c.ok); }, parte = n => R.length ? R.filter(r => ok(sdMais(hoje, -n), r)).length / R.length : 0;
+  let c = 0; for (let n = 1; n < 28; n++) c += parte(n);
+  const com = 2 * (c + Math.max(parte(0), parte(28))) / 28; // hoje só entra se ajudar
+  if (!S2.length && !sdVivos(comida).some(x => x.ok)) return { nivel: null, treino: 0, comida: 0, meta, semanas };
+  return { nivel: ar(Math.min(10, treino + com), 1), treino: ar(treino, 2), comida: ar(com, 2), meta, semanas };
+}
+function saudeStats() {
+  const hoje = sdDia(Date.now()); if (sdMemo && sdMemo.de === TREINO && sdMemo.hoje === hoje) return sdMemo;
+  const d = f => (TREINO[f] || {}).d || {}, meses = Object.keys(TREINO).filter(f => f !== 'plano.json'), plano = d('plano.json');
+  const sessoes = meses.flatMap(f => sdVivos(d(f).sessoes)).filter(sdVale).sort((a, b) => b.ini - a.ini), comida = Object.assign({}, ...meses.map(f => d(f).comida));
+  return sdMemo = { de: TREINO, hoje, plano, sessoes, comidas: comida, ...saudeCalc(plano, sessoes, comida, hoje) };
+}
+// a pasta tem um arquivo por mês: olha a lista e baixa só o que mudou, o bastante para 9 semanas
+async function loadTreino() {
+  const ir = async (arq, tipo) => { const r = await fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/treino${arq}`, { cache: 'no-store', headers: { Authorization: 'Bearer ' + SY.token, Accept: 'application/vnd.github' + tipo } }); return r.ok ? r.json() : null; };
+  try {
+    const L = await ir('', '+json'); if (!Array.isArray(L)) return false;
+    const de = sdMais(sdDia(Date.now()), -70).slice(0, 7), quero = L.filter(f => f.name === 'plano.json' || (/^\d{4}-\d\d\.json$/.test(f.name) && f.name.slice(0, 7) >= de)), novo = {};
+    let mudou = quero.length !== Object.keys(TREINO).length;
+    await Promise.all(quero.map(async f => {
+      const v = TREINO[f.name]; if (v && v.sha === f.sha) { novo[f.name] = v; return; }
+      const d = await ir('/' + f.name, '.raw'); if (!isObj(d)) { if (v) novo[f.name] = v; return; }
+      for (const x of Object.values(d.sessoes || {})) if (x && x.fc) delete x.fc.serie; // o gráfico dos batimentos fica no site do Treino
+      novo[f.name] = { sha: f.sha, d }; mudou = true;
+    }));
+    if (!mudou) return false; TREINO = novo; try { localStorage.setItem('rede-treino-cache', JSON.stringify(novo)); } catch (e) {} return true;
+  } catch (e) { return false; }
+}
+// risquinhos de contagem, os mesmos do Treino: feito na cor da área, o que falta para a meta em claro
+function sdRiscos(n, meta) {
+  const tot = Math.max(n, meta), P = []; let x = 4;
+  for (let i = 0; i < tot; i++) { const c = i % 5, k = i < n ? 'f' : 'p', t = [0, .8, -.6, .4][c]; if (c === 4) { P.push(`<path class="${k}" d="M${x - 28} 18 L${x - 1} 5"/>`); x += 6; } else { P.push(`<path class="${k}" d="M${x + t} 4 C${x + .6} 9.600 ${x - .6} 16.800 ${x - t} 21"/>`); x += 7; } }
+  return `<svg class="sdr" width="${x}" height="24" viewBox="0 0 ${x} 24" aria-hidden="true">${P.join('')}</svg>`;
+}
+const sdSemanas = (s, curto) => `<div class="sdw" role="img" aria-label="Treinos nas últimas 8 semanas, meta de ${s.meta} por semana">${[...s.semanas].reverse().slice(1).map((w, i) => `<span class="${i === 7 ? 'on' : ''}" title="semana de ${w.ini.slice(8)}/${w.ini.slice(5, 7)}: ${w.n} treino${w.n === 1 ? '' : 's'}">${sdRiscos(w.n, s.meta)}${i === 7 ? 'esta' : curto ? '' : `${w.ini.slice(8)}/${w.ini.slice(5, 7)}`}</span>`).join('')}</div>`;
+const sdMin = t => Math.max(0, Math.round((t.fim - t.ini) / 6e4 - (t.pausa || 0) / 60));
+const sdFeito = t => { const n = t.itens.reduce((k, i) => k + (i.tipo === 'cardio' ? 0 : i.series.length), 0), c = Math.round(t.itens.reduce((k, i) => k + (i.tipo === 'cardio' ? i.series.reduce((q, x) => q + (x.seg || 0), 0) : 0), 0) / 60);
+  return [`${sdMin(t)} min`, n ? `${n} série${n === 1 ? '' : 's'}` : '', c ? `${c} min de cardio` : '', t.fc ? `♥ ${t.fc.med}` : ''].filter(Boolean).join(' · '); };
+const sdFala = t => [t.nota, ...t.itens.filter(i => i.nota).map(i => `${i.nome}: ${i.nota}`)].filter(Boolean).join(' · '); // o que você falou no relógio
+const sdSub = () => { const s = saudeStats(), n = s.semanas[0].n; return s.nivel == null ? 'a nota vem do app do relógio' : `${n} treino${n === 1 ? '' : 's'} esta semana · medida pelo relógio`; };
+const sdPratos = (s, ate = s.hoje) => { const R = sdVivos(s.plano.refeicoes); let n = 0; for (let i = 0; i < 7; i++) n += R.filter(r => { const c = s.comidas[sdMais(ate, -i) + '_' + r.id]; return c && !c.del && c.ok; }).length; return [n, R.length * 7]; };
+const sdLinha = t => `<a class="row sdt" href="${SAUDE_SITE}#/historico~treino/${esc(t.id)}" target="_blank" rel="noopener"><div class="nm"><b>${esc(t.nome || 'Treino')}</b><i>${dayStr(t.ini)} · ${sdFeito(t)}</i>${sdFala(t) ? `<i class="fala">${esc(sdFala(t))}</i>` : ''}</div></a>`;
+// página da habilidade: nota (sem − e +), as semanas e os últimos treinos
+function saudeHTML(a) {
+  const s = saudeStats(), [n, de] = sdPratos(s);
+  return `<div class="sdlv"><span class="lv" style="color:${a.color}">${fmtLv(s.nivel)}</span><div class="sm">${s.nivel == null ? 'a nota aparece sozinha depois do primeiro treino ou refeição marcada' : `${fmtLv(s.treino)} de 8 pelos treinos (meta de ${s.meta} por semana)<br>${fmtLv(s.comida)} de 2 pela comida · ${n} de ${de} refeições no combinado em 7 dias`}</div></div>${sdSemanas(s)}
+    ${s.sessoes.length ? `<div class="sec">Últimos treinos</div>${s.sessoes.slice(0, 6).map(sdLinha).join('')}` : ''}<div style="margin:12px 0 4px"><a class="sm sdir" href="${SAUDE_SITE}" target="_blank" rel="noopener">abrir o Treino →</a></div>`;
+}
+// no caderno do Diário, escrito na pauta logo abaixo do nome
+function nbSaude() {
+  const s = saudeStats(), n = s.semanas[0].n; if (!s.sessoes.length) return '';
+  return `<div class="nbtr nbsd"><div class="nbtrh">🏋️ Treinos <span>· ${n} esta semana</span></div>${s.sessoes.slice(0, 5).map(t => `<div class="nbtk" data-skill="${SAUDE}" title="Abrir a Saúde"><div class="nbtkt">${esc(t.nome || 'Treino')}<span class="sm">${dayStr(t.ini)} · ${sdMin(t)} min</span></div>${sdFala(t) ? `<div class="nbtkd">${esc(sdFala(t))}</div>` : ''}</div>`).join('')}</div>`;
+}
+// na revisão de sábado: a semana de treino e comida, e se a nota subiu ou desceu
+function saudeWeekHTML() {
+  const [a] = skillById(SAUDE), s = saudeStats(); if (!a || s.nivel == null) return '';
+  const de = sdMais(s.hoje, -6), T = s.sessoes.filter(t => t.dia >= de), antes = sdMais(s.hoje, -7), v = saudeCalc(s.plano, s.sessoes.filter(t => t.dia <= antes), s.comidas, antes).nivel, dl = v == null ? 0 : s.nivel - v, [n, tot] = sdPratos(s), min = T.reduce((q, t) => q + sdMin(t), 0);
+  return `<div class="sec" style="color:${a.color}">Saúde na semana</div>
+    <div class="row" data-skill="${SAUDE}"><div class="nm"><b>🏋️ ${T.length} treino${T.length === 1 ? '' : 's'}${min ? ` · ${min >= 60 ? `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}` : min + ' min'}` : ''}</b><i>${T.map(t => esc(t.nome || 'Treino')).reverse().join(', ') || 'nenhum treino'} · ${n} de ${tot} refeições no combinado</i></div>
+    <span class="rdelta ${dl >= 0 ? 'up' : 'dn'}" title="nota da Saúde${v == null ? '' : ` (há uma semana era ${fmtLv(v)})`}">${Math.abs(dl) >= .05 ? (dl > 0 ? '▲ ' : '▼ ') : ''}${fmtLv(s.nivel)}</span></div>`;
+}
+// cartão do quadro, só de leitura
+const bdSaude = () => { const s = saudeStats(); return `<b>${s.semanas[0].n} de ${s.meta} treinos esta semana</b>${sdSemanas(s, true)}${s.sessoes.slice(0, 3).map(t => `<div class="sdq"><b>${esc(t.nome || 'Treino')}</b> <span class="sm">${dayStr(t.ini)} · ${sdMin(t)} min</span>${sdFala(t) ? `<br>${esc(sdFala(t))}` : ''}</div>`).join('') || '<div class="sm">nenhum treino ainda</div>'}`; };
 function seedAreas() {
   return SKILL_SEED.map(a => ({ id: uid(), name: a.name, icon: a.icon, kind: a.kind, color: a.color, skills: a.skills.map(([name, dos, donts]) => ({
     id: uid(), name, level: null, notes: [], hist: [], dos: dos.map(t => ({ id: uid(), t })), donts: donts.map(t => ({ id: uid(), t })) })) }));
@@ -3084,6 +3170,9 @@ function fixupSkills() {
   if (ac && am) { ac.skills.push(...am.skills); S.areas = S.areas.filter(a => a !== am); if (ac.name === 'Cultura') ac.name = 'Cultura e música'; }
   else if (am && !ac) { am.kind = 'cultura'; if (am.name === 'Música') am.name = 'Cultura e música'; }
   areaFruits();
+  // Saúde: uma habilidade só, nas soft skills. Nasce uma vez (se você apagar, não volta) e a nota é calculada na hora: não dá pra mudar nem fica guardada
+  if (!S.saude) { const a = S.areas.find(x => x.fruit === 'pera') || S.areas.find(x => x.kind === 'skills'); if (a) { if (!S.areas.some(x => x.skills.some(k => k.id === SAUDE))) a.skills.push({ id: SAUDE, name: 'Saúde', notes: [], hist: [], dos: [], donts: [] }); S.saude = 1; } }
+  S.areas.forEach(a => a.skills.forEach(k => { if (k.id === SAUDE) Object.defineProperty(k, 'level', { get: () => saudeStats().nivel, set() {}, enumerable: false, configurable: true }); }));
   S.review = S.review || { last: 0, focus: null, log: [] };
   S.review.log = S.review.log || [];
   S.journal = S.journal || [];
@@ -3635,7 +3724,7 @@ function viewDiario() {
     return c.items.map(x => { if (x.h) { last = ''; return `<div class="nbg" style="--gc:${x.col}">${esc(x.h)}</div>`; }
       const d = new Date(x.n.ts).toDateString(), hd = d !== last ? nbDay(x.n.ts) : ''; last = d; return hd + note(x, c); }).join(''); };
   const dos = c => c.skills.map(k => (!k.dos.length && !k.donts.length && HV.pkOpen !== k.id ? `<div class="pkh pke" data-h="pkopen" data-k="${k.id}" title="Tocar pra colocar post-it">${esc(k.name)}${fstar(k)}</div><div style="height:12px"></div>`
-    : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}${fstar(k)}</span>${stepper(k, c.col, 'mini')}${pitBtns(k)}</div>${pitsHTML(k)}`) + nbTricks(k)).join('');
+    : `<div class="pkh"><span data-skill="${k.id}" title="Abrir a habilidade">${esc(k.name)}${fstar(k)}</span>${stepper(k, c.col, 'mini')}${pitBtns(k)}</div>${pitsHTML(k)}`) + nbTricks(k) + (k.id === SAUDE ? nbSaude() : '')).join('');
   const head = (c, i) => `<div class="nbk">Capítulo ${i + 1}${c.area ? `<span class="nbgr" style="color:${c.col}">${fmtLv(areaLevel(c.area))}<small>/10</small></span>` : ''}</div><div class="nbt" style="--cc:${c.col}">${esc(c.title)}</div>`;
   const nb = c => c.livros ? livrosAll().reduce((n, b) => n + b.hs.length + b.notes.length, c.items.length) : c.items.filter(x => x.n).length;
   const toc = `<div class="nbch" id="nbch-toc"><div class="nbpage"><div class="nbt">Sumário</div>${chs.map((c, i) => `<a class="toc" data-h="nbjump" data-i="${i}"><span class="tn" style="color:${c.col}">${i + 1}.</span><span class="tt">${esc(c.title)}${!c.cult && nb(c) ? ` <small>${nb(c)}</small>` : ''}</span><i></i>${c.area ? `<span class="tgr">${fmtLv(areaLevel(c.area))}/10</span>` : ''}</a>`).join('')}</div>${wide ? `<div class="nbpage r"><div class="nbcover">Diário<br><span>${esc((byId(CENTER) || {}).name || '')}</span></div></div>` : ''}</div>`;
@@ -3682,7 +3771,7 @@ function areaSub(a) {
     if (!m) return SP.access ? 'Spotify conectado · puxando…' : 'toque pra conectar o Spotify';
     return last ? `tocou: ${esc(last.t)} · ${esc(last.a)}` : `${m.tracks} músicas`;
   }
-  const n = a.skills.length, sem = a.skills.filter(k => k.level == null).length, last = Math.max(0, ...a.skills.map(lastNote));
+  const n = a.skills.length, sem = a.skills.filter(k => k.level == null && k.id !== SAUDE).length, last = Math.max(0, ...a.skills.map(lastNote));
   return [`${n} habilidade${n === 1 ? '' : 's'}`, a.kind === 'rede' ? '+ sua rede' : '', sem ? `${sem} sem nota` : '', last ? `última anotação ${ago(last)}` : ''].filter(Boolean).join(' · ');
 }
 function viewArea() {
@@ -3699,7 +3788,7 @@ function viewArea() {
   }
   return back(history.state && history.state.p === 'ficha' ? 'Ficha' : homeLabel()) + `<div class="h"><span class="t serif" style="cursor:default"><span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${a.color};margin-right:8px;vertical-align:middle"></span>${esc(a.name)}</span><span class="lv" style="color:${a.color}">${fmtLv(lv)}</span></div>${line(lv, a.color)}` + top +
     (a.kind === 'cultura' && !a.skills.length ? '' : `<div class="sec">Habilidades</div>
-    ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i>${l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div>${stepper(k, a.color)}</div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
+    ${a.skills.map(k => { const l = lastNote(k); return `<div class="row" data-skill="${k.id}"><div class="nm"><b>${esc(k.name)}${S.review.focus === k.id ? ' <span style="color:#d99a1e">★</span>' : ''}</b><i>${k.id === SAUDE ? sdSub() : l ? 'última anotação ' + ago(l) : 'sem anotações'}</i>${line(k.level, a.color)}</div>${stepper(k, a.color)}</div>`; }).join('') || '<div class="sm" style="padding:10px 0">nenhuma habilidade ainda</div>'}
     <input class="add" id="hNewSkill" placeholder="+ nova habilidade (Enter)">`) + `
     <div class="sec">Área</div>
     <div class="acts"><button data-h="renarea">Renomear</button><button data-h="colorarea">Cor</button><button class="danger" data-h="delarea">Apagar área</button></div>
@@ -3709,8 +3798,8 @@ function viewSkill() {
   const [a, k] = skillById(HV.skill); if (!k) { HV = { v: 'home' }; return viewMain(); }
   const notes = [...k.notes].reverse(), lastH = k.hist[k.hist.length - 1];
   return back(a.name) + `<div class="h" style="--c:${a.color}"><span class="t serif" data-h="rename" title="Renomear">${esc(k.name)}${fstar(k)}</span></div>
-    <div class="stpbar">${stepper(k, a.color, 'big')}</div>
-    <div class="sm">${lastH ? `${lastH.from == null ? 'primeira nota' : `era ${fmtLv(lastH.from)}`} · mudou ${dayStr(lastH.ts)} · ` : ''}toque no − ou + pra mudar 0,1 · segure pra ir rápido</div>
+    ${k.id === SAUDE ? saudeHTML(a) : `<div class="stpbar">${stepper(k, a.color, 'big')}</div>
+    <div class="sm">${lastH ? `${lastH.from == null ? 'primeira nota' : `era ${fmtLv(lastH.from)}`} · mudou ${dayStr(lastH.ts)} · ` : ''}toque no − ou + pra mudar 0,1 · segure pra ir rápido</div>`}
     <div class="write"><input id="hNote" placeholder="O que você fez? (Enter salva)" value="${esc(RASC['nota:' + k.id] || '')}"><button data-h="long">texto maior</button></div>
     <div id="hLongBox" style="display:${RASC['longa:' + k.id] ? 'block' : 'none'}"><textarea id="hLong" placeholder="Conte como você desenvolveu essa habilidade…">${esc(RASC['longa:' + k.id] || '')}</textarea><div style="text-align:right;margin-top:6px"><button class="save" data-h="savelong">Salvar</button></div></div>
     <div class="pkbar"><span class="sec" style="margin:0">Dos e Don'ts</span>${pitBtns(k)}</div>${k.dos.length || k.donts.length ? pitsHTML(k) : '<div class="sm" style="margin:6px 0 18px">nenhum post-it ainda</div>'}
@@ -3762,11 +3851,11 @@ function viewReview() {
     areas.map(a => `<div class="sec" style="color:${a.color}">${esc(a.name)}</div>` + a.skills.map(k => {
       const wn = k.notes.filter(n => n.ts > wk), v = HV.draft[k.id] ?? k.level;
       const op = HV.rvNote === k.id;
-      return `<div class="row" style="cursor:default"><div class="nm" data-h="rvnote" data-id="${k.id}" style="cursor:pointer" title="Tocar pra anotar"><b>${esc(k.name)} <span class="rvpen">✎</span></b><i>${wn.length ? `${wn.length} anotaç${wn.length > 1 ? 'ões' : 'ão'} · “${esc(wn[wn.length - 1].text.slice(0, 70))}”` : 'nada anotado na semana'}</i></div>
-        <div class="stp"><button data-rv="${k.id}:-.1">−</button><b class="${v !== k.level ? 'ch' : ''}">${fmtLv(v)}</b><button data-rv="${k.id}:.1">+</button></div></div>
+      return `<div class="row" style="cursor:default"><div class="nm" data-h="rvnote" data-id="${k.id}" style="cursor:pointer" title="Tocar pra anotar"><b>${esc(k.name)} <span class="rvpen">✎</span></b><i>${wn.length ? `${wn.length} anotaç${wn.length > 1 ? 'ões' : 'ão'} · “${esc(wn[wn.length - 1].text.slice(0, 70))}”` : k.id === SAUDE ? sdSub() : 'nada anotado na semana'}</i></div>
+        ${k.id === SAUDE ? stepper(k, a.color) : `<div class="stp"><button data-rv="${k.id}:-.1">−</button><b class="${v !== k.level ? 'ch' : ''}">${fmtLv(v)}</b><button data-rv="${k.id}:.1">+</button></div>`}</div>
         ${op ? `<div class="rvbox"><textarea id="hRvTxt" placeholder="o que rolou com ${esc(k.name)} essa semana?">${esc(HV.rvTxt || '')}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px"><button data-h="rvnoteclose">Cancelar</button><button class="save" data-h="rvnotesave" data-id="${k.id}">Anotar</button></div></div>` : ''}`;
     }).join('')).join('') + `
-    ${musWeekHTML()}${redeWeekHTML()}
+    ${saudeWeekHTML()}${musWeekHTML()}${redeWeekHTML()}
     <div class="sec">Foco da próxima semana</div>
     <select id="hFocus" style="width:100%;padding:9px">${'<option value="">sem foco</option>'}${areas.map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => `<option value="${k.id}" ${(HV.focus ?? S.review.focus) === k.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</optgroup>`).join('')}</select>
     <div style="text-align:right;margin-top:16px"><button class="save" data-h="donereview">Concluir revisão</button></div>
@@ -3875,9 +3964,9 @@ async function loadCultura() {
       try { localStorage.setItem(key, JSON.stringify(j)); } catch (e) {} return j;
     } catch (e) { return null; }
   };
-  const [c, d] = await Promise.all([get('cultura.json', CULT, j => j && Array.isArray(j.entradas), 'rede-cultura-cache'), get('destaques.json', DEST, j => j && Array.isArray(j.livros), 'rede-destaques-cache')]);
+  const [c, d, t] = await Promise.all([get('cultura.json', CULT, j => j && Array.isArray(j.entradas), 'rede-cultura-cache'), get('destaques.json', DEST, j => j && Array.isArray(j.livros), 'rede-destaques-cache'), loadTreino()]);
   if (c) CULT = c; if (d) DEST = d;
-  if ((c || d) && !sheet) homeRefresh();
+  if ((c || d || t) && !sheet) homeRefresh();
   cultLoading = false;
 }
 
@@ -4199,7 +4288,7 @@ function delNote(id) {
 function toggleTodo(id) { const t = S.todos.find(x => x.id === id); if (!t) return; t.done = !t.done; t.doneTs = t.done ? Date.now() : null; save(); if (t.done) toast('✓ Feito'); }
 const todoHome = t => { const p = t.person && byId(t.person); return `<div class="tdo${t.done ? ' done' : ''}" data-h="todo" data-id="${t.id}"><b>${t.done ? '☑' : '☐'}</b><span>${esc(t.text)}</span>${p ? `<i>${p.emoji || '👤'} ${esc(p.name)}</i>` : ''}</div>`; };
 const fstar = k => S.review.focus === k.id ? ' <span class="fstar" title="Foco da semana">★</span>' : '';
-const stepper = (k, col, cls) => `<span class="stp${cls ? ' ' + cls : ''}" style="--c:${col}"><button data-rv="${k.id}:-.1" title="−0,1 (segure pra ir rápido)">−</button><b>${fmtLv(k.level)}</b><button data-rv="${k.id}:.1" title="+0,1 (segure pra ir rápido)">+</button></span>`;
+const stepper = (k, col, cls) => k.id === SAUDE ? `<span class="stp med${cls ? ' ' + cls : ''}" title="Medida pelo relógio e pela comida"><b>${fmtLv(k.level)}</b></span>` : `<span class="stp${cls ? ' ' + cls : ''}" style="--c:${col}"><button data-rv="${k.id}:-.1" title="−0,1 (segure pra ir rápido)">−</button><b>${fmtLv(k.level)}</b><button data-rv="${k.id}:.1" title="+0,1 (segure pra ir rápido)">+</button></span>`;
 const pitBtns = k => `<a class="pka ok" data-h="pitadd" data-k="${k.id}" data-w="dos">+ Do</a><a class="pka no" data-h="pitadd" data-k="${k.id}" data-w="donts">+ Don't</a>`;
 const pitsHTML = k => `<div class="pits">${k.dos.map(d => `<span class="pit ok" data-h="pitedit" data-k="${k.id}" data-w="dos" data-i="${d.id}" title="Tocar pra editar"><b>✓</b> ${esc(d.t)}</span>`).join('')}${k.donts.map(d => `<span class="pit no" data-h="pitedit" data-k="${k.id}" data-w="donts" data-i="${d.id}" title="Tocar pra editar"><b>✕</b> ${esc(d.t)}</span>`).join('')}</div>`;
 const nbVote = x => { const p = byId(x.person); if (!p || p.center) return ''; const v = x.n.vote || 0; return `<span class="nvote"><i data-h="nvote" data-p="${p.id}" data-id="${x.n.id}" data-v="1" class="${v > 0 ? 'on' : ''}" title="Isso aproximou ${esc(p.name)} (+1)">👍</i><i data-h="nvote" data-p="${p.id}" data-id="${x.n.id}" data-v="-1" class="${v < 0 ? 'on' : ''}" title="Isso afastou ${esc(p.name)} (−1)">👎</i></span>`; };
@@ -4625,7 +4714,7 @@ function bdTree() {
   S.people.forEach(p => { if (!p.center && !seen.has(p.id)) ps.push(p); });
   T.push({ key: 'g:pessoas', title: 'Pessoas', col: '#d4537e', subs: ps.filter(p => (p.notes || []).length).map(p => ({ key: 'f:p:' + p.id, title: (p.emoji || '👤') + ' ' + p.name, cat: 'p:' + p.id, person: p, items: [...p.notes].sort(byNew).map(n => note(n, { person: p })) })) });
   for (const a of S.areas) if (a.skills.length) T.push({ key: 'g:a:' + a.id, title: a.name, col: a.color, area: a, subs: a.skills.map(k => ({ key: 'f:k:' + k.id, title: k.name, cat: 'k:' + k.id, skill: k,
-    items: [...k.dos.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: true, skill: k })), ...k.donts.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: false, skill: k })), ...(S.board.tk1 ? [...(k.tricks || [])] : []).sort(tkOrd).map(tr => ({ key: 'tk:' + tr.id, kind: 'tk', tr, skill: k })), ...[...k.notes].sort(byNew).map(n => note(n, { skill: k }))] })) });
+    items: [...(k.id === SAUDE && saudeStats().nivel != null ? [{ key: 'sd:' + k.id, kind: 'sd', skill: k }] : []), ...k.dos.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: true, skill: k })), ...k.donts.map(d => ({ key: 'pit:' + d.id, kind: 'pit', d, good: false, skill: k })), ...(S.board.tk1 ? [...(k.tricks || [])] : []).sort(tkOrd).map(tr => ({ key: 'tk:' + tr.id, kind: 'tk', tr, skill: k })), ...[...k.notes].sort(byNew).map(n => note(n, { skill: k }))] })) });
   if (livrosAll().length) { const g = T.find(g => g.key === livroKey()); if (g) { delete g.items; Object.assign(g, { widget: livrosHTML, ww: 760 }); } else T.push({ key: 'g:livros', title: 'Livros', col: LIVRO_COL, widget: livrosHTML, ww: 760 }); }
   T.push({ key: 'g:cult', title: 'Filmes, séries e livros', col: '#c2702e', widget: cultHTML, ww: 760 });
   T.forEach(g => (g.subs || []).forEach(s => { s.col = g.col; s.parent = g; }));
@@ -4643,6 +4732,7 @@ function bdItemHTML(it, P) {
   if (it.kind === 'pc') { const p = it.p, d = (MESA().pcs || {})[p.id] || {}; return `<div class="${cls} bd-card bd-pc" data-k="${it.key}" style="${st};--pc:${pcol(p, 50)}"><div class="bd-hd"><span class="bd-tag">${esc(p.emoji || '🎲')} ${esc(p.name)}</span><span class="bd-dt">jogador</span></div><div class="bd-txt">${d.html ? bdClean(d.html) : esc(d.t || '')}</div><i class="rz"></i></div>`; }
   if (it.kind === 'npc') { const c = it.c; return `<div class="${cls} bd-card bd-npc" data-k="${it.key}" style="${st};--pc:${BD_C[c.c] || BD_C.purple}"><div class="bd-hd"><span class="bd-tag">NPC</span></div><div class="bd-txt">${c.html ? bdClean(c.html) : esc(c.t || '')}</div><i class="rz"></i></div>`; }
   if (it.kind === 'tk') { const tr = it.tr; return `<div class="${cls} bd-card bd-tk${tkTec(tr) ? ' tec' : ''}" data-k="${it.key}" style="${st}"><div class="bd-hd"><span class="bd-tag">${tkNome(tr)}</span><span class="stars" title="Quão bem você domina">${[1, 2, 3, 4, 5].map(i => `<i data-bd="tkst" data-v="${i}" class="${i <= tr.stars ? 'on' : ''}">★</i>`).join('')}</span></div><div class="bd-txt"><b>${esc(tr.title)}</b>${tr.desc ? '\n' + esc(tr.desc) : ''}</div><i class="rz"></i></div>`; }
+  if (it.kind === 'sd') return `<div class="${cls} bd-card bd-sd" data-k="${it.key}" style="${st}"><div class="bd-hd"><span class="bd-tag">do relógio</span><span class="bd-dt">nota ${fmtLv(it.skill.level)}</span></div><div class="bd-txt">${bdSaude()}</div><i class="rz"></i></div>`;
   if (it.kind === 'pit') return `<div class="${cls} bd-pit ${it.good ? 'ok' : 'no'}" data-k="${it.key}" style="${st}"><div class="bd-txt">${esc(it.d.t)}</div><i class="rz"></i></div>`;
   const n = it.n, p = it.person;
   const sw = n.raw && n.sum ? `<span class="bd-sw" title="Ver o resumo ou tudo o que foi falado"><b class="${n.show !== 'raw' ? 'on' : ''}" data-bd="show" data-v="sum">resumo</b><b class="${n.show === 'raw' ? 'on' : ''}" data-bd="show" data-v="raw">cru</b></span>` : '';
@@ -4825,10 +4915,10 @@ function bdFrames(drag, own) {
   for (const g of flats) { const GF = B.frames[g.key]; fr[g.key] = g; top[g.key] = BD_TH; mem[g.key] = g.items.filter(it => it.key !== drag && GF && BD.R[it.key] && bdCtr(BD.R[it.key], GF)).map(it => BD.R[it.key]); out[g.key] = box(g.key); }
   let tgt = null;
   if (dr) {
-    const other = !drag.startsWith('tk:') && subs.find(s => s.key !== own && bdCtr(dr, out[s.key]));
+    const other = !/^(tk|sd):/.test(drag) && subs.find(s => s.key !== own && bdCtr(dr, out[s.key]));
     if (other) tgt = other.key;
     else if (own && out[own] && bdCtr(dr, out[own], BD_KEEP)) tgt = own;
-    else if (!drag.startsWith('tk:')) { const fl = flats.find(g => (g.key === 'g:solto' || (g.chap && drag.startsWith('n:')) || g.items.some(it => it.key === drag)) && bdCtr(dr, out[g.key])); if (fl) tgt = fl.key; }
+    else if (!/^(tk|sd):/.test(drag)) { const fl = flats.find(g => (g.key === 'g:solto' || (g.chap && drag.startsWith('n:')) || g.items.some(it => it.key === drag)) && bdCtr(dr, out[g.key])); if (fl) tgt = fl.key; }
     if (tgt) { mem[tgt].push(dr); out[tgt] = box(tgt); }
   }
   for (const g of T) if (g.subs && !g.widget) { fr[g.key] = g; top[g.key] = BD_TH; mem[g.key] = g.subs.map(s => out[s.key]); out[g.key] = box(g.key); }
@@ -4988,6 +5078,7 @@ const bdVisible = r => { const bd = bdEl(), [x, y] = bdW2S(r.x, r.y); return x >
 const bdColored = k => k.startsWith('s:') ? BB().shapes.find(s => 's:' + s.id === k) : k.startsWith('npc:') && BD.mode === 'rpg' && MESA() ? MESA().npcs.find(c => 'npc:' + c.id === k) : null;
 function bdMiniHTML(k) {
   if (k.startsWith('l:')) return `<button data-bd="del">✕ Desligar</button>`;
+  if (k.startsWith('sd:')) return `${bdCOver(k).length ? '<button data-bd="room" title="Afastar os que estão em cima deste (ou clique 2x nele)">↔ Afastar</button>' : ''}<button data-bd="edit">Abrir a Saúde</button><button data-bd="link" title="Ligar com outra caixinha (ou clique 2x nela)">🔗 Ligar</button>`;
   const sh = bdColored(k), ref = k.startsWith('n:') ? noteRef(k.slice(2)) : null, pid = k.startsWith('pc:') ? k.slice(3) : ref && ref.person ? ref.person.id : null;
   return `${bdCOver(k).length ? '<button data-bd="room" title="Afastar os que estão em cima deste (ou clique 2x nele)">↔ Afastar</button>' : ''}<button data-bd="edit" title="Editar o texto (Enter)">✎ Editar</button><button data-bd="link" title="Ligar com outra caixinha (ou clique 2x nela)">🔗 Ligar</button>${pid ? `<button data-h="openp" data-id="${pid}" title="Abrir na Rede">◎ Rede</button>` : ''}${sh ? '<i class="sep"></i>' + Object.entries(BD_C).map(([c, v]) => `<button class="sw${sh.c === c ? ' on' : ''}" data-bd="shc" data-v="${c}" style="background:${v}"></button>`).join('') : ''}<i class="sep"></i><button data-bd="del" title="Apagar (Delete)">🗑</button>`;
 }
@@ -5020,6 +5111,7 @@ function bdSelect(k) {
 // ---------- editar texto ----------
 function bdEditStart(k) {
   if (k.startsWith('tk:')) return bdTrick(k.slice(3));
+  if (k.startsWith('sd:')) return go({ v: 'skill', skill: SAUDE }); // vem do Treino: não se edita aqui
   clearTimeout(BD.editT); const it = bdEl() && bdEl().querySelector(`.bd-it[data-k="${k}"]`), el = it && it.querySelector('.bd-txt'); if (!el || k.startsWith('l:')) return;
   BD.edit = k; bdSelect(k); el.contentEditable = 'true'; el.spellcheck = true; el.focus();
   const rg = document.createRange(); rg.selectNodeContents(el); rg.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(rg);
@@ -5168,6 +5260,7 @@ function bdDelete(k) {
   else if (k.startsWith('s:')) { bdSnap(); B.shapes = B.shapes.filter(s => 's:' + s.id !== k); }
   else if (k.startsWith('n:')) { if (!delNote(k.slice(2))) return; }
   else if (k.startsWith('tk:')) { if (!bdTrickDel(k.slice(3))) return; }
+  else if (k.startsWith('sd:')) return toast('Este cartão vem do Treino e não se apaga aqui');
   else if (k.startsWith('pit:')) { const p = bdPit(k.slice(4)); if (!p || !confirm('Apagar este post-it?')) return; p.sk[p.w] = p.sk[p.w].filter(x => x !== p.d); }
   else if (k.startsWith('pc:') && MESA()) { const m = MESA(), id = k.slice(3); if (!confirm(`Tirar ${nameOf(id)} da mesa?`)) return; bdSnap(); m.players = m.players.filter(x => x !== id); delete m.pcs[id]; }
   else if (k.startsWith('npc:') && MESA()) { const m = MESA(); if (!confirm('Apagar este NPC?')) return; bdSnap(); m.npcs = m.npcs.filter(x => 'npc:' + x.id !== k); }
@@ -5266,7 +5359,7 @@ function bdUp(e) {
   else if (o.t === 'move') {
     if (!o.moved) { if (o.was) { clearTimeout(BD.editT); BD.editT = setTimeout(() => bdEditStart(o.k), 260); } else bdSelect(o.k); }
     else {
-      if (o.k.startsWith('tk:') && (!o.fit || o.fit.tgt !== o.own || (!bdCtr(BD.R[o.k], B.frames[o.own]) && (BD.tree || []).some(g => (g.subs || []).some(x => x.key !== o.own && bdCtr(BD.R[o.k], BD.F[x.key])))))) { bdPlace(o.k, o.r0.x, o.r0.y); o.fit = null; toast('Os truques ficam dentro do bloco da Mágica'); }
+      if (/^(tk|sd):/.test(o.k) && (!o.fit || o.fit.tgt !== o.own || (!bdCtr(BD.R[o.k], B.frames[o.own]) && (BD.tree || []).some(g => (g.subs || []).some(x => x.key !== o.own && bdCtr(BD.R[o.k], BD.F[x.key])))))) { bdPlace(o.k, o.r0.x, o.r0.y); o.fit = null; toast(o.k.startsWith('sd:') ? 'Este cartão fica dentro do bloco da Saúde' : 'Os truques ficam dentro do bloco da Mágica'); }
       if (o.k.startsWith('pit:')) { const r = BD.R[o.k], at = r && bdCatAt(r.x + r.w / 2, r.y + r.h / 2); if (!at || !at.f || !at.f.skill) { bdPlace(o.k, o.r0.x, o.r0.y); o.fit = null; toast('O post-it fica dentro de uma habilidade'); } }
       if (o.fit) for (const [k, R] of Object.entries(o.fit.out)) B.frames[k] = { ...R };
       bdCommitPos(o.k); BD.sel = o.k; const busy = bdDrop(o.k); save(); if (!busy) boardRender();
@@ -5477,8 +5570,8 @@ function bdCopyAll() {
   const ps = S.people.filter(p => !p.center && (p.notes.length || p.gifts.length));
   if (ps.length) { L.push('## Pessoas'); ps.forEach(p => { const af = afinidade(p); L.push('', `### ${p.name}${af != null ? ` (afinidade ${fmtLv(af)}/10)` : ''}${p.tags.length ? ` · curte: ${p.tags.join(', ')}` : ''}`, ...(p.gifts.length ? [`- Ideias de presente: ${p.gifts.join('; ')}`] : []), ...[...p.notes].sort((a, b) => a.ts - b.ts).map(line)); }); L.push(''); }
   for (const a of S.areas) {
-    const ks = a.skills.filter(k => k.notes.length || k.dos.length || k.donts.length || (k.tricks || []).length); if (!ks.length) continue;
-    L.push(`## ${a.name}`); ks.forEach(k => { L.push('', `### ${k.name}${k.level != null ? ` (nota ${fmtLv(k.level)})` : ''}`); k.dos.forEach(x => L.push(`- Fazer: ${x.t}`)); k.donts.forEach(x => L.push(`- Evitar: ${x.t}`)); [...(k.tricks || [])].sort(tkOrd).forEach(x => L.push(`- ${tkTec(x) ? 'Técnica' : 'Truque de mágica'} (domínio ${x.stars || 0}/5): ${x.title}${x.desc ? ': ' + x.desc.replace(/\n+/g, ' / ') : ''}`)); [...k.notes].sort((x, y) => x.ts - y.ts).forEach(n => L.push(line(n))); }); L.push('');
+    const ks = a.skills.filter(k => k.notes.length || k.dos.length || k.donts.length || (k.tricks || []).length || (k.id === SAUDE && k.level != null)); if (!ks.length) continue;
+    L.push(`## ${a.name}`); ks.forEach(k => { L.push('', `### ${k.name}${k.level != null ? ` (nota ${fmtLv(k.level)})` : ''}`); if (k.id === SAUDE) saudeStats().sessoes.slice(0, 12).forEach(t => L.push(`- ${t.nome || 'Treino'} (${d(t.ini)}): ${sdFeito(t)}${sdFala(t) ? ' · ' + sdFala(t).replace(/\n+/g, ' / ') : ''}`)); k.dos.forEach(x => L.push(`- Fazer: ${x.t}`)); k.donts.forEach(x => L.push(`- Evitar: ${x.t}`)); [...(k.tricks || [])].sort(tkOrd).forEach(x => L.push(`- ${tkTec(x) ? 'Técnica' : 'Truque de mágica'} (domínio ${x.stars || 0}/5): ${x.title}${x.desc ? ': ' + x.desc.replace(/\n+/g, ' / ') : ''}`)); [...k.notes].sort((x, y) => x.ts - y.ts).forEach(n => L.push(line(n))); }); L.push('');
   }
   const sh = BB().shapes.filter(s => s.html).map(s => { const t = document.createElement('div'); t.innerHTML = bdClean(s.html); return t.innerText.trim(); }).filter(Boolean);
   if (sh.length) L.push('## Textos soltos no quadro', ...sh.map(t => '- ' + t.replace(/\n+/g, ' / ')), '');
