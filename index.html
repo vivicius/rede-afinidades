@@ -3075,12 +3075,17 @@ const sdVivos = c => Object.entries(c || {}).filter(([, v]) => isObj(v) && !v.de
 const sdVale = s => (s.itens || []).some(i => (i.series || []).length);
 // 0 a 10: até 8 pelas últimas 8 semanas batendo a meta de treinos e até 2 pela comida no combinado em 28 dias.
 // É a mesma conta do site do Treino (saude, em nucleo.js); o teste de lá confere se as duas dão igual.
+// A meta pode mudar com a data (ajustes.fases): cada semana é cobrada pela meta que tinha.
+function saudeMeta(plano, dia) {
+  const a = plano.ajustes || {}, F = (a.fases || {}).val, f = (Array.isArray(F) ? F : []).filter(f => isObj(f) && f.de && f.de <= dia && f.meta > 0).sort((x, y) => (x.de < y.de ? -1 : 1)).at(-1);
+  return Math.max(1, (f && f.meta) || (a.meta || {}).val || 3);
+}
 function saudeCalc(plano, sessoes, comida, hoje) {
   const ar = (v, c) => { const f = 10 ** c; return Math.round((v + Number.EPSILON) * f) / f; };
-  const meta = Math.max(1, ((plano.ajustes || {}).meta || {}).val || 3), S2 = sessoes.filter(x => !x.del && sdVale(x)), R = sdVivos(plano.refeicoes);
+  const S2 = sessoes.filter(x => !x.del && sdVale(x)), R = sdVivos(plano.refeicoes);
   const seg = sdMais(hoje, -((new Date(hoje + 'T12:00').getDay() + 6) % 7));
-  const semanas = Array.from({ length: 9 }, (_, i) => { const a = sdMais(seg, -7 * i), b = sdMais(a, 6); return { ini: a, n: new Set(S2.filter(x => x.dia >= a && x.dia <= b).map(x => x.dia)).size }; });
-  const soma = (i, j) => semanas.slice(i, j).reduce((t, w) => t + Math.min(1, w.n / meta), 0), treino = Math.max(soma(0, 8), soma(1, 9)); // a semana que está correndo só soma
+  const semanas = Array.from({ length: 9 }, (_, i) => { const a = sdMais(seg, -7 * i), b = sdMais(a, 6); return { ini: a, n: new Set(S2.filter(x => x.dia >= a && x.dia <= b).map(x => x.dia)).size, meta: saudeMeta(plano, a) }; }), meta = semanas[0].meta;
+  const soma = (i, j) => semanas.slice(i, j).reduce((t, w) => t + Math.min(1, w.n / w.meta), 0), treino = Math.max(soma(0, 8), soma(1, 9)); // a semana que está correndo só soma
   const ok = (dia, r) => { const c = (comida || {})[dia + '_' + r.id]; return !!(c && !c.del && c.ok); }, parte = n => R.length ? R.filter(r => ok(sdMais(hoje, -n), r)).length / R.length : 0;
   let c = 0; for (let n = 1; n < 28; n++) c += parte(n);
   const com = 2 * (c + Math.max(parte(0), parte(28))) / 28; // hoje só entra se ajudar
@@ -3115,7 +3120,7 @@ function sdRiscos(n, meta) {
   for (let i = 0; i < tot; i++) { const c = i % 5, k = i < n ? 'f' : 'p', t = [0, .8, -.6, .4][c]; if (c === 4) { P.push(`<path class="${k}" d="M${x - 28} 18 L${x - 1} 5"/>`); x += 6; } else { P.push(`<path class="${k}" d="M${x + t} 4 C${x + .6} 9.600 ${x - .6} 16.800 ${x - t} 21"/>`); x += 7; } }
   return `<svg class="sdr" width="${x}" height="24" viewBox="0 0 ${x} 24" aria-hidden="true">${P.join('')}</svg>`;
 }
-const sdSemanas = (s, curto) => `<div class="sdw" role="img" aria-label="Treinos nas últimas 8 semanas, meta de ${s.meta} por semana">${[...s.semanas].reverse().slice(1).map((w, i) => `<span class="${i === 7 ? 'on' : ''}" title="semana de ${w.ini.slice(8)}/${w.ini.slice(5, 7)}: ${w.n} treino${w.n === 1 ? '' : 's'}">${sdRiscos(w.n, s.meta)}${i === 7 ? 'esta' : curto ? '' : `${w.ini.slice(8)}/${w.ini.slice(5, 7)}`}</span>`).join('')}</div>`;
+const sdSemanas = (s, curto) => `<div class="sdw" role="img" aria-label="Treinos nas últimas 8 semanas, meta de ${s.meta} por semana">${[...s.semanas].reverse().slice(1).map((w, i) => `<span class="${i === 7 ? 'on' : ''}" title="semana de ${w.ini.slice(8)}/${w.ini.slice(5, 7)}: ${w.n} treino${w.n === 1 ? '' : 's'}">${sdRiscos(w.n, w.meta)}${i === 7 ? 'esta' : curto ? '' : `${w.ini.slice(8)}/${w.ini.slice(5, 7)}`}</span>`).join('')}</div>`;
 const sdMin = t => Math.max(0, Math.round((t.fim - t.ini) / 6e4 - (t.pausa || 0) / 60));
 const sdFeito = t => { const n = t.itens.reduce((k, i) => k + (i.tipo === 'cardio' ? 0 : i.series.length), 0), c = Math.round(t.itens.reduce((k, i) => k + (i.tipo === 'cardio' ? i.series.reduce((q, x) => q + (x.seg || 0), 0) : 0), 0) / 60);
   return [`${sdMin(t)} min`, n ? `${n} série${n === 1 ? '' : 's'}` : '', c ? `${c} min de cardio` : '', t.fc ? `♥ ${t.fc.med}` : ''].filter(Boolean).join(' · '); };
@@ -3123,10 +3128,16 @@ const sdFala = t => [t.nota, ...t.itens.filter(i => i.nota).map(i => `${i.nome}:
 const sdSub = () => { const s = saudeStats(), n = s.semanas[0].n; return s.nivel == null ? 'a nota vem do app do relógio' : `${n} treino${n === 1 ? '' : 's'} esta semana · medida pelo relógio`; };
 const sdPratos = (s, ate = s.hoje) => { const R = sdVivos(s.plano.refeicoes); let n = 0; for (let i = 0; i < 7; i++) n += R.filter(r => { const c = s.comidas[sdMais(ate, -i) + '_' + r.id]; return c && !c.del && c.ok; }).length; return [n, R.length * 7]; };
 const sdLinha = t => `<a class="row sdt" href="${SAUDE_SITE}#/historico~treino/${esc(t.id)}" target="_blank" rel="noopener"><div class="nm"><b>${esc(t.nome || 'Treino')}</b><i>${dayStr(t.ini)} · ${sdFeito(t)}</i>${sdFala(t) ? `<i class="fala">${esc(sdFala(t))}</i>` : ''}</div></a>`;
+// o último peso anotado no Treino e, sabendo a altura, o IMC
+function sdPeso(s) {
+  const u = Object.keys(TREINO).flatMap(f => sdVivos((TREINO[f].d || {}).corpo)).filter(c => c.kg > 0).sort((x, y) => (x.d < y.d ? 1 : -1))[0]; if (!u) return '';
+  const cm = ((s.plano.ajustes || {}).altura || {}).val, n = v => (Math.round(v * 10) / 10).toLocaleString('pt-BR');
+  return `<div class="sm" style="margin-top:8px">Peso: ${n(u.kg)} kg em ${u.d.slice(8)}/${u.d.slice(5, 7)}${cm > 0 ? ` · IMC ${n(u.kg / (cm / 100) ** 2)}` : ''}</div>`;
+}
 // página da habilidade: nota (sem − e +), as semanas e os últimos treinos
 function saudeHTML(a) {
   const s = saudeStats(), [n, de] = sdPratos(s);
-  return `<div class="sdlv"><span class="lv" style="color:${a.color}">${fmtLv(s.nivel)}</span><div class="sm">${s.nivel == null ? 'a nota aparece sozinha depois do primeiro treino ou refeição marcada' : `${fmtLv(s.treino)} de 8 pelos treinos (meta de ${s.meta} por semana)<br>${fmtLv(s.comida)} de 2 pela comida · ${n} de ${de} refeições no combinado em 7 dias`}</div></div>${sdSemanas(s)}
+  return `<div class="sdlv"><span class="lv" style="color:${a.color}">${fmtLv(s.nivel)}</span><div class="sm">${s.nivel == null ? 'a nota aparece sozinha depois do primeiro treino ou refeição marcada' : `${fmtLv(s.treino)} de 8 pelos treinos (meta de ${s.meta} por semana)<br>${fmtLv(s.comida)} de 2 pela comida · ${n} de ${de} refeições no combinado em 7 dias`}</div></div>${sdSemanas(s)}${sdPeso(s)}
     ${s.sessoes.length ? `<div class="sec">Últimos treinos</div>${s.sessoes.slice(0, 6).map(sdLinha).join('')}` : ''}<div style="margin:12px 0 4px"><a class="sm sdir" href="${SAUDE_SITE}" target="_blank" rel="noopener">abrir o Treino →</a></div>`;
 }
 // no caderno do Diário, escrito na pauta logo abaixo do nome
