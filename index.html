@@ -971,7 +971,7 @@ const avatar = (p, cls = '') => `<span class="av ${cls}${p.emoji ? ' emo' : ''}"
 /* ================= dados ================= */
 function mkLink(a, b, w) { return { id: uid(), a, b, directed: false, w, wab: w, wba: w }; }
 function seed() {
-  const names = ["Aurora","Baltazar","Celeste","Dionísio","Elvira","Florêncio","Genoveva","Hermínio","Iolanda","Jacinto","Leocádia","Melquior","Norberto","Ofélia","Policarpo","Quitéria","Rosaura","Serafim","Teodora","Ubaldo","Violeta"];
+  const names = ["Aurora","Baltazar","Celeste","Dionísio","Elvira","Florêncio","Genoveva","Hermínio","Iolanda","Jacinto","Leocádia","Melquior","Norberto","Ofélia","Policarpo","Quitéria","Rosaura","Serafim","Teodora","Ubaldo","Violeta"]; // nomes inventados: este arquivo é público
   const people = [{ id: CENTER, name: 'Vini', tags: [], gifts: [], notes: [], center: true, x: 0, y: 0 }];
   const links = [], by = {};
   names.forEach((n, i) => {
@@ -1026,12 +1026,22 @@ function fixup() {
   S.links.forEach(l => { l._v = 1; });
 }
 fixup();
+const semVis = (k, v) => (k[0] === '_' || k === 'vx' || k === 'vy' || k === 'fx') ? undefined : v, txt = () => JSON.stringify(S, semVis);
 const ser = () => { const t = S.ts; S.ts = 0; const s = JSON.stringify(S, (k, v) => (k[0] === '_' || k === 'vx' || k === 'vy' || k === 'fx') ? undefined : v); S.ts = t; return s; };
 let lastSer = null;
+/* Duas abas abertas dividem a mesma cópia no navegador. discoVisto = o que estava gravado quando esta aba olhou pela última vez;
+   baseAba = de onde partiu o que está na tela. Se outra aba gravou nesse meio tempo, junta item por item em vez de passar por cima. */
+let baseAba = txt(), discoVisto = localStorage.getItem(KEY);
+function gravar() {
+  const meu = txt(), disco = localStorage.getItem(KEY);
+  if (disco === null || disco === discoVisto) { localStorage.setItem(KEY, meu); baseAba = discoVisto = meu; return; }
+  localStorage.setItem(KEY, JSON.stringify(merge3(JSON.parse(baseAba), JSON.parse(meu), JSON.parse(disco))));
+  baseAba = meu; discoVisto = null; setTimeout(lerDisco, 0); // quem chamou ainda usa o S de agora: a tela pega o resto logo depois
+}
 function save() {
   const s = ser();
   if (s !== lastSer) { if (lastSer !== null) S.ts = Date.now(); lastSer = s; if (typeof syncSoon === 'function') syncSoon(); }
-  try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => (k[0] === '_' || k === 'vx' || k === 'vy' || k === 'fx') ? undefined : v)); }
+  try { gravar(); }
   catch (e) { if (!save.warned) { save.warned = true; alert('Não consegui salvar no navegador (' + e.message + ').'); } }
 }
 const M = () => new Map(S.people.map(p => [p.id, p]));
@@ -2793,7 +2803,7 @@ addEventListener('keydown', e => {
   if (menuState) return closeMenu();
   if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) select(null);
 });
-addEventListener('beforeunload', save);
+addEventListener('beforeunload', () => { if (ser() !== lastSer) save(); }); // aba parada não grava ao fechar
 function applyView() {
   $('#bView').textContent = ringMode() ? '◎ Anéis' : '✳ Linhas';
   const rl = $('#ringLegend');
@@ -2838,6 +2848,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && peopleEl.classList.
 const SYNC_KEY = 'rede-afinidades-sync', SYNC_REPO = 'vivicius/rede-afinidades-dados', SYNC_FILE = 'data.json';
 let SY = (() => { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) { return {}; } })();
 const sySave = () => localStorage.setItem(SYNC_KEY, JSON.stringify(SY));
+// a cópia daqui sumiu e a chave ficou: o que está na tela é a lista inicial. Primeiro baixa; o que já foi sincronizado antes não vale mais como base
+if (fresh && SY.token) { SY = { token: SY.token, baixar: 1 }; sySave(); }
 let syState = 'off', syMsg = 'desligado', syTimer = null, syBusy = false, syAgain = false;
 const b64e = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
 const b64d = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
@@ -2878,15 +2890,54 @@ function merge3(b, l, r) {
   return l; // os dois mudaram o mesmo valor: fica o deste aparelho
 }
 const graphSig = () => JSON.stringify([S.people.map(p => p.id), S.links.map(l => [l.a, l.b, l.w, l.wab, l.wba, l.directed]), S.groups.map(g => [g.members, g.off, g.min])]);
-function adopt(obj, sha) {
+// sem base não dá pra saber o que foi apagado: soma os dois lados. No que bate de frente, fica o da nuvem
+function somar(r, l) {
+  if (r === undefined) return l; if (l === undefined) return r;
+  if (isObj(r) && isObj(l)) { const o = {}; for (const k of new Set([...Object.keys(r), ...Object.keys(l)])) o[k] = somar(r[k], l[k]); return o; }
+  if (!Array.isArray(r) || !Array.isArray(l)) return r;
+  if ([...r, ...l].every(x => isObj(x) && x.id != null)) { const Lm = new Map(l.map(x => [x.id, x])), ids = new Set(r.map(x => x.id)); return [...r.map(x => somar(x, Lm.get(x.id))), ...l.filter(x => !ids.has(x.id))]; }
+  const tem = new Set(r.map(x => JSON.stringify(x))); return [...r, ...l.filter(x => !tem.has(JSON.stringify(x)))];
+}
+// do que está aqui, tira o que veio da lista inicial e ninguém escreveu, pra não misturar exemplo com o diário de verdade
+function soEscrito(l, r) {
+  const ids = a => new Set((a || []).map(x => x.id)), P = ids(r.people), K = ids(r.links), Gr = ids(r.groups), cheio = (...a) => a.some(x => x && x.length);
+  l.people = l.people.filter(p => P.has(p.id) || cheio(p.notes, p.tags, p.gifts));
+  const fica = new Set([...P, ...ids(l.people)]), par = x => [x.a, x.b].sort().join('|'), pares = new Set((r.links || []).map(par));
+  l.links = l.links.filter(x => K.has(x.id) || (fica.has(x.a) && fica.has(x.b) && !pares.has(par(x))));
+  l.groups = (l.groups || []).filter(g => Gr.has(g.id) || cheio(g.manual));
+  if (l.areas && r.areas) {
+    const RS = r.areas.flatMap(a => a.skills.map(k => [a, k])), de = new Set(typeof SKILL_SEED === 'undefined' ? [] : SKILL_SEED.flatMap(a => a.skills.flatMap(([, x, y]) => [...x, ...y]))), out = new Map();
+    const por = (a, k) => { if (!out.has(a.id)) out.set(a.id, { ...a, skills: [] }); out.get(a.id).skills.push(k); };
+    for (const a of l.areas) for (const k of a.skills) {
+      const [ra, rk] = RS.find(([, x]) => x.id === k.id) || RS.find(([, x]) => x.name === k.name) || [];
+      for (const c of ['dos', 'donts']) k[c] = (k[c] || []).filter(x => rk && (rk[c] || []).some(y => y.id === x.id) || !de.has(x.t));
+      if (rk) { k.id = rk.id; por(ra, k); } else if (cheio(k.notes, k.hist, k.dos, k.donts)) por(r.areas.find(x => x.id === a.id || x.name === a.name) || a, k);
+    }
+    l.areas = [...out.values()];
+  }
+  return l;
+}
+const COPIA_KEY = 'rede-afinidades-copia', temCopia = () => { try { return !!localStorage.getItem(COPIA_KEY); } catch (e) { return false; } };
+function guardarCopia() {
+  try { localStorage.setItem(COPIA_KEY, JSON.stringify({ ts: Date.now(), dados: JSON.parse(txt()) })); }
+  catch (e) { throw new Error('sem espaço pra guardar uma cópia; nada foi trocado'); }
+}
+// outra aba gravou: traz pra cá o que ela mudou, sem perder o que só existe nesta. A situação da sincronia vem junto, porque combina com o que está gravado
+function lerDisco() {
+  const disco = localStorage.getItem(KEY);
+  if (disco !== null && disco !== discoVisto) { const o = merge3(JSON.parse(baseAba), JSON.parse(txt()), JSON.parse(disco)); baseAba = discoVisto = disco; adopt(o); }
+  try { SY = JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch (e) {}
+}
+// sha = veio da nuvem (base = o que está lá); sem sha = veio de outra aba e já está gravado
+function adopt(obj, sha, base) {
   const keepView = { side: S.side }, sig0 = graphSig();
   const hadLock = !!(S.lock && S.lock.hash);
   S = obj; fixup(); if (matchMedia('(max-width:700px)').matches) S.side = keepView.side;
   if (!hadLock && S.lock && S.lock.hash && typeof lkCheck === 'function') lkCheck();
   lastSer = ser();
-  SY.sha = sha; SY.synced = lastSer; sySave();
+  // primeiro as anotações, depois a base: base mais nova que o gravado faria o site achar que você apagou coisas
+  if (sha) { gravar(); SY.sha = sha; SY.synced = base ?? lastSer; delete SY.baixar; sySave(); }
   if (typeof homeRefresh === 'function') homeRefresh();
-  try { localStorage.setItem(KEY, JSON.stringify(S, (k, v) => (k[0] === '_' || k === 'vx' || k === 'vy' || k === 'fx') ? undefined : v)); } catch (e) {}
   sel = null; closeMenu(); autoGroups();
   DEG = {}; S.links.forEach(l => { if (hiddenLink(l)) return; DEG[l.a] = (DEG[l.a] || 0) + 1; DEG[l.b] = (DEG[l.b] || 0) + 1; });
   applyView(); applyFree(); $('#infOn').checked = S.influence !== false;
@@ -2904,20 +2955,26 @@ async function syncNow() {
   if (syBusy) { syAgain = true; return; }
   syBusy = true; syShow('busy', 'sincronizando…');
   try {
+    lerDisco(); const sha0 = SY.sha;
     const r = await gh('GET');
     if (r.status === 401 || r.status === 403) throw new Error('chave recusada (' + r.status + ')');
-    if (r.status === 404) { await push(null); }
+    if (r.status === 404) { if (SY.baixar) throw new Error('não achei o diário na nuvem; nada foi enviado'); await push(null); }
     else if (!r.ok) throw new Error('GitHub ' + r.status);
     else {
-      const j = await r.json(), dirty = ser() !== SY.synced;
-      if (j.sha === SY.sha) { if (dirty) await push(j.sha); }
+      const j = await r.json(); lerDisco(); const dirty = ser() !== SY.synced;
+      if (!SY.token || SY.sha !== sha0) syAgain = true; // outra aba sincronizou enquanto esta esperava: começa de novo
+      else if (j.sha === SY.sha) { if (dirty) await push(j.sha); }
       else {
         const remote = JSON.parse(b64d(j.content));
-        if (!SY.sha || !SY.synced) adopt(remote, j.sha);
+        if (!SY.sha || !SY.synced) {
+          const junto = somar(remote, soEscrito(JSON.parse(txt()), remote));
+          if (deq(junto, remote)) adopt(remote, j.sha);
+          else { guardarCopia(); adopt(junto, j.sha, JSON.stringify(remote)); if (ser() !== SY.synced) await push(j.sha); toast('☁ Juntei o que estava aqui com o que estava na nuvem'); }
+        }
         else if (!dirty) { adopt(remote, j.sha); toast('☁ Atualizado com o outro aparelho'); }
         else {
           const merged = merge3(JSON.parse(SY.synced), JSON.parse(ser()), remote);
-          adopt(merged, j.sha); SY.synced = JSON.stringify(remote); sySave(); // base = nuvem; o que é só daqui ainda falta enviar
+          adopt(merged, j.sha, JSON.stringify(remote)); // base = nuvem; o que é só daqui ainda falta enviar
           if (ser() !== SY.synced) await push(j.sha);
           toast('☁ Juntei as mudanças dos dois aparelhos');
         }
@@ -2930,17 +2987,25 @@ async function syncNow() {
   if (syAgain) { syAgain = false; syncSoon(); }
 }
 function syncSoon() { if (!SY.token) return; clearTimeout(syTimer); syTimer = setTimeout(syncNow, 1200); } // manda logo depois de salvar
+let syTroca = false; // mostrando o campo de trocar a chave
 function renderSyncBox() {
-  const box = $('#syncBox');
-  box.innerHTML = SY.token
+  const box = $('#syncBox'), dig = $('#syTok') ? $('#syTok').value : '';
+  box.innerHTML = SY.token && syTroca
+    ? `<h4>☁ Trocar a chave</h4>
+       <p>Cole a chave nova do GitHub (começa com <b>github_pat_</b>). Nada do que está aqui é apagado: o que ainda não subiu vai junto com ela.</p>
+       <input id="syTok" type="password" placeholder="github_pat_…" autocomplete="off">
+       <div class="row"><button data-sy="volta">Cancelar</button><button data-sy="save">Trocar</button></div>`
+    : SY.token
     ? `<h4>☁ Sincronização ligada</h4><div class="st">Estado: <b>${esc(syMsg)}</b></div>
        <p>Tudo que você muda vai pro GitHub (repositório privado) e aparece nos outros aparelhos com a mesma chave.</p>
-       <div class="row"><button data-sy="off">Desligar neste aparelho</button><button data-sy="now">Sincronizar agora</button><button data-sy="close">Fechar</button></div>`
+       <div class="row"><button data-sy="off">Desligar neste aparelho</button><button data-sy="troca">Trocar chave</button><button data-sy="now">Sincronizar agora</button><button data-sy="close">Fechar</button></div>`
     : `<h4>☁ Sincronizar PC e celular</h4>
        <p>Cole a chave do GitHub (começa com <b>github_pat_</b>). Ela fica guardada só neste aparelho.</p>
-       <p>Se este aparelho nunca sincronizou e já tem dados na nuvem, <b>os dados da nuvem substituem os daqui</b>.</p>
+       <p>O que você escreveu aqui <b>é somado</b> ao que está na nuvem. Se os dois lados tiverem a mesma coisa diferente, fica o da nuvem.</p>
        <input id="syTok" type="password" placeholder="github_pat_…" autocomplete="off">
        <div class="row"><button data-sy="close">Cancelar</button><button data-sy="save">Ligar</button></div>`;
+  if (dig && $('#syTok')) $('#syTok').value = dig;
+  if (temCopia()) box.insertAdjacentHTML('beforeend', '<p>Antes de juntar com a nuvem, guardei uma cópia do que estava neste aparelho.</p><div class="row"><button data-sy="copia">Baixar a cópia</button></div>');
   box.insertAdjacentHTML('beforeend', S.lock && S.lock.hash
     ? `<div class="lksec"><h4>🔒 Senha ligada</h4><p>${S.lock.always ? 'O <b>cadeado</b> está fechado: ela pede a senha toda vez que você volta, até nas redes confiáveis.' : 'Fora das redes confiáveis, ela pede a senha ao abrir e sempre que você volta pra aba.'} ${lkNets()}.</p><p id="lkNow">Vendo em que rede você está…</p>
        <input id="lkCur" type="password" placeholder="senha atual (pra tirar ou trocar)" autocomplete="current-password">
@@ -2964,7 +3029,10 @@ $('#syncBox').addEventListener('click', e => {
   const k = a.dataset.sy, box = $('#syncBox');
   if (k === 'close') box.classList.remove('on');
   if (k === 'now') syncNow();
-  if (k === 'off') { SY = {}; sySave(); syShow('off', 'desligado'); box.classList.remove('on'); toast('☁ Sincronização desligada neste aparelho'); }
+  if (k === 'troca' || k === 'volta') { syTroca = k === 'troca'; const t = $('#syTok'); if (t) t.value = ''; renderSyncBox(); if (syTroca) $('#syTok').focus(); }
+  if (k === 'copia') { const u = URL.createObjectURL(new Blob([localStorage.getItem(COPIA_KEY)], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = 'copia-da-ficha.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  if (k === 'off') { lerDisco(); delete SY.token; sySave(); // guarda até onde sincronizou: ao ligar de novo, junta em vez de trocar
+     syShow('off', 'desligado'); box.classList.remove('on'); toast('☁ Sincronização desligada neste aparelho'); }
   if (k === 'lkset') (async () => {
     const a = $('#lkN1').value, b = $('#lkN2').value;
     if (a.length < 4) return toast('A senha precisa de pelo menos 4 caracteres'); if (a !== b) return toast('As duas senhas não batem');
@@ -2978,7 +3046,7 @@ $('#syncBox').addEventListener('click', e => {
     save(); renderSyncBox(); toast(rm ? 'Esta rede não é mais confiável' : '✓ Esta rede agora é confiável');
   })();
   if (k === 'lkoff') (async () => { const pw = $('#lkCur').value; if (!pw) return $('#lkCur').focus(); if (await lkHash(pw, S.lock.salt) !== S.lock.hash) return toast('Senha errada'); delete S.lock; save(); renderSyncBox(); homeRefresh(); toast('🔓 Senha tirada'); })();
-  if (k === 'save') { const v = $('#syTok').value.trim(); if (!v) return; SY = { token: v }; sySave(); box.classList.remove('on'); toast('☁ Ligado, sincronizando…'); syncNow(); }
+  if (k === 'save') { const v = $('#syTok').value.trim(); if (!v) return; lerDisco(); SY.token = v; sySave(); syTroca = false; box.classList.remove('on'); toast('☁ Ligado, sincronizando…'); syncNow(); }
 });
 $('#syncBox').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const go = { syTok: 'save', lkN2: 'lkset', lkCur: 'lkoff' }[e.target.id]; if (go) $(`#syncBox [data-sy="${go}"]`).click(); });
 /* ===== senha fora das redes confiáveis =====
@@ -3031,6 +3099,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { lkSeq++; lkShow(true); } else lkCheck();
 });
 lkCheck();
+let abaT; addEventListener('storage', e => { if (e.key !== KEY && e.key !== SYNC_KEY) return; clearTimeout(abaT); abaT = setTimeout(() => { const tinha = SY.token; lerDisco(); if (tinha && !SY.token) syShow('off', 'desligado'); }, 150); }); // outra aba escreveu
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); else if (SY.token && ser() !== SY.synced) syncNow(); });
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000);
 // aberto como arquivo do PC: guarda tudo separado e não sincroniza; avisa e aponta pro site
@@ -4482,7 +4551,7 @@ ${fams}`, artGen(r).join(', '));
     case 'gostoedit': { const p = byId(t.dataset.p), i = +t.dataset.i; if (!p || p.tags[i] == null) return; const v = prompt(`Editar gosto de ${p.name} (deixe vazio pra tirar):`, p.tags[i]); if (v == null) return;
       if (v.trim()) p.tags[i] = v.trim(); else p.tags.splice(i, 1); save(); return homeRefresh(); }
     case 'openp': { const id = t.dataset.id; go({ v: 'graph' }); return setTimeout(() => select('p', id, true), 60); }
-    case 'todoadd': { const v = prompt('Nova pendência (ex: devolver o livro do Ubaldo):'); if (v && addTodo(v, null)) homeRefresh(); return; }
+    case 'todoadd': { const v = prompt('Nova pendência (ex: devolver um livro emprestado):'); if (v && addTodo(v, null)) homeRefresh(); return; }
     case 'donereview': {
       const changes = [];
       for (const [id, v] of Object.entries(HV.draft || {})) { const [, sk] = skillById(id); if (sk && v !== sk.level) { changes.push({ id: uid(), skill: id, name: sk.name, from: sk.level, to: v }); setLevel(sk, v); } }
