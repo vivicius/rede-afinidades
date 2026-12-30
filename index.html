@@ -2981,7 +2981,7 @@ async function syncNow() {
       }
     }
     syShow('ok', 'sincronizado ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
-  } catch (e) { syShow('err', e.message || 'sem internet'); }
+  } catch (e) { syShow('err', !navigator.onLine || /fetch/i.test(e.message) ? 'sem internet: fica guardado aqui e sobe quando ela voltar' : e.message); }
   syBusy = false;
   if (typeof loadCultura === 'function') loadCultura();
   if (syAgain) { syAgain = false; syncSoon(); }
@@ -3102,6 +3102,8 @@ lkCheck();
 let abaT; addEventListener('storage', e => { if (e.key !== KEY && e.key !== SYNC_KEY) return; clearTimeout(abaT); abaT = setTimeout(() => { const tinha = SY.token; lerDisco(); if (tinha && !SY.token) syShow('off', 'desligado'); }, 150); }); // outra aba escreveu
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); else if (SY.token && ser() !== SY.synced) syncNow(); });
 setInterval(() => { if (document.visibilityState === 'visible') syncNow(); }, 60000);
+addEventListener('online', () => syncNow()); // a internet voltou: manda na hora o que ficou guardado aqui
+if ('serviceWorker' in navigator && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); // abre sem internet
 // aberto como arquivo do PC: guarda tudo separado e não sincroniza; avisa e aponta pro site
 if (/^(file|data):/.test(location.protocol) && !SY.token) {
   const b = document.createElement('div');
