@@ -3072,7 +3072,7 @@ const SAUDE = 'saude1', SAUDE_SITE = 'https://vivicius.github.io/treino/';
 const sdDia = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 const sdMais = (dia, n) => { const [a, m, d] = dia.split('-').map(Number); return sdDia(new Date(a, m - 1, d + n, 12)); };
 const sdVivos = c => Object.entries(c || {}).filter(([, v]) => isObj(v) && !v.del).map(([id, v]) => ({ id, ...v }));
-const sdVale = s => (s.itens || []).some(i => (i.series || []).length);
+const sdVale = s => (s.itens || []).some(i => !i.along && (i.series || []).length); // só alongar não é treino
 // 0 a 10: até 8 pelas últimas 8 semanas batendo a meta de treinos e até 2 pela comida no combinado em 28 dias.
 // É a mesma conta do site do Treino (saude, em nucleo.js); o teste de lá confere se as duas dão igual.
 // A meta pode mudar com a data (ajustes.fases): cada semana é cobrada pela meta que tinha.
@@ -3122,7 +3122,7 @@ function sdRiscos(n, meta) {
 }
 const sdSemanas = (s, curto) => `<div class="sdw" role="img" aria-label="Treinos nas últimas 8 semanas, meta de ${s.meta} por semana">${[...s.semanas].reverse().slice(1).map((w, i) => `<span class="${i === 7 ? 'on' : ''}" title="semana de ${w.ini.slice(8)}/${w.ini.slice(5, 7)}: ${w.n} treino${w.n === 1 ? '' : 's'}">${sdRiscos(w.n, w.meta)}${i === 7 ? 'esta' : curto ? '' : `${w.ini.slice(8)}/${w.ini.slice(5, 7)}`}</span>`).join('')}</div>`;
 const sdMin = t => Math.max(0, Math.round((t.fim - t.ini) / 6e4 - (t.pausa || 0) / 60));
-const sdFeito = t => { const n = t.itens.reduce((k, i) => k + (i.tipo === 'cardio' ? 0 : i.series.length), 0), c = Math.round(t.itens.reduce((k, i) => k + (i.tipo === 'cardio' ? i.series.reduce((q, x) => q + (x.seg || 0), 0) : 0), 0) / 60);
+const sdFeito = t => { const n = t.itens.reduce((k, i) => k + (i.tipo === 'cardio' || i.along ? 0 : i.series.length), 0), c = Math.round(t.itens.reduce((k, i) => k + (i.tipo === 'cardio' ? i.series.reduce((q, x) => q + (x.seg || 0), 0) : 0), 0) / 60);
   return [`${sdMin(t)} min`, n ? `${n} série${n === 1 ? '' : 's'}` : '', c ? `${c} min de cardio` : '', t.fc ? `♥ ${t.fc.med}` : ''].filter(Boolean).join(' · '); };
 const sdFala = t => [t.nota, ...t.itens.filter(i => i.nota).map(i => `${i.nome}: ${i.nota}`)].filter(Boolean).join(' · '); // o que você falou no relógio
 const sdSub = () => { const s = saudeStats(), n = s.semanas[0].n; return s.nivel == null ? 'a nota vem do app do relógio' : `${n} treino${n === 1 ? '' : 's'} esta semana · medida pelo relógio`; };
