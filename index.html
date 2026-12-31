@@ -636,6 +636,7 @@ body.gnav #panel,body.gnav #side,body.gnav #people{bottom:66px}
 #home .pk span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--ln);border-radius:20px;font-size:13px;cursor:pointer;background:var(--card)}
 #home .pk span i{width:8px;height:8px;border-radius:50%}
 #home .pk span.on{background:var(--ink);color:var(--pp);border-color:var(--ink)}
+#home .pk .fstar{padding:0;border:0;background:none;font-size:inherit}
 #home .save{background:var(--ink)!important;color:var(--pp)!important;border:0!important;padding:10px 20px;font-weight:600;border-radius:22px!important}
 #home .colors{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 #home .colors i{width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid transparent}
@@ -3799,6 +3800,8 @@ function viewDiario() {
   const wide = HV.nbWide = nbWide(), chs = nbChapters(), to = HV.jTo ?? '';
   const opt = (v, l) => `<option value="${v}" ${to === v ? 'selected' : ''}>${esc(l)}</option>`;
   const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const toName = to => { const id = to.slice(2); return to[0] === 'k' ? skillById(id)[1].name : to[0] === 'p' ? byId(id).name : to[0] === 'c' ? chapById(id).name : livrosAll().find(b => b.id === id).titulo; };
+  const rec = recentes(!!HV.jCk), recOpts = rec.length ? `<optgroup label="Recentes">${rec.map(to => opt(to, toName(to))).join('')}</optgroup>` : '';
   const note = (x, cc) => `<div class="nbn${x.n.id === HV.jFocus ? ' fresh' : ''}"><div class="jm"><span class="sm">${new Date(x.n.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
     ${x.person ? nbVote(x) : ''}${x.tag ? `<span class="jtag" style="--tc:${cc.id === 'pessoas' ? '#8a7d6b' : cc.col}"${x.skill ? ` data-skill="${x.skill}"` : ''}>${esc(x.tag)}</span>` : '<span style="margin-left:auto"></span>'}<i class="jx" data-h="nedit" data-id="${x.n.id}" title="Editar">✎</i><i class="jx" data-h="ndel" data-id="${x.n.id}" title="Apagar">✕</i></div><div class="jt">${x.em ? `<span class="nbem">${x.em}</span>` : ''}${esc(x.n.text)}</div></div>`;
   // título do dia aparece uma vez, quando o dia muda (e de novo depois de cada grupo de pessoas)
@@ -3820,7 +3823,7 @@ function viewDiario() {
   };
   const out = back(homeLabel()) + `<div class="h"><span class="t serif" style="cursor:default">Diário</span></div>
     <div class="jbox">${ckPick('j', HV.jCk)}<textarea id="hJTxt" placeholder="${ckPh(HV.jCk, 'o que rolou? uma ideia, algo que aprendeu, alguém…')}">${esc(HV.jTxt || '')}</textarea>
-      <div class="jrow"><select id="hJTo">${HV.jCk ? opt('', HV.jCk === 'g' ? '🎁 Pra quem?' : '☐ Sem pessoa') : `${opt('', '✎ Solto (sem categoria)')}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${livrosAll().length ? `<optgroup label="Livros">${livrosAll().map(b => opt('b:' + b.id, b.titulo)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}`}
+      <div class="jrow"><select id="hJTo">${HV.jCk ? opt('', HV.jCk === 'g' ? '🎁 Pra quem?' : '☐ Sem pessoa') + recOpts : `${opt('', '✎ Solto (sem categoria)')}${recOpts}${S.chaps.length ? `<optgroup label="Capítulos">${S.chaps.map(c => opt('c:' + c.id, c.name)).join('')}</optgroup>` : ''}${livrosAll().length ? `<optgroup label="Livros">${livrosAll().map(b => opt('b:' + b.id, b.titulo)).join('')}</optgroup>` : ''}${S.areas.filter(a => a.skills.length).map(a => `<optgroup label="${esc(a.name)}">${a.skills.map(k => opt('k:' + k.id, k.name)).join('')}</optgroup>`).join('')}`}
         ${people.length ? `<optgroup label="Pessoas">${people.map(p => opt('p:' + p.id, p.name)).join('')}</optgroup>` : ''}</select>
         ${HV.jCk ? '' : '<button class="mic" data-h="micj" title="Falar em vez de digitar">🎤</button>'}<button class="save" data-h="jsave">Anotar</button></div></div>
     <div class="nb${wide ? ' wide' : ''}">
@@ -3947,23 +3950,41 @@ function viewReview() {
 /* ---------- anotar (botão fixo) ---------- */
 // microfone e Enviar logo abaixo do texto; a linha gruda no topo ao rolar a lista de destinos
 const shSend = (lab, mic) => `<div class="shsend"><div class="sm">${lab}</div>${mic ? '<button class="mic" data-h="micsheet" title="Falar em vez de digitar: transcreve e já anota" aria-label="Ditar">🎤</button>' : ''}<button class="save" data-h="savesheet">Enviar</button></div>`;
+/* recentes: habilidades, pessoas, capítulos e livros em que você mais escreveu ultimamente.
+   Cada anotação vale 1 e perde metade do valor a cada 7 dias: conta o quanto e o quando. Checklist com pessoa também conta. */
+function recentes(soPessoas, max = 8) {
+  const now = Date.now(), vivos = new Set(livrosAll().map(b => b.id)), m = [];
+  const add = (to, ns) => { const v = ns.reduce((s, n) => s + .5 ** (Math.max(0, now - (n.ts || 0)) / 6048e5), 0); if (v) m.push([to, v]); };
+  for (const p of S.people) if (!p.center) add('p:' + p.id, [...(p.notes || []), ...S.todos.filter(t => t.person === p.id)]);
+  if (!soPessoas) {
+    for (const a of S.areas) for (const k of a.skills) add('k:' + k.id, k.notes);
+    for (const c of S.chaps) add('c:' + c.id, c.notes);
+    for (const b of S.livros) if (vivos.has(b.id)) add('b:' + b.id, b.notes);
+  }
+  return m.sort((a, b) => b[1] - a[1]).slice(0, max).map(x => x[0]);
+}
 function sheetHTML() {
-  const all = S.areas.flatMap(a => a.skills.map(k => ({ a, k })));
-  const fk = S.review.focus, recent = [...all].filter(x => x.k.notes.length).sort((x, y) => lastNote(y.k) - lastNote(x.k)).slice(0, 4).map(x => x.k.id);
-  const top = [...new Set([fk, ...recent].filter(id => id && all.some(x => x.k.id === id)))];
-  const on = v => sheet.to === v ? 'on' : '', lendo = livrosAll().filter(b => b.lendo);
+  const all = S.areas.flatMap(a => a.skills.map(k => ({ a, k }))), top = recentes(!!sheet.ck), fk = S.review.focus && 'k:' + S.review.focus;
+  if (!sheet.ck && fk && !top.includes(fk) && all.some(x => 'k:' + x.k.id === fk)) top.push(fk); // o foco da semana fica sempre à mão
+  const on = v => sheet.to === v ? 'on' : '', livros = livrosAll(), fora = pre => x => !top.includes(pre + x.id); // quem está nos recentes não repete embaixo
+  const pChip = p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`;
+  const cChip = c => `<span data-pk="c:${c.id}" class="${on('c:' + c.id)}"><i style="background:${c.col}"></i>${esc(c.name)}</span>`;
+  const bChip = b => `<span data-pk="b:${esc(b.id)}" class="${on('b:' + b.id)}">📖 ${esc(b.titulo)}</span>`;
+  const topHTML = () => top.map(to => { const id = to.slice(2); return to[0] === 'k' ? chip(all.find(x => x.k.id === id)) : to[0] === 'p' ? pChip(byId(id)) : to[0] === 'c' ? cChip(chapById(id)) : bChip(livros.find(b => b.id === id)); }).join('');
   const chip = ({ a, k }) => `<span data-pk="k:${k.id}" class="${on('k:' + k.id)}"><i style="background:${a.color}"></i>${esc(k.name)}${fstar(k)}</span>`;
-  const people = S.people.filter(p => !p.center).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const people = S.people.filter(p => !p.center && !top.includes('p:' + p.id)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const chaps = S.chaps.filter(fora('c:')), lendo = livros.filter(b => b.lendo).filter(fora('b:'));
+  const pessoas = people.length ? `<div class="sec" style="margin-top:14px">Pessoas</div><div class="pk">${people.map(pChip).join('')}</div>` : '';
   return `<div class="shade" data-h="closesheet"><div class="sheet" data-stop="1">
     <div class="serif" style="font-size:20px">Anotar</div>
     ${ckPick('sheet', sheet.ck)}<textarea id="hSheetTxt" placeholder="${ckPh(sheet.ck, 'o que rolou? uma ideia, algo que aprendeu, alguém…')}">${esc(sheet.text || '')}</textarea>
-    ${sheet.ck ? `${shSend(sheet.ck === 'g' ? 'pra quem é o presente?' : 'de quem é essa checklist?')}<div class="pk">${sheet.ck === 'g' ? '' : `<span data-pk="solto" class="${on('')}">☐ Sem pessoa</span>`}${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : `${shSend('sobre o quê?', true)}
-    <div class="pk"><span data-pk="solto" class="${on('')}">✎ Solto</span>${top.map(id => chip(all.find(x => x.k.id === id))).join('')}</div>
-    ${S.chaps.length ? `<div class="sec" style="margin-top:14px">Capítulos</div><div class="pk">${S.chaps.map(c => `<span data-pk="c:${c.id}" class="${on('c:' + c.id)}"><i style="background:${c.col}"></i>${esc(c.name)}</span>`).join('')}</div>` : ''}
-    ${lendo.length ? `<div class="sec" style="margin-top:14px">Lendo agora</div><div class="pk">${lendo.map(b => `<span data-pk="b:${esc(b.id)}" class="${on('b:' + b.id)}">📖 ${esc(b.titulo)}</span>`).join('')}</div>` : ''}
+    ${sheet.ck ? `${shSend(sheet.ck === 'g' ? 'pra quem é o presente?' : 'de quem é essa checklist?')}<div class="pk">${sheet.ck === 'g' ? '' : `<span data-pk="solto" class="${on('')}">☐ Sem pessoa</span>`}${topHTML()}</div>${pessoas}` : `${shSend('sobre o quê?', true)}
+    <div class="pk"><span data-pk="solto" class="${on('')}">✎ Solto</span>${topHTML()}</div>
+    ${chaps.length ? `<div class="sec" style="margin-top:14px">Capítulos</div><div class="pk">${chaps.map(cChip).join('')}</div>` : ''}
+    ${lendo.length ? `<div class="sec" style="margin-top:14px">Lendo agora</div><div class="pk">${lendo.map(bChip).join('')}</div>` : ''}
     <div class="sec" style="margin-top:14px">Habilidades</div>
-    ${S.areas.filter(a => a.skills.length).map(a => `<div class="pk" style="margin-bottom:4px">${a.skills.filter(k => !top.includes(k.id)).map(k => chip({ a, k })).join('')}</div>`).join('')}
-    ${people.length ? `<div class="sec" style="margin-top:14px">Pessoas</div><div class="pk">${people.map(p => `<span data-pk="p:${p.id}" class="${on('p:' + p.id)}">${p.emoji || '👤'} ${esc(p.name)}</span>`).join('')}</div>` : ''}`}
+    ${S.areas.filter(a => a.skills.length).map(a => `<div class="pk" style="margin-bottom:4px">${a.skills.filter(fora('k:')).map(k => chip({ a, k })).join('')}</div>`).join('')}
+    ${pessoas}`}
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button data-h="closesheet">Cancelar</button></div>
   </div></div>`;
 }
